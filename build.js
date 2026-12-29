@@ -1,10 +1,12 @@
 import { deflateSync, strToU8 } from "fflate";
 import { buildOffline } from "./offline-build.js";
+import {guideRuntime} from "./guide-build.js";
 import { decorate, fonts } from "./art.js";
 import { build } from "esbuild";
 import { readFileSync as read, writeFileSync, mkdirSync } from "node:fs";
 const text = (path) => read(path, "utf8").replaceAll("\r\n", "\n");
 import { nodeBundle } from "./node-bundle.js";
+const reader=await guideRuntime();
 const server = await nodeBundle("standalone.js");
 if (!server.includes('"__OMNI_EMBEDDED_RECIPE__"'))
   throw Error("Server export placeholder missing");
@@ -45,6 +47,7 @@ writeFileSync(
       .replace("<!--RESULTS-->", () => text("results.html"))
       .replace("<!--VALUE-->", () => text("value.html")),
   )
+    .replace("/*READER*/",()=>reader)
     .replace("/*FONTS*/", () => fonts() + "\n/*\n" + text("NOTICE") + "\n*/")
     .replace("/*LABELS*/", () => text("label-sheet.css"))
     .replace(
