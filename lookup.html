@@ -1,0 +1,61 @@
+<dialog id="joinDialog" aria-labelledby="joinTitle">
+  <div class="bar joinHead">
+    <h2 id="joinTitle">@icon(GitMerge)Link tables</h2>
+    <button id="joinSwap" hidden>@icon(RefreshCw)Change reference</button>
+    <button id="joinClose" aria-label="Close">@icon(X)</button>
+  </div>
+  <div id="joinStart">
+    <div class="joinIntro">
+      <div class="joinIntroIcon">@icon(Table2)@icon(MoveRight)@icon(TableProperties)</div>
+      <b>Bring in columns from another table</b>
+      <p id="joinGoal"></p>
+    </div>
+    <div class="joinChoose">
+      <div id="joinBook" hidden><b>From this workbook</b><div id="joinSheets"></div></div>
+      <button id="joinChooseFile">@icon(Upload)Open reference file<small>CSV · TSV · XLSX · JSON</small></button>
+      <input id="joinFile" type="file" hidden accept=".xlsx,.csv,.tsv,.txt,.json,.jsonl,.md">
+      <label for="joinPaste">Or paste a table with headers</label>
+      <textarea id="joinPaste" spellcheck="false" rows="4"></textarea>
+      <div class="bar"><small id="joinPasteHelp"></small><button class="dark" id="joinRead">@icon(ArrowRight)Use pasted table</button></div>
+      <p id="joinReadError" role="alert" hidden></p>
+    </div>
+  </div>
+
+  <div id="joinWorkspace" hidden>
+    <div id="joinFlow">
+      <div class="bar joinLegends">
+        <div><small id="joinLeftCaption"></small><b id="joinLeftName" dir="auto"></b></div>
+        <div><small id="joinRightCaption"></small><b id="joinRightName" dir="auto"></b></div>
+      </div>
+      <div id="joinMap" aria-hidden="true"></div>
+    </div>
+    <div class="joinGrid">
+      <div class="joinOptions">
+        <div class="bar joinLabels"><b>Match using</b><button id="joinAddKey">@icon(Plus)Second key</button></div>
+        <div id="joinKeys"></div>
+        <small class="joinNote" id="joinExact">Case, spaces and leading zeros must match.</small>
+        <div class="bar joinLabels"><b>Bring over</b><small id="joinFieldsCount"></small></div>
+        <div id="joinFields"></div>
+        <label id="joinInclude"><input type="checkbox" id="joinAppend" checked>Add these columns to the output</label>
+      </div>
+      <div class="joinPreview">
+        <div class="bar joinStatus"><b id="joinStatus" role="status"></b><button id="joinIssues" aria-pressed="false" hidden>Unmatched only</button></div>
+        <div id="joinProblem" hidden role="alert"></div>
+        <div id="joinRows" tabindex="0" role="region" aria-label="Linked records"></div>
+        <div class="bar" id="joinPager">
+          <small id="joinRange"></small>
+          <button id="joinPrev" aria-label="Previous page">@icon(ChevronLeft)</button>
+          <button id="joinNext" aria-label="Next page">@icon(ChevronRight)</button>
+        </div>
+        <small id="joinStats"></small>
+        <label id="joinPolicy" hidden><input type="checkbox" id="joinAllow">Leave added fields blank for unmatched rows</label>
+      </div>
+    </div>
+  </div>
+  <div class="bar joinBottom">
+    <button id="joinDisconnect" hidden>@icon(Unlink)Unlink</button>
+    <small id="joinAdvice"></small>
+    <button id="joinCancel">Cancel</button>
+    <button id="joinApply" class="dark" disabled>@icon(Check)Link tables</button>
+  </div>
+</dialog>

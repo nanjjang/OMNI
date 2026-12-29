@@ -130,12 +130,13 @@ function fillCell({ row, cells }, to, at, value) {
 }
 function* fill({ book, files, formulas }, columns, { from, to }, result) {
   const { table } = book;
-  if (!columns[from] || table.keys[to] == null) uncertain();
+  const original = book.base || table;
+  if (!columns[from] || original.keys[to] == null) uncertain();
   // Parse a fresh sheet for every proposal. A failed scan can never leak
   // writes from one proposal into the next.
   const doc = xml(files[book.path]);
   guard(doc, to, formulas);
-  const physical = physicalRows(doc, table.keys.length);
+  const physical = physicalRows(doc, original.keys.length);
   if (!physical.next().value?.cells.has(to)) uncertain();
   for (const { offset, rows } of blocks(table, columns)) {
     for (const [i, projected] of rows.entries()) {

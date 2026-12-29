@@ -34,7 +34,9 @@ const js = (
 mkdirSync("dist", { recursive: true });
 writeFileSync(
   "dist/index.html",
-  decorate(text("index.html"))
+  decorate(
+    text("index.html").replace("<!--LOOKUP-->", () => text("lookup.html")),
+  )
     .replace("/*FONTS*/", () => fonts() + "\n/*\n" + text("NOTICE") + "\n*/")
     .replace("/*LABELS*/", () => text("label-sheet.css"))
     .replace(
@@ -51,7 +53,8 @@ writeFileSync(
         text("compare.css") +
         text("teach.css") +
         text("workbook.css") +
-        text("visual.css"),
+        text("visual.css") +
+        text("lookup.css"),
     )
     .replace(
       "/*APP*/",

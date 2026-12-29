@@ -1,3 +1,4 @@
+import { lookupHeaders, referenceHeaders } from "./lookup.js";
 import { referencedFields } from "./headers.js";
 import Papa from "papaparse";
 import { tr } from "./locale.js";
@@ -10,7 +11,7 @@ export function encodedTitle(title = toolName()) {
   // A name supplied by the author must round-trip without becoming HTML.
   return encodeURIComponent(title.toWellFormed?.() ?? title);
 }
-export function mountTool({ seed, columns, source, onChange }) {
+export function mountTool({ seed, columns, source, lookup, onChange }) {
   if (!seed) return;
   const title =
     decodeURIComponent($("seed").dataset.title || "") || defaultName();
@@ -26,7 +27,8 @@ export function mountTool({ seed, columns, source, onChange }) {
   document.title = title + " · OMNI";
   $("toggleTool").hidden = false;
   function describe() {
-    const expected = referencedFields(columns());
+    const link = lookup();
+    const expected = lookupHeaders(referencedFields(columns()), link);
     $("schema").replaceChildren();
     $("schema").hidden = !!source() || !expected.length;
     $("copyHeaders").hidden = $("schema").hidden;
@@ -40,15 +42,20 @@ export function mountTool({ seed, columns, source, onChange }) {
           "Paste one record per line using the pattern below, or open a text file.",
           "아래 형식에 맞춰 한 줄에 한 건씩 붙여넣거나 텍스트 파일을 여세요.",
         )
-      : expected.length
+      : link
         ? tr(
-            "Paste a table or open a file with these columns in any order.",
-            "아래 열이 포함된 표를 붙여넣거나 파일을 여세요. 열 순서는 자유입니다.",
-          )
-        : tr(
-            "Paste a table with column headers or open a file.",
-            "첫 행에 열 이름이 있는 표를 붙여넣거나 파일을 여세요.",
-          );
+            "Open your source table with these columns. Then add a reference with ",
+            "아래 열이 있는 원본 표를 열고 참조 표를 추가하세요. 참조 열 · ",
+          ) + referenceHeaders(link).join(", ")
+        : expected.length
+          ? tr(
+              "Paste a table or open a file with these columns in any order.",
+              "아래 열이 포함된 표를 붙여넣거나 파일을 여세요. 열 순서는 자유입니다.",
+            )
+          : tr(
+              "Paste a table with column headers or open a file.",
+              "첫 행에 열 이름이 있는 표를 붙여넣거나 파일을 여세요.",
+            );
     $("copyHeaders").onclick = async () => {
       const first = Papa.unparse([expected], { escapeFormulae: true }) + "\n";
       try {

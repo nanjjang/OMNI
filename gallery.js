@@ -241,10 +241,13 @@ export function gallery({
       top.append(text("b", title), remove);
       record.append(top);
       if (tool) {
-        const { columns, input } = decodeRecipe(tool.recipe);
+        const { columns, input, lookup } = decodeRecipe(tool.recipe);
         const fields = input
           ? tr("Text lines", "텍스트 줄")
-          : referencedFields(columns).join(", ");
+          : lookup
+            ? tr("Linked tables · ", "연결된 표 · ") +
+              lookup.on.map((pair) => pair.left + " ↔ " + pair.right).join(", ")
+            : referencedFields(columns).join(", ");
         const summary = text(
           "small",
           fields +

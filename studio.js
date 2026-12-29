@@ -27,6 +27,8 @@ export function studio({ button }) {
       "pieceOpen",
       "matchColumns",
       "toolMatch",
+      "joinOpen",
+      "joinEdit",
       "compare",
       "rawView",
       "recipes",

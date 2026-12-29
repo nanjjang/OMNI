@@ -1,0 +1,798 @@
+/* Local reference selection, then an exact row-by-row mapping. */
+.runner #joinOpen {
+  display: none;
+}
+#joinStrip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 11px;
+  padding: 10px 12px;
+  color: var(--accent);
+  background: var(--tint);
+}
+#joinStrip > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#joinStrip b {
+  display: block;
+  font-size: 0.82rem;
+}
+#joinHint {
+  display: block;
+  color: var(--muted);
+  font-size: 0.73rem;
+  margin-top: 3px;
+}
+#joinStrip.needsReference #joinHint {
+  color: var(--err);
+}
+#joinEdit {
+  border-color: var(--stroke);
+  color: var(--accent);
+  flex: none;
+}
+#joinDialog {
+  width: min(948px, 96vw);
+  max-height: 94dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+  scroll-padding: 72px 0 83px;
+}
+#joinDialog:has(#joinWorkspace[hidden]) {
+  width: min(580px, 96vw);
+}
+#joinDialog > * {
+  margin: 0;
+}
+#joinDialog :where(b, small, p, h2) {
+  overflow-wrap: anywhere;
+}
+#joinDialog .icon {
+  flex: none;
+}
+.joinHead,
+.joinBottom {
+  position: sticky;
+  z-index: 2;
+  background: var(--paper);
+  padding: 14px 22px;
+}
+.joinHead {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.joinHead h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.14rem;
+  gap: 10px;
+}
+.joinHead h2 .icon {
+  color: var(--accent);
+  width: 22px;
+  height: 22px;
+}
+#joinClose,
+#joinPrev,
+#joinNext {
+  padding: 0;
+  width: 36px;
+  flex: none;
+}
+.joinBottom {
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  gap: 10px;
+}
+#joinAdvice {
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+#joinDisconnect {
+  color: var(--err);
+  border-color: transparent;
+}
+.joinIntro,
+#joinFlow {
+  background: radial-gradient(at 30% 100%, #262f58, transparent 65%), #161b34;
+  color: #fff;
+}
+.joinIntro {
+  text-align: center;
+  padding: 22px 35px;
+}
+.joinIntroIcon {
+  display: inline-flex;
+  gap: 13px;
+  align-items: center;
+  margin-bottom: 10px;
+  color: #a6b7ff;
+}
+#joinDialog .joinIntroIcon svg {
+  width: 30px;
+  height: 30px;
+}
+#joinDialog .joinIntroIcon svg:nth-child(2) {
+  width: 20px;
+}
+.joinIntroIcon svg:last-child {
+  color: #63e4cf;
+}
+.joinIntro b {
+  display: block;
+  letter-spacing: -0.03em;
+  font-size: 1.24rem;
+}
+#joinGoal {
+  font-size: 0.86rem;
+  color: #c7cfed;
+  max-width: 425px;
+  margin: 7px auto 0;
+  text-wrap: balance;
+}
+.joinChoose {
+  padding: 24px;
+}
+#joinBook b,
+.joinChoose label {
+  font-size: 0.84rem;
+  font-weight: 730;
+  margin-bottom: 7px;
+  display: block;
+}
+#joinSheets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  max-height: 102px;
+  overflow: auto;
+}
+#joinSheets button {
+  color: var(--accent);
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+#joinChooseFile {
+  width: 100%;
+  min-height: 72px;
+  border: 1px dashed var(--stroke);
+  background: var(--soft);
+  color: var(--accent);
+  margin-bottom: 19px;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+#joinChooseFile:not(:disabled):hover {
+  background: var(--tint);
+}
+#joinChooseFile small,
+#joinPasteHelp {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+#joinPaste {
+  width: 100%;
+  height: 115px;
+  resize: vertical;
+  padding: 12px 14px;
+  color: var(--ink);
+  font: 500 0.8rem/1.62 var(--mono);
+  margin-bottom: 12px;
+  display: block;
+}
+#joinPasteHelp {
+  margin-right: auto;
+}
+#joinFlow {
+  padding: 15px 26px 17px;
+  background:
+    radial-gradient(#8c9fff2e 1px, transparent 1.25px) 0 0/16px 16px,
+    linear-gradient(105deg, #171d3b, #131832 62%, #14233d);
+}
+.joinLegends {
+  justify-content: space-between;
+}
+.joinLegends div {
+  display: flex;
+  flex: 0 1 35%;
+  min-width: 0;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.joinLegends small {
+  font: 520 0.72rem var(--mono);
+  color: #bbc7ec;
+  white-space: nowrap;
+}
+.joinLegends b {
+  font-size: 0.86rem;
+  letter-spacing: -0.01em;
+}
+.joinLegends b,
+#joinMap :is(bdi, code) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+  overflow: hidden;
+}
+#joinMap {
+  position: relative;
+  height: 154px;
+  margin-top: 7px;
+}
+#joinMap svg {
+  position: absolute;
+  left: 35%;
+  width: 30%;
+  height: 100%;
+  overflow: visible;
+  top: 0;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+}
+.joinFrom,
+.joinTo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  position: absolute;
+  background: #252e50;
+  border: 1px solid #455071;
+  border-radius: 8px;
+  transform: translateY(-50%);
+  height: 32px;
+  width: 35%;
+  padding: 0 12px;
+  font: 550 0.82rem var(--mono);
+}
+.joinTo {
+  right: 0;
+  background: #20314e;
+}
+.joinFrom small {
+  width: 23px;
+  font: 0.69rem var(--mono);
+  color: #aebde4;
+}
+.joinFrom code,
+.joinTo code {
+  font: 650 0.83rem var(--mono);
+  color: var(--color);
+}
+.joinFrom code {
+  margin-left: auto;
+}
+.joinTo code {
+  flex-shrink: 0;
+  max-width: 48%;
+}
+.joinTo span {
+  color: var(--color);
+}
+.joinFrom::after,
+.joinTo::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  position: absolute;
+  box-shadow:
+    0 0 0 3px #171e37,
+    0 0 11px var(--color);
+  background: var(--color);
+}
+.joinFrom::after {
+  right: -5px;
+}
+.joinTo::before {
+  left: -5px;
+}
+.joinGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.32fr);
+}
+.joinOptions,
+.joinPreview {
+  min-width: 0;
+  padding: 17px 22px 21px;
+}
+.joinPreview {
+  background: var(--soft);
+  border-left: 1px solid var(--line);
+}
+.joinLabels,
+.joinStatus {
+  min-height: 32px;
+  justify-content: space-between;
+  gap: 10px;
+}
+.joinLabels b,
+.joinStatus b {
+  font-size: 0.93rem;
+  letter-spacing: -0.023em;
+}
+#joinFieldsCount,
+#joinRange,
+#joinStats,
+.joinNote {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.joinNote {
+  display: block;
+  margin: 7px 0 12px;
+}
+#joinAddKey,
+#joinIssues {
+  min-height: 31px;
+  background: var(--tint);
+  font-size: 0.765rem;
+  padding: 4px 9px;
+  border-color: transparent;
+  color: var(--accent);
+  border-radius: 8px;
+}
+#joinIssues[aria-pressed="true"] {
+  border-color: var(--stroke);
+}
+.joinKey {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-top: 7px;
+}
+.joinKey select {
+  flex: 1;
+  min-width: 0;
+  height: 37px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+}
+.joinKey select:disabled,
+.joinField input:disabled {
+  opacity: 1;
+  color: var(--ink);
+}
+.joinKey span {
+  font: 650 0.95rem var(--mono);
+  color: var(--accent);
+}
+.joinKey button {
+  width: 29px;
+  padding: 2px;
+  font-size: 1rem;
+}
+#joinFields {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-height: 151px;
+  overflow: auto;
+  background: var(--paper);
+  margin-top: 6px;
+}
+.joinField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr);
+  gap: 9px;
+  padding: 6px 10px;
+  min-height: 42px;
+  align-items: center;
+}
+.joinField + .joinField {
+  border-top: 1px solid var(--line);
+}
+.joinField:has(:checked) {
+  background: var(--soft);
+}
+#joinDialog .joinField label,
+#joinInclude,
+#joinPolicy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.79rem;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  font-weight: 640;
+}
+.joinField label:has(+ [hidden]) {
+  grid-column: 1/-1;
+}
+.joinField input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 31px;
+  padding: 5px 8px;
+  font:
+    550 0.77rem manrope,
+    "Malgun Gothic",
+    system-ui,
+    sans-serif;
+}
+.joinField bdi {
+  overflow-wrap: anywhere;
+}
+#joinDialog input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--solid);
+  flex: none;
+  cursor: pointer;
+}
+#joinInclude,
+#joinPolicy {
+  margin-top: 13px;
+}
+#joinProblem,
+#joinReadError {
+  border: 1px solid color-mix(in srgb, var(--err) 30%, var(--line));
+  border-radius: 10px;
+  padding: 10px 13px;
+  background: var(--paper);
+  color: var(--err);
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  font-weight: 630;
+  overflow-wrap: anywhere;
+}
+#joinRows:empty {
+  display: none;
+}
+#joinRows {
+  margin-top: 11px;
+  overflow: auto;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper);
+  max-height: 288px;
+}
+#joinRows table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  line-height: 1.42;
+  font-size: 0.78rem;
+}
+#joinRows :is(td, th) {
+  padding: 9px 10px;
+  text-align: left;
+  border: 0;
+  min-width: 100px;
+  overflow-wrap: anywhere;
+  max-width: 220px;
+}
+#joinRows tr :first-child:is(th, td) {
+  width: 33px;
+  min-width: 0;
+  max-width: unset;
+  color: var(--muted);
+  font: 480 0.73rem var(--mono);
+}
+#joinRows tr :nth-child(2):is(th, td) {
+  min-width: 114px;
+}
+#joinRows td {
+  border-top: 1px solid var(--line);
+  font-weight: 660;
+  color: var(--ink);
+}
+#joinRows th {
+  font-size: 0.73rem;
+  color: var(--muted);
+  background: var(--paper);
+  position: sticky;
+  top: 0;
+  letter-spacing: 0.01em;
+}
+#joinRows td small {
+  display: block;
+  color: var(--muted);
+  font: 500 0.68rem/1.45 var(--mono);
+  margin-top: 3px;
+}
+#joinRows td bdi {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  white-space: pre-wrap;
+}
+#joinRows td:nth-child(n + 3) {
+  color: var(--accent);
+}
+#joinRows .unmatched td {
+  color: var(--err);
+}
+#joinPager {
+  margin-top: 10px;
+}
+#joinRange {
+  margin-right: auto;
+  font: 500 0.74rem var(--mono);
+}
+#joinStats {
+  display: block;
+  margin-top: 9px;
+}
+#joinStats:empty {
+  display: none;
+}
+@media (min-width: 961px) and (max-width: 1180px) {
+  .sub:has(#joinOpen:not([hidden])) {
+    gap: 5px;
+  }
+  .sub:has(#joinOpen:not([hidden])) :is(button, #demo) {
+    padding-inline: 7px;
+  }
+  .sub:has(#joinOpen:not([hidden])) #demo {
+    max-width: 132px;
+  }
+}
+@media (max-width: 770px) {
+  #joinDialog {
+    width: 97vw;
+    max-width: 97vw;
+    max-height: 96dvh;
+  }
+  .joinGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .joinPreview {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .joinOptions,
+  .joinPreview,
+  .joinChoose {
+    padding: 16px;
+  }
+  #joinFlow {
+    padding: 13px 18px 14px;
+  }
+  .joinLegends div {
+    flex-basis: 39%;
+    display: block;
+  }
+  .joinLegends :is(b, small) {
+    display: block;
+  }
+  .joinLegends b {
+    margin-top: 3px;
+  }
+  #joinMap {
+    height: 145px;
+  }
+  #joinMap svg {
+    left: 39%;
+    width: 22%;
+  }
+  .joinFrom,
+  .joinTo {
+    width: 39%;
+    height: 30px;
+    gap: 8px;
+    font-size: 0.75rem;
+  }
+  .joinFrom code,
+  .joinTo code {
+    font-size: 0.75rem;
+  }
+  .joinHead,
+  .joinBottom {
+    padding: 12px 15px;
+  }
+  .joinHead h2 {
+    font-size: 1rem;
+  }
+  #joinDialog .joinBottom {
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  #joinAdvice {
+    order: -1;
+    flex: 1 0 100%;
+  }
+  #joinDisconnect {
+    margin-right: auto;
+  }
+}
+@media (max-width: 555px) {
+  #joinStrip {
+    padding: 9px;
+    gap: 7px;
+  }
+  #joinStrip > .icon,
+  .joinFrom small,
+  #joinSwap .icon,
+  #joinDisconnect .icon {
+    display: none;
+  }
+  #joinDialog .joinHead {
+    gap: 5px;
+  }
+  #joinDialog .joinHead h2 {
+    gap: 6px;
+  }
+  #joinSwap,
+  #joinDisconnect {
+    font-size: 0.76rem;
+    padding: 6px 9px;
+    gap: 0;
+  }
+  #joinAdvice {
+    font-size: 0.72rem;
+  }
+  .joinFrom,
+  .joinTo {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 0.69rem;
+  }
+  #joinMap code {
+    font-size: 0.7rem;
+  }
+  #joinFlow {
+    padding: 13px 15px;
+  }
+  #joinMap {
+    height: 136px;
+  }
+  .joinOptions,
+  .joinPreview {
+    padding: 13px 15px;
+  }
+  #joinRows td,
+  #joinRows th {
+    min-width: 90px;
+    font-size: 0.74rem;
+    padding: 8px;
+  }
+  #joinRows tr :nth-child(2):is(th, td) {
+    min-width: 95px;
+  }
+  .joinChoose {
+    padding: 15px;
+  }
+  .joinIntro {
+    padding: 18px;
+  }
+  .joinIntro b {
+    font-size: 1.07rem;
+  }
+  .joinIntroIcon {
+    margin-bottom: 5px;
+  }
+  #joinPasteHelp {
+    font-size: 0.7rem;
+  }
+  .sub:has(#joinOpen:not([hidden])) {
+    gap: 5px;
+  }
+  .sub:has(#joinOpen:not([hidden])) :is(button, #demo) {
+    padding-inline: 7px;
+    font-size: 0.75rem;
+    gap: 5px;
+  }
+  .sub:has(#joinOpen:not([hidden])) #demo {
+    flex: 1;
+    max-width: 145px;
+    min-width: 0;
+  }
+  .sub:has(#joinOpen:not([hidden])) #blank {
+    font-size: 0;
+    gap: 0;
+    width: 34px;
+    padding: 0;
+  }
+}
+@media (min-width: 771px) and (max-height: 822px) {
+  #joinDialog {
+    max-height: 96dvh;
+  }
+  .joinHead,
+  .joinBottom {
+    padding-block: 10px;
+  }
+  #joinFlow {
+    padding-block: 10px;
+  }
+  #joinMap {
+    height: 140px;
+  }
+  .joinFrom,
+  .joinTo {
+    height: 30px;
+  }
+  .joinOptions,
+  .joinPreview {
+    padding-block: 12px 14px;
+  }
+  #joinRows td {
+    padding-block: 7px;
+  }
+}
+@media (max-width: 555px) {
+  #joinRows {
+    max-height: 405px;
+  }
+  .joinLegends small {
+    white-space: normal;
+    font:
+      620 0.73rem manrope,
+      "Malgun Gothic",
+      system-ui,
+      sans-serif;
+  }
+  .joinFrom {
+    width: 37%;
+  }
+  .joinTo {
+    width: 45%;
+  }
+  .joinLegends div:first-child {
+    flex-basis: 37%;
+  }
+  .joinLegends div:last-child {
+    flex-basis: 45%;
+  }
+  #joinMap svg {
+    left: 37%;
+    width: 18%;
+  }
+}
+@media (max-width: 385px) {
+  .joinTo {
+    gap: 5px;
+    font-size: 0.665rem;
+  }
+  #joinOpen .icon,
+  #compare .icon,
+  .joinHead h2 .icon {
+    display: none;
+  }
+  .joinBottom button,
+  .joinBottom #joinApply {
+    padding-inline: 8px;
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+  .joinBottom #joinApply svg {
+    display: none;
+  }
+  #joinChooseFile small {
+    width: 100%;
+  }
+  #joinFlow,
+  .joinOptions,
+  .joinPreview {
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #joinDialog[open] {
+    animation: visualOpen 0.2s ease-out;
+  }
+  #joinMap path {
+    animation: joinInk 0.3s ease-out;
+  }
+  @keyframes joinInk {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

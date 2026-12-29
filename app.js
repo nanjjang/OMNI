@@ -1,3 +1,10 @@
+import { linkedStudio, lookupIssue } from "./lookup-ui.js";
+import {
+  lookupWarning,
+  referenceSteps,
+  scanLookupSteps,
+  mergeLookupSteps,
+} from "./lookup.js";
 import { visualEditor } from "./visual-ui.js";
 import { workbookStudio } from "./workbook-ui.js";
 import { inferColumn } from "./completion.js";
@@ -30,7 +37,7 @@ import { sheet } from "./grid.js";
 import { gallery } from "./gallery.js";
 import { studio } from "./studio.js";
 import { inspector } from "./inspector.js";
-import { textSteps } from "./steps.js";
+import { textSteps, finish } from "./steps.js";
 import { piecePicker } from "./piece-ui.js";
 import { runJob, jobMessage } from "./job.js";
 import { initLocale, tr } from "./locale.js";
@@ -103,7 +110,11 @@ for (const name of Object.keys(ops)) $("op").add(new Option(name, name));
 const past = [],
   future = [];
 function current() {
-  return structuredClone({ spec, active, fresh, input });
+  return {
+    ...structuredClone({ spec, active, fresh, input }),
+    lookup,
+    directory,
+  };
 }
 function historyButtons() {
   $("undo").disabled = !past.length;
@@ -123,7 +134,11 @@ function restore(from, to) {
   active = state.active;
   fresh = state.fresh;
   input = state.input;
+  lookup = state.lookup;
+  directory = state.directory;
+  linked = null;
   source();
+  refreshTool?.();
   historyButtons();
 }
 function forgetExamples() {
@@ -144,6 +159,104 @@ function forgetExamples() {
 }
 let fileRevision = 0,
   primaryBook = null;
+let baseTable = null,
+  linked = null,
+  linkError = null;
+let lookup = seed?.lookup || null,
+  directory = null;
+function unlink() {
+  lookup = directory = linked = linkError = null;
+}
+function linkedTable(left) {
+  if (!lookup) return left;
+  if (
+    linked?.left === left &&
+    linked.lookup === lookup &&
+    linked.directory === directory
+  )
+    return linked.table;
+  linked = null;
+  try {
+    const index = finish(referenceSteps(directory?.table, lookup));
+    const plan = finish(scanLookupSteps(left, index));
+    const value = finish(mergeLookupSteps(plan));
+    linked = { left, lookup, directory, plan, table: value };
+    return value;
+  } catch (error) {
+    linkError = error;
+    throw error;
+  }
+}
+function sourceBook() {
+  return !input && primaryBook?.table === baseTable ? primaryBook : null;
+}
+function copySource() {
+  const book = sourceBook();
+  if (!book || !table) return null;
+  if (table === book.table) return book;
+  if (table !== linked?.table) return null;
+  return (linked.book ??= { ...book, base: book.table, table });
+}
+function linkFields(before, after, append) {
+  // A plain source preview already keeps all incoming fields. Preserve it.
+  if (spec.length === 1 && spec[0].template === "") return;
+  const included = new Set(after?.fields.map((f) => f.as) || []);
+  const removed = new Set(
+    before?.fields.map((f) => f.as).filter((k) => !included.has(k)) || [],
+  );
+  const previous = spec[active];
+  const kept = spec.filter(
+    (c) => !removed.has(c.name) || c.template !== "{{" + c.name + "}}",
+  );
+  if (append)
+    for (const name of included) {
+      if (!kept.some((c) => c.name === name))
+        kept.push({ name, template: "{{" + name + "}}" });
+    }
+  spec = kept.length ? kept : [{ name: "Result", template: "" }];
+  active = Math.max(0, spec.indexOf(previous));
+}
+const linker = linkedStudio({
+  get: () => ({
+    left: baseTable,
+    lookup,
+    directory,
+    plan: linked?.plan,
+    error: linkError,
+    pattern: input,
+    locked: document.body.classList.contains("runner"),
+    book: sourceBook(),
+    append: spec.length > 1 || !!col()?.template,
+  }),
+  apply: (next) => {
+    remember();
+    fresh = false;
+    forgetExamples();
+    linkFields(lookup, next.lookup, next.append);
+    lookup = next.lookup;
+    directory = next.directory;
+    linked = next.linked
+      ? {
+          left: baseTable,
+          lookup,
+          directory,
+          plan: next.plan,
+          table: next.linked,
+        }
+      : null;
+    source();
+    gridView.mode(!table);
+    refreshTool?.();
+  },
+  disconnect: () => {
+    linkFields(lookup, null, false);
+    unlink();
+    past.length = future.length = 0;
+    historyButtons();
+    source();
+    refreshTool?.();
+  },
+});
 const visual = visualEditor({
   get: () => ({
     table,
@@ -172,12 +285,14 @@ const visual = visualEditor({
 });
 const copies = workbookStudio({
   get: () => ({
-    book: !input && primaryBook?.table === table ? primaryBook : null,
+    book: copySource(),
     columns: table ? rules() : [],
   }),
   download,
 });
-function newSource() {
+function newSource(keepDirectory = false) {
+  if (directory?.sameBook && !keepDirectory) directory = null;
+  linked = baseTable = linkError = null;
   primaryBook = null;
   copies.refresh(false);
   $("changeEncoding").onclick = null;
@@ -405,15 +520,17 @@ function source() {
   patternBadge();
   const reuse =
     previousPattern === input && previousInput === $("raw").value
-      ? table
+      ? baseTable
       : null;
-  table = null;
+  table = baseTable = null;
+  linkError = null;
   $("fields").replaceChildren();
   $("index").textContent = "";
   try {
-    table = reuse || readSource($("raw").value, input);
+    baseTable = reuse || readSource($("raw").value, input);
     previousPattern = input;
     previousInput = $("raw").value;
+    table = linkedTable(baseTable);
     row = Math.min(row, table.rows.length - 1);
     $("count").textContent = table.rows.length + tr(" records", "행");
     $("index").textContent = row + 1 + " / " + table.rows.length;
@@ -439,8 +556,9 @@ function source() {
       $("fields").append(b);
     });
   } catch (e) {
-    $("count").textContent =
-      input && e.issues
+    $("count").textContent = linkError
+      ? lookupIssue(linkError)
+      : input && e.issues
         ? tr(
             e.message,
             "추출 형식 확인 · " +
@@ -455,7 +573,8 @@ function source() {
             : tr("Waiting for a table", "표를 붙여넣으세요")
           : e.message;
   }
-  $("clearSource").disabled = !$("raw").value;
+  linker.refresh();
+  $("clearSource").disabled = !$("raw").value && !directory;
   $("prev").disabled = !table || !row;
   $("next").disabled = !table || row >= table.rows.length - 1;
   $("all").disabled = !table;
@@ -476,6 +595,7 @@ $("next").onclick = () => {
   source();
 };
 $("raw").oninput = () => {
+  if (!$("raw").value) directory = null;
   newSource();
   $("book").textContent = "";
   forgetExamples();
@@ -577,6 +697,7 @@ $("remove").onclick = () => {
 $("format").onchange = draw;
 function sample(i) {
   input = null;
+  unlink();
   newSource();
   $("book").textContent = "";
   fresh = true;
@@ -591,6 +712,7 @@ function sample(i) {
   gridView.mode(false);
 }
 const sampleLaunchers = {
+  pickup: () => dispatchDemo(true),
   trace: traceDemo,
   dispatch: dispatchDemo,
   teach: teachDemo,
@@ -606,6 +728,7 @@ const sampleLaunchers = {
 function reviewDemo() {
   newSource();
   input = null;
+  unlink();
   fresh = false;
   row = active = 0;
   const sampleText = tr(
@@ -638,6 +761,7 @@ function checkDemo() {
   newSource();
   fresh = false;
   input = null;
+  unlink();
   row = active = 0;
   $("book").textContent = "";
   $("raw").value =
@@ -687,7 +811,8 @@ function download(content, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
-const recipe = () => JSON.stringify(encodeRecipe(rules(), input), null, 2);
+const recipe = () =>
+  JSON.stringify(encodeRecipe(rules(), input, lookup), null, 2);
 $("save").onclick = () => {
   if (
     input &&
@@ -761,14 +886,18 @@ const sharedLayout = () =>
 function reviewShare() {
   const layout = sharedLayout();
   $("review").textContent = layout
-    ? JSON.stringify({ recipe: encodeRecipe(rules(), input), layout }, null, 2)
+    ? JSON.stringify(
+        { recipe: encodeRecipe(rules(), input, lookup), layout },
+        null,
+        2,
+      )
     : recipe();
 }
 $("includeLayout").onchange = reviewShare;
 const currentTool = () => ({
   title: toolName(),
   format: $("format").value,
-  recipe: encodeRecipe(rules(), input),
+  recipe: encodeRecipe(rules(), input, lookup),
   layout: sharedLayout(),
 });
 wireLink(currentTool);
@@ -867,13 +996,15 @@ async function openFile(file, isRecipe = false, current) {
 
     if (isRecipe) {
       const next = decodeRecipe(JSON.parse(text.replace(/^\uFEFF/, "")));
-      if (next.input && fresh) {
+      if ((next.input || next.lookup) && fresh) {
         newSource();
         $("raw").value = "";
         row = 0;
       } else remember();
       fresh = false;
       input = next.input;
+      unlink();
+      lookup = next.lookup || null;
       spec = next.columns;
       active = 0;
       source();
@@ -893,8 +1024,8 @@ async function openFile(file, isRecipe = false, current) {
       resetSample();
       row = 0;
       source();
-      if (book && table) {
-        primaryBook = { ...book.original, table };
+      if (book && baseTable) {
+        primaryBook = { ...book.original, table: baseTable };
         copies.refresh(result !== null);
       }
       gridView.mode(!table);
@@ -949,6 +1080,7 @@ const gridView = sheet({
     $("lines").value = "";
     $("lines").oninput();
     input = null;
+    unlink();
     fresh = true;
     $("raw").value = "";
     $("raw").oninput();
@@ -1114,6 +1246,7 @@ document.addEventListener("paste", (e) => {
 
 $("lang").addEventListener("click", () => {
   patternBadge();
+  linker.refresh();
   if (table) $("count").textContent = table.rows.length + tr(" records", "행");
   pinStatus();
   draw();
@@ -1152,6 +1285,18 @@ $("batchFormat").onchange = () => {
     spec.every((c) => c.template && !c.warnings?.length);
   $("applyRecipe").disabled = image || (result === null && !seeded);
   $("batchPattern").hidden = !input || image;
+  $("batchReference").hidden = !lookup || image;
+  if (lookup && !image) {
+    $("batchReference").textContent = directory
+      ? tr("Reference for every file · ", "모든 파일에 사용할 참조 표 · ") +
+        directory.name
+      : tr(
+          "Add the reference in Studio before applying this rule.",
+          "이 규칙을 쓰려면 먼저 참조 표를 추가하세요.",
+        );
+    if (!directory) $("applyRecipe").disabled = true;
+    else if (!$("applyRecipe").disabled) $("applyRecipe").checked = true;
+  }
   if (input && !image && !$("applyRecipe").disabled)
     $("applyRecipe").checked = true;
   if ($("applyRecipe").disabled) $("applyRecipe").checked = false;
@@ -1171,10 +1316,13 @@ $("runBatch").onclick = async () => {
     const archive = await convertFiles(
       queue,
       {
-        spec: $("applyRecipe").checked ? encodeRecipe(rules(), input) : null,
+        spec: $("applyRecipe").checked
+          ? encodeRecipe(rules(), input, lookup)
+          : null,
         format: $("batchFormat").value,
         sheetName: $("batchSheet").value,
         readText: batchReader(controller.signal),
+        reference: directory?.table,
         limit: Number($("batchLimit").value) * 1024,
       },
       (step, n) => {
@@ -1237,31 +1385,42 @@ function editRecord(afterSave) {
   $("recordTitle").textContent = tr("Edit record ", "행 편집 ") + (row + 1);
   const list = $("recordFields");
   list.replaceChildren();
-  const edits = table.keys.map((name, i) => {
+  const sourceData = baseTable;
+  const edits = sourceData.keys.map((name, i) => {
     const label = document.createElement("label");
     label.textContent = name;
     const field = document.createElement("textarea");
     field.rows = 1;
-    field.value = table.rows[row][i];
+    field.value = sourceData.rows[row][i];
     label.append(field);
     list.append(label);
     return field;
   });
   $("recordSave").onclick = () => {
-    const rows = table.rows.slice();
+    const rows = sourceData.rows.slice();
     rows[row] = edits.map((el) => el.value);
     // Quote every cell to preserve delimiters, zero padding and newlines.
     try {
       const next = input
         ? editSourceLine($("raw").value, input, row, rows[row])
-        : Papa.unparse([table.keys, ...rows], {
+        : Papa.unparse([sourceData.keys, ...rows], {
             quotes: true,
             newline: "\n",
           });
       const checked = readSource(next, input);
       if (checked.rows.length !== rows.length)
         throw Error("Cannot preserve row count");
-      newSource();
+      if (lookup) {
+        const plan = finish(
+          scanLookupSteps(
+            checked,
+            finish(referenceSteps(directory?.table, lookup)),
+          ),
+        );
+        const error = lookupWarning(plan);
+        if (error) throw error;
+      }
+      newSource(true);
       fresh = false;
       forgetExamples();
       $("raw").value = next;
@@ -1274,7 +1433,7 @@ function editRecord(afterSave) {
             "Keep each record on one line and avoid repeating the separators.",
             "줄 바꿈이나 중복된 구분자를 지워 주세요.",
           )
-        : e.message;
+        : lookupIssue(e);
     }
   };
   $("record").showModal();
@@ -1340,6 +1499,7 @@ extraction((lines, rule) => {
     return false;
   fresh = true;
   input = rule;
+  unlink();
   $("raw").value = lines;
   $("raw").oninput();
   gridView.mode(false);
@@ -1378,6 +1538,7 @@ $("toCSV").onclick = () => {
       return;
   }
   input = null;
+  unlink();
   $("lines").value = "";
   $("lines").oninput();
   $("raw").value = csv;
@@ -1389,6 +1550,7 @@ refreshTool = mountTool({
   seed,
   columns: () => spec,
   source: () => input,
+  lookup: () => lookup,
   onChange: () => {
     patternBadge();
     draw();
@@ -1441,6 +1603,7 @@ function matchDemo() {
   newSource();
   fresh = false;
   input = null;
+  unlink();
   row = active = 0;
   $("book").textContent = "";
   $("raw").value = tr(
@@ -1466,6 +1629,7 @@ function piecesDemo() {
   newSource();
   fresh = false;
   input = null;
+  unlink();
   row = active = 0;
   $("book").textContent = "";
   $("raw").value =
@@ -1516,6 +1680,7 @@ const teacher = teachByExample({
 function traceDemo() {
   newSource();
   input = null;
+  unlink();
   fresh = false;
   row = 3;
   active = 0;
@@ -1537,7 +1702,7 @@ function traceDemo() {
   gridView.mode(false);
   visual.open(0, row, 1);
 }
-async function dispatchDemo() {
+async function dispatchDemo(connect = false) {
   const revision = ++fileRevision;
   try {
     const bytes = Uint8Array.from(atob(__OMNI_DISPATCH__), (ch) =>
@@ -1552,6 +1717,7 @@ async function dispatchDemo() {
     if (!recipe) throw Error("Review examples in Dispatch.");
     newSource();
     input = null;
+    unlink();
     fresh = false;
     row = 0;
     $("raw").value = sheet.csv;
@@ -1559,14 +1725,26 @@ async function dispatchDemo() {
       "Sheet Dispatch · original workbook",
       "Dispatch 시트 · 원본 통합 문서",
     );
-    spec = recipe;
+    spec = connect
+      ? recipe.filter((c) => ["Order", "Label"].includes(c.name))
+      : recipe;
     active = spec.findIndex((c) => c.name === "Label");
     $("format").value = "csv";
     source();
     primaryBook = { ...sheet.original, table };
     copies.refresh(result !== null);
     gridView.mode(false);
-    copies.open();
+    if (connect) {
+      const reference = data.select("Pickup");
+      linker.open({
+        directory: {
+          name: reference.name,
+          table: readSource(reference.csv, null),
+          sameBook: true,
+        },
+        fields: ["Pickup time", "Collection point"],
+      });
+    } else copies.open();
   } catch (error) {
     showError(jobMessage(error), error);
   }
@@ -1574,6 +1752,7 @@ async function dispatchDemo() {
 function teachDemo() {
   newSource();
   input = null;
+  unlink();
   fresh = false;
   row = active = 0;
   $("raw").value = tr(

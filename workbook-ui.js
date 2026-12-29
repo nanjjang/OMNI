@@ -226,7 +226,9 @@ export function workbookStudio({ get, download }) {
         "와 파일 속성을 모두 유지합니다.",
     );
     $("wbFormula").hidden = true;
-    const options = table.keys.map(
+    // Only physical columns can be fill targets. Linked values may be used as inputs.
+    const original = book.base || table;
+    const options = original.keys.map(
       (key, i) => new Option(address(i) + " · " + key, String(i)),
     );
     to.replaceChildren(...options);
@@ -234,7 +236,7 @@ export function workbookStudio({ get, download }) {
       ...columns.map(({ name }, i) => new Option(name, String(i))),
     );
     const blanks = new Set();
-    for (const row of table.rows)
+    for (const row of original.rows)
       for (let i = 0; i < row.length; i++) if (row[i] === "") blanks.add(i);
     const mapped = columns.findIndex(
       ({ name, template }) =>
@@ -249,7 +251,7 @@ export function workbookStudio({ get, download }) {
         ? table.keys.indexOf(columns[mapped].name)
         : (blanks.values().next().value ?? 0);
     dialog.showModal();
-    switchMode(mapped < 0);
+    switchMode(!!book.base || mapped < 0);
     dialog.scrollTop = 0;
     $(add ? "wbAdd" : "wbFill").focus({ preventScroll: true });
   }
