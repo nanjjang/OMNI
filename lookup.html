@@ -41,13 +41,14 @@
       <div class="joinPreview">
         <div class="bar joinStatus"><b id="joinStatus" role="status"></b><button id="joinIssues" aria-pressed="false" hidden>Unmatched only</button></div>
         <div id="joinProblem" hidden role="alert"></div>
+        <div id="joinRepair"></div>
         <div id="joinRows" tabindex="0" role="region" aria-label="Linked records"></div>
         <div class="bar" id="joinPager">
           <small id="joinRange"></small>
           <button id="joinPrev" aria-label="Previous page">@icon(ChevronLeft)</button>
           <button id="joinNext" aria-label="Next page">@icon(ChevronRight)</button>
         </div>
-        <small id="joinStats"></small>
+        <div class="bar joinDetails"><small id="joinStats"></small><button id="joinMissCSV" hidden>@icon(Download)Unmatched keys</button></div>
         <label id="joinPolicy" hidden><input type="checkbox" id="joinAllow">Leave added fields blank for unmatched rows</label>
       </div>
     </div>

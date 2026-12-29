@@ -796,3 +796,71 @@
     }
   }
 }
+
+.joinDetails {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 9px;
+}
+.joinDetails #joinStats {
+  margin: 0 auto 0 0;
+}
+#joinMissCSV {
+  color: var(--accent);
+  min-height: 34px;
+  font-size: 0.74rem;
+  padding: 5px 9px;
+}
+#joinRepair:not(:empty) {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+#joinRepair > small {
+  color: var(--muted);
+}
+#joinRepair button {
+  color: var(--accent);
+  border-color: var(--stroke);
+  justify-content: space-between;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: var(--tint);
+}
+#joinRepair button small {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: right;
+}
+#joinRows .joinRepeat {
+  color: var(--err);
+  background: color-mix(in srgb, var(--err) 5%, var(--paper));
+}
+
+#joinMap.joinSplit {
+  height: 102px;
+}
+
+@media (max-width: 770px) {
+  .joinGrid:has(#joinRepair:not(:empty)) .joinPreview {
+    grid-row: 1;
+    border-bottom: 1px solid var(--line);
+  }
+  .joinGrid:has(#joinRepair:not(:empty)) .joinOptions {
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 555px) {
+  #joinRepair:not(:empty) + #joinRows tr :is(th, td):not(:first-child) {
+    min-width: 52px;
+    width: auto;
+    word-break: normal;
+    overflow-wrap: normal;
+    padding-inline: 6px;
+  }
+  #joinRepair:not(:empty) + #joinRows tr :is(th, td):first-child {
+    width: 22px;
+    padding-inline: 6px;
+  }
+}

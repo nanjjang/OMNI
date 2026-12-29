@@ -82,6 +82,106 @@ function flow(plan, indices, id) {
   }
 }
 
+function splitFlow(reference, draft, error, options) {
+  const host = $("joinMap");
+  const from = card("joinFrom", 50, "#ffb6a2");
+  from.append(
+    value(draft.on.map((k) => k.right).join(" + ")),
+    text("code", keyAt(reference, error.first - 1, draft.on, "right")),
+  );
+  const ns = "http://www.w3.org/2000/svg";
+  const diagram = document.createElementNS(ns, "svg");
+  diagram.setAttribute("viewBox", "0 0 100 100");
+  diagram.setAttribute("preserveAspectRatio", "none");
+  const segment = document.createElementNS(ns, "path");
+  for (const [k, v] of Object.entries({
+    d: "M0 50C48 50 45 28 100 28M0 50C48 50 45 72 100 72",
+    stroke: "#ffb6a2",
+    "stroke-dasharray": "4 6",
+    "vector-effect": "non-scaling-stroke",
+  }))
+    segment.setAttribute(k, v);
+  diagram.append(segment);
+  host.replaceChildren(diagram, from);
+  host.hidden = false;
+  host.classList.add("joinSplit");
+  const feature = options[0]?.pair.right;
+  for (const [i, n] of [error.first, error.second].entries()) {
+    const row = reference.rows[n - 1],
+      el = card("joinTo", 28 + i * 44, "#ffb6a2");
+    const field =
+      draft.fields.find((f) => f.from !== feature) || draft.fields[0];
+    el.append(
+      text("code", feature ? row[reference.keys.indexOf(feature)] : "#" + n),
+      value(row[reference.keys.indexOf(field.from)]),
+    );
+    host.append(el);
+  }
+}
+
+// Show both physical reference rows alongside the overlapping key.
+function conflicts(reference, draft, error, options, select) {
+  splitFlow(reference, draft, error, options);
+  const names = [
+    ...new Set([
+      ...draft.on.map((pair) => pair.right),
+      ...options.map((o) => o.pair.right),
+      ...draft.fields.map((f) => f.from),
+    ]),
+  ].slice(0, 7);
+  const t = document.createElement("table");
+  t.setAttribute(
+    "aria-label",
+    tr("Repeated reference keys", "참조 표의 중복 기준값"),
+  );
+  const headers = t.createTHead().insertRow();
+  for (const name of ["#", ...names]) headers.append(text("th", name));
+  const body = t.createTBody();
+  for (const n of [error.first, error.second]) {
+    const row = body.insertRow();
+    row.insertCell().textContent = String(n);
+    for (const name of names) {
+      const td = row.insertCell();
+      td.append(value(reference.rows[n - 1][reference.keys.indexOf(name)]));
+      if (draft.on.some((p) => p.right === name)) td.className = "joinRepeat";
+    }
+  }
+  const holder = $("joinRepair");
+  holder.replaceChildren();
+  if (options.length) {
+    holder.append(
+      text(
+        "small",
+        tr(
+          "A second key can distinguish every reference row.",
+          "아래 열을 하나 더 쓰면 모든 행을 구분할 수 있어요.",
+        ),
+      ),
+    );
+    for (const { pair, matched, total } of options) {
+      const fix = text("button", tr("Add " + pair.left, pair.left + " 추가"));
+      fix.append(
+        text(
+          "small",
+          tr(
+            matched.toLocaleString() +
+              " of " +
+              total.toLocaleString() +
+              " match",
+            total.toLocaleString() +
+              "행 중 " +
+              matched.toLocaleString() +
+              "행 일치",
+          ),
+        ),
+      );
+      fix.onclick = () => select(pair);
+      holder.append(fix);
+    }
+  }
+  $("joinRows").replaceChildren(t);
+}
+
 export function linkPreview() {
   let plan, page, missing, id;
   function show() {
@@ -164,10 +264,19 @@ export function linkPreview() {
   };
   function clear() {
     plan = missing = null;
-    for (const part of ["joinRows", "joinMap", "joinStats", "joinStatus"])
+    $("joinMap").classList.remove("joinSplit");
+    for (const part of [
+      "joinRows",
+      "joinMap",
+      "joinStats",
+      "joinStatus",
+      "joinRepair",
+      "joinProblem",
+    ])
       $(part).replaceChildren();
     for (const part of [
       "joinIssues",
+      "joinMissCSV",
       "joinPager",
       "joinMap",
       "joinPolicy",
@@ -196,9 +305,10 @@ export function linkPreview() {
       used + " reference rows used · " + unused.toLocaleString() + " unused",
       "참조 표 " + used + "행 사용 · " + unused.toLocaleString() + "행 미사용",
     );
+    $("joinMissCSV").hidden = !plan.missing;
     $("joinIssues").hidden = !plan.missing || !matched;
     $("joinPager").hidden = false;
     show();
   }
-  return { draw, clear };
+  return { draw, clear, conflicts };
 }

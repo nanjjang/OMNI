@@ -20,6 +20,26 @@ if (!isMainThread && workerData?.omni) {
     parentPort.postMessage({ error: 422 });
   }
 }
+// Release the worker before replying. Once both responses have arrived,
+// a client can start the next pair without racing async teardown.
+async function runWorker(input, spec, format, encoding) {
+  let timer;
+  const worker = new Worker(new URL(import.meta.url), {
+    workerData: { omni: true, input, spec, format, encoding },
+    resourceLimits: { maxOldGenerationSizeMb: 128 },
+  });
+  try {
+    return await new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(Error("Timeout")), 6000);
+      worker.once("message", resolve);
+      worker.once("error", reject);
+      worker.once("exit", () => reject(Error("Worker stopped")));
+    });
+  } finally {
+    clearTimeout(timer);
+    await worker.terminate();
+  }
+}
 export function service(spec) {
   let active = 0;
   const server = createServer(
@@ -48,7 +68,6 @@ export function service(spec) {
       if (req.headers["x-omni"] !== "1") return fail(400, "Set X-OMNI to 1");
       if (active >= 2) return fail(503, "Busy");
       active++;
-      let worker, timer;
       try {
         let size = 0;
         const chunks = [];
@@ -68,16 +87,7 @@ export function service(spec) {
             : canonical(explicit ?? declared);
         if (declared && canonical(declared) !== encoding)
           return fail(422, "Conflicting text encodings");
-        worker = new Worker(new URL(import.meta.url), {
-          workerData: { omni: true, input, spec, format, encoding },
-          resourceLimits: { maxOldGenerationSizeMb: 128 },
-        });
-        const data = await new Promise((resolve, reject) => {
-          timer = setTimeout(() => reject(Error("Timeout")), 6000);
-          worker.once("message", resolve);
-          worker.once("error", reject);
-          worker.once("exit", () => reject(Error("Worker stopped")));
-        });
+        const data = await runWorker(input, spec, format, encoding);
         if (data.error)
           return fail(422, "Review input, output size and rule fields");
         res.writeHead(200, {
@@ -90,8 +100,6 @@ export function service(spec) {
       } catch {
         if (!res.headersSent) fail(422, "Invalid input or resource limit");
       } finally {
-        clearTimeout(timer);
-        await worker?.terminate();
         active--;
       }
     },

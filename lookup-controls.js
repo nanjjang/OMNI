@@ -188,5 +188,13 @@ export function lookupControls(changed) {
       unmatched: $("joinAllow").checked ? "blank" : "stop",
     };
   }
-  return { value, mount, reset };
+  function addPair(pair) {
+    if (locked || keys.length !== 1) return;
+    keys.push(pair);
+    renderKeys();
+    renderFields();
+    changed();
+    $("joinKeys").lastElementChild.querySelector("select").focus();
+  }
+  return { value, mount, reset, addPair };
 }

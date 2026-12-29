@@ -217,6 +217,7 @@ function linkFields(before, after, append) {
   active = Math.max(0, spec.indexOf(previous));
 }
 const linker = linkedStudio({
+  download,
   get: () => ({
     left: baseTable,
     lookup,
@@ -712,6 +713,7 @@ function sample(i) {
   gridView.mode(false);
 }
 const sampleLaunchers = {
+  shifts: shiftsDemo,
   pickup: () => dispatchDemo(true),
   trace: traceDemo,
   dispatch: dispatchDemo,
@@ -1701,6 +1703,51 @@ function traceDemo() {
   source();
   gridView.mode(false);
   visual.open(0, row, 1);
+}
+function shiftsDemo() {
+  newSource();
+  input = null;
+  unlink();
+  fresh = false;
+  row = active = 0;
+  const keys = tr(
+    ["Order", "Desk", "Day", "City", "Coordinator", "Pickup"],
+    ["주문번호", "창구", "요일", "도시", "담당자", "수령 시간"],
+  );
+  const [order, desk, day, city, owner, when] = keys;
+  const mon = tr("Mon", "월요일"),
+    tue = tr("Tue", "화요일");
+  $("raw").value = Papa.unparse([
+    [order, desk, day, city],
+    ["0104", "A1", mon, tr("Seoul", "서울")],
+    ["0105", "A1", tue, tr("Taipei", "타이베이")],
+    ["0107", "B3", mon, tr("London", "런던")],
+    ["0112", "A1", mon, tr("Tokyo", "도쿄")],
+    ["0120", "B3", tue, tr("Porto", "포르투")],
+    ["0131", "A1", tue, tr("Busan", "부산")],
+  ]);
+  const schedule = Papa.unparse([
+    [desk, day, owner, when],
+    ["A1", tue, tr("Rina", "윤서"), "11:30"],
+    ["A1", mon, tr("Min", "지민"), "09:00"],
+    ["B3", mon, tr("Noah", "도현"), "10:30"],
+    ["B3", tue, tr("Lea", "하린"), "14:00"],
+  ]);
+  spec = [order, city].map((name) => ({ name, template: "{{" + name + "}}" }));
+  $("format").value = "csv";
+  source();
+  gridView.mode(false);
+  linker.open({
+    directory: {
+      name: tr("Weekly schedule", "주간 근무표"),
+      table: readSource(schedule, null),
+    },
+    rule: {
+      on: [{ left: desk, right: desk }],
+      fields: [owner, when].map((from) => ({ from, as: from })),
+      unmatched: "stop",
+    },
+  });
 }
 async function dispatchDemo(connect = false) {
   const revision = ++fileRevision;

@@ -1,3 +1,5 @@
+import { possibleKeys, missingKeys } from "./lookup-repair.js";
+import { runJob } from "./job.js";
 import { read } from "./engine.js";
 import { tr } from "./locale.js";
 import { openText } from "./encoding-ui.js";
@@ -23,12 +25,12 @@ export function lookupIssue(e) {
         e.first +
         " and " +
         e.second +
-        " have the same key. Add a second key or fix the reference.",
+        " share the same key. Review the columns or correct the reference.",
       "참조 표의 " +
         e.first +
         "행과 " +
         e.second +
-        "행의 기준값이 같아요. 두 번째 기준 열을 추가하거나 참조 표를 수정하세요.",
+        "행의 기준값이 같아요. 기준 열이나 참조 표를 확인하세요.",
     );
   if (e.reason === "Missing")
     return tr(
@@ -81,7 +83,7 @@ export function lookupIssue(e) {
     );
   return e.message;
 }
-export function linkedStudio({ get, apply, disconnect }) {
+export function linkedStudio({ get, apply, disconnect, download }) {
   const dialog = $("joinDialog");
   const view = linkPreview();
   const controls = lookupControls(preview);
@@ -94,6 +96,7 @@ export function linkedStudio({ get, apply, disconnect }) {
     controller?.abort();
     controller = null;
     ready = null;
+    $("joinMissCSV").onclick = null;
     $("joinApply").disabled = true;
   }
   function issue(e) {
@@ -126,6 +129,17 @@ export function linkedStudio({ get, apply, disconnect }) {
         plan = await cooperate(scanLookupSteps(session.left, prepared), signal);
         if (signal.aborted) return;
         view.draw(plan);
+        if (plan.missing)
+          $("joinMissCSV").onclick = async () => {
+            const result = await runJob(
+              tr("Collecting unmatched keys", "일치하지 않는 기준값 모으는 중"),
+              plan.matches.length,
+              missingKeys(plan),
+              (_, e) => issue(e),
+            );
+            if (result && !signal.aborted)
+              download(result, "unmatched-keys.csv");
+          };
         $("joinPolicy").hidden =
           !plan.matched ||
           (!plan.missing && !$("joinAllow").checked) ||
@@ -148,6 +162,26 @@ export function linkedStudio({ get, apply, disconnect }) {
       if (signal.aborted) return;
       $("joinStatus").textContent = tr("Check the link", "연결 확인");
       issue(error);
+      if (error.reason === "Duplicate") {
+        view.conflicts(directory.table, draft, error, [], controls.addPair);
+        if (session.locked) return;
+        try {
+          const fixes = await cooperate(
+            possibleKeys(session.left, directory.table, draft, error),
+            signal,
+          );
+          if (!signal.aborted && fixes.length)
+            view.conflicts(
+              directory.table,
+              draft,
+              error,
+              fixes,
+              controls.addPair,
+            );
+        } catch (scanError) {
+          if (!signal.aborted) issue(scanError);
+        }
+      }
     }
   }
   function review(next, rule, fields) {
@@ -338,7 +372,7 @@ export function linkedStudio({ get, apply, disconnect }) {
     dialog.showModal();
     review(
       example?.directory || session.directory,
-      session.lookup,
+      example?.rule || session.lookup,
       example?.fields,
     );
     $("joinClose").focus({ preventScroll: true });

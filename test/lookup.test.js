@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { possibleKeys } from "../lookup-repair.js";
+import { finish } from "../steps.js";
 import { read } from "../engine.js";
 import { linkTables } from "../lookup.js";
 import { encodeRecipe } from "../recipe.js";
@@ -119,4 +121,32 @@ test("a small table pointing many times to one enormous cell is stopped before m
   const source = read("Desk,Order\n" + "W,03\n".repeat(2001));
   const ref = read("Code,Time\nW," + "x".repeat(16000));
   assert.throws(() => linkTables(source, ref, rule), /32 million/);
+});
+
+test("a key that separates the first two schedules but fails on another desk is never offered as a repair", () => {
+  const left = read("Desk,Day,Team\nA,Mon,Q\nA,Tue,R\nZ,Mon,Q");
+  const reference = read(
+    "Code,Day,Team,Time\nA,Mon,Q,01\nA,Tue,R,02\n" +
+      Array.from({ length: 2100 }, (_, n) => "U" + n + ",Mon,S,10").join("\n") +
+      "\nZ,Mon,Q,09\nZ,Tue,Q,11",
+  );
+  const options = finish(
+    possibleKeys(left, reference, rule, {
+      reason: "Duplicate",
+      first: 1,
+      second: 2,
+    }),
+  );
+  assert.deepEqual(
+    options.map((o) => o.pair.right),
+    ["Day"],
+  );
+  const selected = linkTables(left, reference, {
+    ...rule,
+    on: [...rule.on, options[0].pair],
+  });
+  assert.deepEqual(
+    selected.rows.map((r) => r.at(-1)),
+    ["01", "02", "09"],
+  );
 });

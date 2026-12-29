@@ -1,8 +1,10 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Unmatched keys": "불일치 기준값 저장",
   "Linked records": "연결 결과",
   "Link tables": "표 연결",
   "Link": "연결",
+  "Resolve a repeated key": "중복 기준값 해결",
   "Link two sheets": "시트 두 개 연결",
   "Change reference": "참조 표 바꾸기",
   "Bring in columns from another table": "다른 표에서 필요한 열을 가져오세요",

@@ -2,6 +2,7 @@
 // assign the wrong time. Exercise actual workbooks, partial matches, a
 // two-key correction, and privacy across the saved HTML and CLI.
 import { chromium, firefox, webkit } from "playwright";
+import { read } from "./engine.js";
 import { AxeBuilder } from "@axe-core/playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -100,7 +101,7 @@ try {
   await p.click("#rawView");
   await p.fill(
     "#raw",
-    "Order,Desk,Day,Owner,Notes\n0002,A,Sat,Mo,PRIVATE-536\n0003,A,Sun,Ji,PRIVATE-221\n0007,X,Sun,Yi,PRIVATE-992",
+    "Order,Desk,Day,Owner,Notes\n0002,A,Sat,Mo,PRIVATE-536\n0003,A,Sun,Ji,PRIVATE-221\n0007,=X,Sun,Yi,PRIVATE-992",
   );
   await p.fill("#rule", "{{Order}}");
   await p.click("#joinOpen");
@@ -115,13 +116,19 @@ try {
   await p.check('#joinFields input[value="Owner"]');
   await p.locator("#joinProblem").filter({ hasText: "1 and 2" }).waitFor();
   assert.ok(await p.isDisabled("#joinApply"));
-  await p.click("#joinAddKey");
-  await left.last().selectOption("Day");
-  await right.last().selectOption("Day");
+  const fix = p.locator("#joinRepair button").filter({ hasText: "Add Day" });
+  await fix.waitFor();
+  assert.match(await fix.innerText(), /2 of 3 match/);
+  if (engine === chromium) await p.screenshot({ path: "work/link-repair.png" });
+  await fix.press("Enter");
   await p.locator("#joinProblem").filter({ hasText: "row 3" }).waitFor();
   await p.click("#joinIssues");
   assert.match(await p.innerText("#joinRows"), /0007/);
   assert.doesNotMatch(await p.innerText("#joinRows"), /0002|PRIVATE-SUN/);
+  await save(p, "#joinMissCSV", "missing.csv");
+  const repair = read(readFileSync(folder + "missing.csv", "utf8"));
+  assert.deepEqual(repair.keys, ["Source row", "Desk", "Day"]);
+  assert.deepEqual(repair.rows, [["3", "'=X", "Sun"]]);
   await p.check("#joinAllow");
   await p.waitForSelector("#joinApply:enabled");
   const alias = p.getByRole("textbox", { name: "New name for Owner" });
@@ -171,7 +178,10 @@ try {
   );
   await p.context().close();
 
-  for (const target of [pathToFileURL(folder + "roster.html").href, base+new URL(url).hash]) {
+  for (const target of [
+    pathToFileURL(folder + "roster.html").href,
+    base + new URL(url).hash,
+  ]) {
     const helper = await page("en-US", 1024, 810);
     if (target.startsWith("file:")) await helper.context().setOffline(true);
     await helper.goto(target);

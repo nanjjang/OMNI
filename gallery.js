@@ -66,11 +66,25 @@ const recipes = [
 
 const starters = [
   [
+    "trace",
+    "Edit the result",
+    "결과 직접 편집",
+    "Follow an extra digit back to the product code.",
+    "잘못 들어간 숫자가 어디서 왔는지 찾아요.",
+  ],
+  [
     "teach",
     "Find a rule by example",
     "예시로 규칙 찾기",
     "Give two answers. Pick the result where rules disagree.",
     "예시 두 개로 시작해 헷갈리는 행의 답을 골라요.",
+  ],
+  [
+    "pickup",
+    "Link two sheets",
+    "시트 두 개 연결",
+    "Bring pickup times into a list of orders.",
+    "주문표에 창구별 수령 시간을 연결해요.",
   ],
   [
     "dispatch",
@@ -85,6 +99,13 @@ const starters = [
     "두 표의 변경 사항 검토",
     "Find changes and save only the ones you choose.",
     "바뀐 내용을 확인하고 선택한 항목만 새 파일에 반영해요.",
+  ],
+  [
+    "shifts",
+    "Find the missing key",
+    "두 번째 기준 찾기",
+    "One desk, two shifts. Match the right person.",
+    "같은 창구라도 요일에 따라 담당자가 달라요.",
   ],
   [
     "badges",
