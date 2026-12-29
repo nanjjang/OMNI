@@ -1,5 +1,34 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  Tools: "도구",
+  "Switch color theme": "색상 테마 전환",
+  "Jump to": "바로 가기",
+  Examples: "예시 선택",
+  "Source table": "원본 표",
+  "Source data": "원본 데이터",
+  "Previous row": "이전 행",
+  "Next row": "다음 행",
+  "Edit selected record": "선택한 행 편집",
+  "Find record": "행 검색",
+  "Next match": "다음 검색 결과",
+  "Column settings": "열 설정",
+  "Insert operation": "적용할 함수",
+  Rule: "규칙",
+  "Output format": "결과 형식",
+  "Expand output": "결과 확대",
+  "Output preview": "결과 미리보기",
+  "Second file": "두 번째 파일",
+  "Search commands": "명령 검색",
+  "Previous record": "이전 행",
+  "Next record": "다음 행",
+  "Previous flags": "이전 항목",
+  "Next flags": "다음 항목",
+  "Batch files": "일괄 처리할 파일",
+  "Batch target": "일괄 저장 형식",
+  "Target image format": "이미지 저장 형식",
+  "Tool link": "도구 링크",
+  "Commands (Ctrl / Cmd + K)": "명령 검색 (Ctrl / Cmd + K)",
+  Theme: "테마",
   "Similar columns": "비슷한 두 열",
   "Replace selection": "선택 영역 바꾸기",
   "Choose a worksheet": "시트 선택",
@@ -66,6 +95,27 @@ const labels = {
   Undo: "실행 취소",
   Redo: "다시 실행",
   Inspect: "검사",
+  "Visitor badges": "방문자 명찰",
+  "Print studio": "인쇄 스튜디오",
+  Labels: "라벨",
+  Badge: "명찰",
+  Parcel: "배송",
+  Mini: "소형",
+  Accent: "강조색",
+  Header: "상단 문구",
+  Headline: "제목",
+  Details: "상세 내용",
+  Code: "코드",
+  "QR content": "QR에 넣을 값",
+  Paper: "용지",
+  "From row": "첫 행",
+  "To row": "마지막 행",
+  "Save HTML": "HTML 저장",
+  "Print or PDF": "인쇄 또는 PDF",
+  "Sheets include printed values and QR data. Use actual size and turn off browser headers.":
+    "인쇄물에 실제 값과 QR 데이터가 들어갑니다. 배율은 100%로 맞추고 머리글과 바닥글을 끄세요.",
+  "Include the label layout in HTML and links":
+    "HTML과 링크에 라벨 디자인 포함",
   "Inspect output": "결과 검사",
   "No flags found": "주의할 항목이 없습니다",
   "Check that your rule gives the result you want.":
@@ -127,6 +177,13 @@ const labels = {
 export function initLocale() {
   const button = document.getElementById("lang");
   const nodes = [];
+  const attributes = [];
+  for (const node of document.querySelectorAll("[aria-label],[title]")) {
+    for (const attr of ["aria-label", "title"]) {
+      const en = node.getAttribute(attr);
+      if (en && Object.hasOwn(labels, en)) attributes.push([node, attr, en]);
+    }
+  }
   for (const parent of document.querySelectorAll(
     "button,label,small,b,h1,h2,em,p,option,summary,#copyText,#headersText",
   )) {
@@ -139,6 +196,8 @@ export function initLocale() {
   const placeholders = [raw.placeholder, example.placeholder];
   function apply(ko) {
     document.documentElement.lang = ko ? "ko" : "en";
+    for (const [node, attr, en] of attributes)
+      node.setAttribute(attr, ko ? labels[en] : en);
     for (const [node, en] of nodes) node.data = ko ? labels[en] : en;
     document.getElementById("toolTitle").placeholder = ko
       ? "내 OMNI 도구"

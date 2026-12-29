@@ -1,0 +1,230 @@
+/* Shared by the measured preview, the local print dialog and static files. */
+.labelPage,
+.printCard,
+.printCard * {
+  box-sizing: border-box;
+}
+.labelPage {
+  display: grid;
+  background: #fff;
+  color: #152038;
+  align-content: start;
+  justify-content: start;
+  break-inside: avoid;
+  break-after: page;
+  overflow: hidden;
+}
+.labelPage:last-child {
+  break-after: auto;
+}
+.printCard {
+  --printScale: 1;
+  --cardTitle: 18pt;
+  --cardDetail: 10.6pt;
+  --cardSerial: 10pt;
+  --cardKicker: 9pt;
+  --cardPad: 5mm;
+  --matrix: 26mm;
+  display: grid;
+  position: relative;
+  grid-template-rows: 11mm minmax(0, 1fr) 11mm;
+  background: white;
+  border: 0.25mm solid #cbd0dc;
+  color: #152038;
+  font-family: manrope, "Malgun Gothic", system-ui, sans-serif;
+  color-scheme: light;
+  text-align: left;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  isolation: isolate;
+  overflow: hidden;
+  contain: layout;
+}
+.printCard > * {
+  min-width: 0;
+}
+.printTop,
+.printBottom,
+.printMain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--cardPad);
+  min-width: 0;
+  min-height: 0;
+  gap: 2mm;
+}
+.printTop {
+  background: var(--cardColor);
+  color: white;
+  overflow: hidden;
+}
+.printHeading {
+  min-width: 0;
+  font-size: calc(var(--cardKicker) * var(--printScale));
+  font-weight: 790;
+  letter-spacing: 0.045em;
+  line-height: 1.3;
+  white-space: pre;
+  overflow: hidden;
+}
+.printWave {
+  height: 100%;
+  width: 26mm;
+  flex-shrink: 0;
+  opacity: 0.66;
+  margin-right: calc(-1 * var(--cardPad));
+}
+.printMain {
+  padding-block: 2.5mm;
+}
+.printCopy {
+  min-width: 0;
+  flex: 1;
+  max-height: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow: hidden;
+}
+.printTitle {
+  font-size: calc(var(--cardTitle) * var(--printScale));
+  line-height: 1.28;
+  font-weight: 820;
+  letter-spacing: -0.037em;
+}
+.printDetail {
+  color: #44516a;
+  margin-top: 1.7mm;
+  font-weight: 590;
+  font-size: calc(var(--cardDetail) * var(--printScale));
+  line-height: 1.28;
+}
+.printQR {
+  display: block;
+  flex-shrink: 0;
+  width: var(--matrix);
+  height: var(--matrix);
+  margin-right: -1.5mm;
+}
+.printBottom {
+  margin-inline: var(--cardPad);
+  padding: 0;
+  border-top: 0.25mm solid #d9dfea;
+}
+.printCode {
+  font:
+    600 calc(var(--cardSerial) * var(--printScale))/1.34 jetbrains-mono,
+    "Malgun Gothic",
+    monospace;
+  white-space: pre;
+  overflow: hidden;
+  color: var(--cardColor);
+}
+.printMotif {
+  width: 11mm;
+  height: 2.8mm;
+  flex-shrink: 0;
+  transform: skew(-24deg);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--cardColor) 0 1.1mm,
+    transparent 1.1mm 2.1mm
+  );
+}
+.card-parcel,
+.card-compact {
+  --cardTitle: 15pt;
+  --cardDetail: 10pt;
+  --cardSerial: 9pt;
+  --cardKicker: 8pt;
+  --cardPad: 4mm;
+  --matrix: 22.5mm;
+  grid-template-rows: 8.8mm minmax(0, 1fr) 8.5mm;
+}
+.card-parcel .printTop,
+.card-compact .printTop {
+  color: var(--cardColor);
+  background: transparent;
+  font-family: jetbrains-mono, monospace;
+}
+.card-parcel .printWave,
+.card-compact .printWave {
+  display: none;
+}
+.card-parcel .printTop {
+  border-top: 1.5mm solid var(--cardColor);
+}
+.card-parcel .printBottom {
+  border-top-style: dashed;
+}
+.card-parcel .printMain,
+.card-compact .printMain {
+  padding-block: 1mm;
+}
+.card-compact {
+  --cardTitle: 12pt;
+  --cardDetail: 8.6pt;
+  --cardKicker: 7.8pt;
+  --cardSerial: 8pt;
+  --cardPad: 2.8mm;
+  --matrix: 17.5mm;
+  grid-template-rows: 6mm minmax(0, 1fr) 6mm;
+  border-left: 1.15mm solid var(--cardColor);
+}
+.card-compact .printDetail {
+  margin-top: 1mm;
+}
+.card-compact .printMotif {
+  display: none;
+}
+.card-compact .printBottom {
+  border: none;
+}
+.card-ink .printTop {
+  background: white;
+  color: #152038;
+}
+#sheetProof {
+  position: fixed;
+  left: -5000px;
+  top: 0;
+  margin: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.labelFile {
+  margin: 0;
+  background: #dce1ec;
+  min-width: max-content;
+}
+.labelFile .labelPage {
+  margin: 10mm auto;
+  box-shadow: 0 8px 35px #16274420;
+}
+@media print {
+  body.omniPrinting > :not(#sheetProof),
+  body.omniPrinting ::backdrop {
+    display: none !important;
+  }
+  body.omniPrinting,
+  body.labelFile {
+    background: white !important;
+    margin: 0 !important;
+    min-width: 0;
+    display: block;
+  }
+  body.omniPrinting #sheetProof {
+    display: block;
+    position: static;
+    visibility: visible;
+  }
+  .labelFile .labelPage {
+    margin: 0;
+    box-shadow: none;
+  }
+}

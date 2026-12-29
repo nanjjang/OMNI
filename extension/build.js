@@ -15,7 +15,10 @@ const page = html
     "<main>",
     '<div class="extension"><small role="status" id="selectionStatus"></small><button class="dark" id="replace" hidden>Replace selection</button></div><main>',
   )
-  .replace("</style>", () => read("extension/popup.css", "utf8") + "</style>");
+  .replace(
+    "</head>",
+    () => "<style>" + read("extension/popup.css", "utf8") + "</style></head>",
+  );
 write(root + "popup.html", page);
 await build({
   stdin: {

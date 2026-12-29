@@ -11,6 +11,7 @@ Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/inde
 | Add a table or image conversion | graph.js, batch.js, xlsx.js, image.js |
 | Review and reconcile files | compare.js, compare-ui.js |
 | Extract repeated text and export reusable tools | extract.js, extract-ui.js, recipe.js, tool.js |
+| Print labels and hand off layouts | label-layout.js, label-ui.js, label-paper.js, label-sheet.css, share.js |
 | Change the workspace | index.html, style.css, app.js, grid.js, preview.js, locale.js |
 | Run rules in another application | runtime.js, standalone.js, service.js |
 | Extend selection tools | extension/selection.js, windows/Lens.cs |
@@ -26,6 +27,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - With Pillow and openpyxl installed, run `node verify-media.js` to open generated spreadsheets, inspect ZIP outputs and measure the encoded image.
 - Run `node verify-inspector.js` to locate, repair and recheck a late flag after a thousand duplicates. Run `node verify-large.js` with openpyxl to cancel a live workbook export and compare every row of the retry.
 - For file URL, clipboard fallback, Unicode and worksheet interoperability, install Pillow, openpyxl and `npx playwright install chromium firefox webkit`. Run `node verify-portability.js` or pass one browser name. These are Playwright builds, not physical device tests.
+- Run `node verify-labels.js` with Poppler, CJK fonts, Pillow, pypdf and zxing-cpp. It captures the print path and saved sheet as PDFs, renders their pages, and independently decodes each QR in its expected physical cell.
 - Run `node extension/verify.js` in a disposable profile. Its temporary manifest can access a loopback test page because programmatically opening a popup does not simulate a toolbar gesture. The release manifest contains no host permissions.
 - On Windows with .NET 10, build using `windows/package.ps1`. Run the Korean OCR fixture only with the corresponding language pack. Manually verify your actual screenshot separately.
 

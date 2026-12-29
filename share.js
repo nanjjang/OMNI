@@ -1,3 +1,4 @@
+import { checkedLayout } from "./label-layout.js";
 import { decodeRecipe, encodeRecipe } from "./recipe.js";
 import { project } from "./engine.js";
 import { tr } from "./locale.js";
@@ -5,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const hashPrefix = "#tool=1.";
 const maxLength = 6000;
 const formats = new Set(["txt", "tsv", "csv", "md", "html", "json", "jsonl"]);
-function checked({ title, format, recipe }) {
+function checked({ title, format, recipe, layout }) {
   if (
     typeof title !== "string" ||
     !title.trim() ||
@@ -25,7 +26,13 @@ function checked({ title, format, recipe }) {
     ),
   );
   project({ keys: [...keys], rows: [] }, columns);
-  return { title, format, recipe: encodeRecipe(columns, input) };
+  const tool = { title, format, recipe: encodeRecipe(columns, input) };
+  if (layout != null)
+    tool.layout = checkedLayout(
+      layout,
+      columns.map((c) => c.name),
+    );
+  return tool;
 }
 // Only an explicit, whitelisted recipe goes into the URL. No rows, examples,
 // cached previews, file names or errors. Fragments are readable by recipients.
@@ -62,8 +69,18 @@ export function incoming() {
     if (tool) {
       $("seed").dataset.format = tool.format;
       $("seed").dataset.title = encodeURIComponent(tool.title);
+      if (tool.layout)
+        $("seed").dataset.layout = encodeURIComponent(
+          JSON.stringify(tool.layout),
+        );
       $("sharedInfo").hidden = false;
-      $("sharedRecipe").textContent = JSON.stringify(tool.recipe, null, 2);
+      $("sharedRecipe").textContent = JSON.stringify(
+        tool.layout
+          ? { recipe: tool.recipe, layout: tool.layout }
+          : tool.recipe,
+        null,
+        2,
+      );
       $("offlineLabel").hidden = true;
       $("sharedLabel").hidden = false;
     }
@@ -84,6 +101,7 @@ export function wireLink(get) {
   }
   $("share").addEventListener("close", reset);
   $("toolTitle").addEventListener("input", reset);
+  $("includeLayout").addEventListener("change", reset);
   button.onclick = async () => {
     reset();
     const base = /^https?:$/.test(location.protocol)

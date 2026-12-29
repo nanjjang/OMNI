@@ -110,6 +110,7 @@ export function studio({ button, compatible, apply }) {
       "save",
       "load",
       "inspect",
+      "printCards",
       "expand",
       "download",
       "copy",

@@ -14,6 +14,24 @@ Suppose a parcel starts and ends in Seoul. Typing `0001 → Seoul` leaves two pl
 
 No sign-in, model download or API key is required. Data processing runs on your device. Check your rules before sharing. The name, field names and literal parts of a recipe can contain sensitive text.
 
+## Print QR badges from a guest list
+
+[![Print Studio showing a badge and its output field assignments](docs/print-studio.png)](https://nanjjang.github.io/OMNI/#badges)
+
+[Try eight visitor badges](https://nanjjang.github.io/OMNI/#badges) · [Download the badge maker](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.html) · [Preview an A4 sheet](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.pdf)
+
+Choose **Labels** in Output. Map output columns to a headline, details, a printed code and an optional QR value. Set a header, accent color, paper size and row range. All selected records are checked for text overflow and missing QR values before generating a sheet. If a row fails, choose a larger design or shorten that field. Print up to 500 rows per run.
+
+| Layout | Size | Per sheet |
+| --- | --- | --- |
+| Badge | 90 × 60 mm | 8 |
+| Parcel | 90 × 46 mm | 10 |
+| Mini | 60 × 34 mm | 21 |
+
+Choose A4 or US Letter. Use actual size with browser headers and footers turned off. Print a test page and scan a sample before using printed labels. The templates have their own margins and gaps and may not align with pre-cut stock.
+
+**Save HTML** in Print Studio creates static printable sheets containing the selected text and QR data. Keep these files private when appropriate. To share a reusable layout instead, close Print Studio and choose **Export mini app**. Opt in to including the layout in links or HTML, and review the header and rule text. The next person supplies their own records.
+
 ## Turn repeated text into columns
 
 Open **Extract** and try lines like `Order=001 | Item=Cedar Lamp | Qty=12`. OMNI proposes fields for common separators. To define your own pattern, clear fields, select each changing value in the first line, then name it. Unselected text must match exactly. Ambiguous or unmatched lines block import. Select a flagged line number to fix the original text. Review the first 30 matches before using the table. Blank lines are ignored. Use up to 32 fields, 100,000 nonempty lines and two million characters.

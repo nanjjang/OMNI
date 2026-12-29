@@ -1,0 +1,319 @@
+#labels {
+  width: min(975px, 96vw);
+  max-height: 94dvh;
+  padding: 0;
+}
+#labels > * {
+  margin: 0;
+}
+.layoutTop,
+.layoutActions {
+  padding: 16px 22px;
+}
+.layoutTop {
+  border-bottom: 1px solid var(--line);
+}
+.layoutTop h2 {
+  font-size: 1.14rem;
+}
+#layoutClose {
+  padding: 7px;
+}
+.layoutWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(335px, 1fr);
+  min-height: 490px;
+}
+.layoutWorkspace section {
+  min-width: 0;
+}
+#previewDesk {
+  padding: 20px 32px;
+  background:
+    radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 1.05px) 0
+      0 / 13px 13px,
+    var(--base);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+}
+.labelNavigation {
+  justify-content: center;
+  gap: 18px;
+}
+.labelNavigation button {
+  height: 32px;
+  min-height: 32px;
+  padding: 7px;
+}
+.labelNavigation small {
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+  min-width: 100px;
+}
+#cardFrame {
+  width: 100%;
+  position: relative;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#proofCard {
+  position: absolute;
+  transform-origin: center;
+  box-shadow:
+    0 1px 3px #1420490b,
+    0 12px 20px -8px #14204938,
+    0 20px 55px -18px #14204926;
+}
+.pagePreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+#miniPage {
+  display: grid;
+  flex-shrink: 0;
+  background: white;
+  box-shadow:
+    0 1px 3px #14204922,
+    0 4px 8px #1420490c;
+}
+#miniPage span {
+  border: 1px solid #e2e6f1;
+}
+#miniPage .occupied {
+  background: #d3d8eb;
+  border-color: transparent;
+}
+#cardMeasure {
+  font-size: 1.01rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+#cardStats {
+  font-size: 0.84rem;
+  margin: 4px 0 2px;
+  color: var(--ink);
+}
+#cardPages {
+  font-size: 0.745rem;
+}
+#layoutStatus,
+#printLimit,
+.layoutActions p {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+#layoutStatus {
+  background: var(--base);
+  text-align: center;
+}
+#layoutStatus.invalid {
+  color: var(--err);
+  font-weight: 700;
+}
+#layoutControls {
+  padding: 23px;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  justify-content: center;
+}
+#styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+}
+#styles button {
+  padding: 7px 3px;
+  gap: 5px;
+  min-height: 35px;
+  color: var(--muted);
+  font-size: 0.79rem;
+  border-color: transparent;
+  background: transparent;
+}
+#styles button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--accent);
+  border-color: var(--line);
+  box-shadow: 0 2px 5px #171a3e0d;
+}
+#styles button:hover {
+  color: var(--accent);
+}
+#styles .icon {
+  width: 16px;
+}
+.colorChoices {
+  justify-content: space-between;
+  font-size: 0.83rem;
+}
+#labelColors {
+  display: flex;
+  gap: 12px;
+  margin-right: 3px;
+}
+#labelColors button {
+  min-height: 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--swatch);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+#labelColors button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+#layoutControls label {
+  font-size: 0.806rem;
+  font-weight: 710;
+  min-width: 0;
+  color: var(--ink);
+}
+#layoutControls :is(input, select) {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  background-color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.labelColumns,
+.labelRange {
+  display: grid;
+  gap: 14px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.labelRange {
+  grid-template-columns: 1.25fr 1fr 1fr;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.layoutActions {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.layoutActions p {
+  max-width: 430px;
+}
+#layoutAttach {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#layoutAttach input {
+  margin: 0;
+  accent-color: var(--solid);
+}
+@media (min-width: 961px) {
+  .runner .result .top #printCards {
+    grid-row: 1;
+    grid-column: 5;
+    justify-self: end;
+  }
+  .runner .result .top #summary {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 830px) {
+  #labels {
+    width: min(560px, 96vw);
+  }
+  .layoutWorkspace {
+    grid-template-columns: 1fr;
+  }
+  #previewDesk {
+    padding: 15px 24px;
+    position: relative;
+    gap: 14px;
+  }
+  #cardFrame {
+    max-width: 390px;
+  }
+  .pagePreview {
+    gap: 10px;
+  }
+  #miniPage {
+    display: none;
+  }
+  .pagePreview > div:last-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    justify-content: center;
+  }
+  #cardMeasure,
+  #cardStats,
+  #cardPages {
+    font-size: 0.76rem;
+    margin: 0;
+  }
+  #layoutControls {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 18px;
+    gap: 14px;
+  }
+  .layoutActions {
+    grid-template-columns: 1fr 1fr;
+    padding: 14px 18px;
+  }
+  .layoutActions p {
+    grid-column: span 2;
+  }
+  .layoutTop {
+    padding: 12px 18px;
+  }
+  #styles button {
+    width: auto;
+  }
+}
+@media (max-width: 580px) {
+  #layoutControls {
+    padding: 15px;
+  }
+  .layoutActions button {
+    font-size: 0.76rem;
+    padding: 8px;
+  }
+  #cardPages {
+    display: none;
+  }
+}
+@media (max-width: 368px) {
+  #styles .icon,
+  .layoutActions button .icon {
+    display: none;
+  }
+  #layoutControls {
+    padding: 12px;
+  }
+  .layoutActions {
+    padding: 13px 12px;
+  }
+}

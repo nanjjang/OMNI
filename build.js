@@ -37,7 +37,9 @@ mkdirSync("dist", { recursive: true });
 writeFileSync(
   "dist/index.html",
   decorate(text("index.html"))
-    .replace("/*STYLE*/", () => fonts() + text("style.css"))
+    .replace("/*FONTS*/", () => fonts() + "\n/*\n" + text("NOTICE") + "\n*/")
+    .replace("/*LABELS*/", () => text("label-sheet.css"))
+    .replace("/*STYLE*/", () => text("style.css") + text("label-ui.css"))
     .replace(
       "/*APP*/",
       () => js + "\n/*\n" + text("LICENSE") + "\n" + text("NOTICE") + "\n*/",

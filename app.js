@@ -1,3 +1,4 @@
+import { labelStudio } from "./label-ui.js";
 import { bulkInput } from "./bulk-input.js";
 import { incoming, wireLink } from "./share.js";
 import { choose } from "./choices.js";
@@ -235,6 +236,7 @@ function draw() {
     "pack",
     "excel",
     "inspect",
+    "printCards",
     "expand",
   ])
     $(id).disabled = result === null;
@@ -484,8 +486,10 @@ $("demo").onchange = () => {
           "현재 데이터와 규칙을 예시로 교체할까요?",
         ),
       ))
-  )
-    sample($("demo").selectedIndex - 1);
+  ) {
+    if ($("demo").value === "badges") badgeDemo();
+    else sample($("demo").selectedIndex - 1);
+  }
   $("demo").selectedIndex = 0;
 };
 function download(content, name) {
@@ -550,13 +554,29 @@ $("copy").onclick = async () => {
     prompt(tr("Copy this result", "결과를 복사하세요"), content);
   }
 };
+const printStudio = labelStudio({
+  get: () => ({ table, columns: rules(), row }),
+  download,
+});
+const sharedLayout = () =>
+  $("includeLayout").checked ? printStudio.layout() : null;
+function reviewShare() {
+  const layout = sharedLayout();
+  $("review").textContent = layout
+    ? JSON.stringify({ recipe: encodeRecipe(rules(), input), layout }, null, 2)
+    : recipe();
+}
+$("includeLayout").onchange = reviewShare;
 wireLink(() => ({
   title: toolName(),
   format: $("format").value,
   recipe: encodeRecipe(rules(), input),
+  layout: sharedLayout(),
 }));
 $("pack").onclick = () => {
-  $("review").textContent = recipe();
+  $("layoutAttach").hidden = !printStudio.layout();
+  $("includeLayout").checked = false;
+  reviewShare();
   $("share").showModal();
   $("toolTitle").focus();
 };
@@ -577,6 +597,10 @@ $("confirm").onclick = () =>
         $("format").value +
         '" data-title="' +
         encodedTitle() +
+        (sharedLayout()
+          ? '" data-layout="' +
+            encodeURIComponent(JSON.stringify(sharedLayout()))
+          : "") +
         '">' +
         recipe().replaceAll("<", "\\u003c") +
         b,
@@ -1011,7 +1035,41 @@ $("record").onclose = () => {
   $("recordFields").replaceChildren();
   $("recordSave").onclick = null;
 };
-for (const target of ["source", "editor", "result"]) {
+const sections = ["source", "editor", "result"];
+const narrow = matchMedia("(max-width:960px)");
+let scheduled = false;
+function highlightSection() {
+  if (!narrow.matches || scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => {
+    scheduled = false;
+    let visible = "source";
+    if (
+      window.scrollY + innerHeight >=
+        document.documentElement.scrollHeight - 2 &&
+      window.scrollY > 0
+    )
+      visible = "result";
+    else
+      for (const section of sections) {
+        const node = document.querySelector("." + section);
+        if (
+          node.getClientRects().length &&
+          node.getBoundingClientRect().top <= Math.min(190, innerHeight * 0.36)
+        )
+          visible = section;
+      }
+    for (const section of sections) {
+      const control = $("go-" + section);
+      if (section === visible) control.setAttribute("aria-current", "location");
+      else control.removeAttribute("aria-current");
+    }
+  });
+}
+window.addEventListener("scroll", highlightSection, { passive: true });
+window.addEventListener("resize", highlightSection);
+highlightSection();
+for (const target of sections) {
   $("go-" + target).onclick = () => {
     const el = document.querySelector("." + target);
     el.scrollIntoView({ block: "start" });
@@ -1088,6 +1146,29 @@ mountTool({
   },
 });
 
+function badgeDemo() {
+  sample(0);
+  $("raw").value +=
+    "\n김하늘,개발,서울,K-061\nAva Park,Community,Accra,C-093\nLéa Martin,Editorial,Paris,W-051";
+  fresh = false;
+  spec = [
+    { name: "Name", template: "{{Name}}" },
+    { name: "Group", template: "{{Team|upper}} · {{City}}" },
+    { name: "Pass", template: "{{Code}}" },
+  ];
+  source();
+  printStudio.open({
+    style: "badge",
+    color: "indigo",
+    paper: "A4",
+    heading: "OPEN STUDIO   /   VISITOR",
+    headline: "Name",
+    detail: "Group",
+    code: "Pass",
+    qr: "Pass",
+  });
+}
+if (!seed && location.hash === "#badges") badgeDemo();
 // In-page links share a document. A pasted tool URL must not silently keep
 // running the previous tool or discard an existing draft.
 document.querySelector(".skip").onclick = (event) => {
@@ -1099,7 +1180,11 @@ document.querySelector(".skip").onclick = (event) => {
 if (!JSON.parse($("seed").textContent)) {
   const initial = location.href;
   window.addEventListener("hashchange", () => {
-    if (!location.hash.startsWith("#tool=") && location.hash !== "#routes")
+    if (
+      !location.hash.startsWith("#tool=") &&
+      location.hash !== "#routes" &&
+      location.hash !== "#badges"
+    )
       return;
     if (
       fresh ||
