@@ -1,0 +1,270 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #f4f5ff;
+  font:
+    580 18px/1.32 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  background: #0f142a;
+}
+main {
+  width: 600px;
+  height: 750px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 540px 550px at 110% 52%, #243869, transparent),
+    radial-gradient(ellipse 400px 320px at 12% 100%, #222962, transparent),
+    linear-gradient(125deg, #10152d, #111531);
+}
+#bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+#mesh {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#acb4ff35 0.85px, transparent 1.15px) 0 0/17px
+    17px;
+  mask-image: linear-gradient(
+    150deg,
+    transparent 14%,
+    black 70%,
+    transparent 100%
+  );
+  z-index: -2;
+}
+header,
+footer,
+.brand,
+.progress,
+.label,
+.clockFace {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  justify-content: space-between;
+}
+header {
+  top: 26px;
+  height: 37px;
+}
+.brand {
+  gap: 9px;
+  font-size: 25px;
+  font-weight: 870;
+  letter-spacing: -1.35px;
+}
+.brand svg {
+  width: 36px;
+  height: 36px;
+}
+.progress {
+  gap: 4px;
+}
+.progress i {
+  display: block;
+  width: 24px;
+  height: 4px;
+  background: #434e75;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.progress i:before {
+  display: block;
+  content: "";
+  height: 100%;
+  background: #86f6d9;
+  border-radius: 5px;
+  transform: scaleX(var(--fill));
+  transform-origin: left;
+}
+section {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  top: 95px;
+}
+h1,
+p {
+  margin: 0;
+}
+h1 {
+  font-weight: 840;
+  font-size: 48px;
+  line-height: 1.15;
+  letter-spacing: -2.65px;
+  white-space: nowrap;
+}
+h1 em {
+  font-style: normal;
+  color: #91f4d7;
+}
+p {
+  margin-top: 12px;
+  font-size: 19px;
+  line-height: 1.4;
+  color: #d2dbf7;
+  letter-spacing: -0.45px;
+  white-space: nowrap;
+}
+footer {
+  bottom: 23px;
+  color: #c1c9ea;
+  font:
+    520 13px/1.3 jetbrains-mono,
+    "Malgun Gothic",
+    monospace;
+}
+footer span:last-child {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+footer span:last-child:before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #89f4d6;
+  box-shadow: 0 0 16px #89f4d6;
+}
+img {
+  display: block;
+  position: absolute;
+  max-width: none;
+  height: auto;
+  border-radius: 16px;
+  box-shadow:
+    0 14px 45px #050b2366,
+    0 0 0 1px #7383bc59;
+  transform-origin: center;
+}
+#cursor,
+#pulse,
+.hit,
+#dot,
+#flow,
+#schedule,
+#end,
+#clock {
+  position: absolute;
+  pointer-events: none;
+}
+#cursor {
+  width: 34px;
+  height: 40px;
+  filter: drop-shadow(0 3px 5px #10132c77);
+  transform-origin: 5% 8%;
+}
+#pulse {
+  width: 90px;
+  height: 90px;
+  border: 2px solid #6d55ff;
+  background: #9c87ff50;
+  border-radius: 50%;
+}
+.hit {
+  border: 2px solid #5e50ee;
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px #aba3ff8c;
+}
+#flow {
+  inset: 0;
+  width: 600px;
+  height: 750px;
+}
+#dot {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 9px 4px #87ffe8aa;
+}
+#clock {
+  left: 0;
+  right: 0;
+  top: 230px;
+  text-align: center;
+}
+.clockFace {
+  justify-content: center;
+  gap: 26px;
+  line-height: 1;
+}
+.clockFace b {
+  font:
+    620 103px/1.1 jetbrains-mono,
+    monospace;
+  letter-spacing: -10px;
+  color: #98f6dc;
+}
+.clockFace svg {
+  width: 106px;
+  height: 106px;
+  filter: drop-shadow(0 5px 20px #88fbd62b);
+}
+#end {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: #10142d20;
+}
+#end .brand {
+  font-size: 73px;
+  gap: 18px;
+  letter-spacing: -4px;
+  line-height: 1.1;
+  margin-bottom: 32px;
+}
+#end svg {
+  width: 102px;
+  height: 102px;
+}
+#end strong {
+  font-size: 39px;
+  font-weight: 840;
+  letter-spacing: -2.2px;
+}
+#end p {
+  margin: 11px 0 29px;
+  color: #c9d3f8;
+}
+#end .link {
+  display: block;
+  border-radius: 17px;
+  padding: 16px 23px;
+  background: #91f4d7;
+  color: #111831;
+  font:
+    700 21px jetbrains-mono,
+    monospace;
+  letter-spacing: -0.6px;
+}
+:lang(ko) h1 {
+  font-size: 42px;
+  letter-spacing: -2px;
+}
+:lang(ko) p {
+  font-size: 18px;
+  letter-spacing: -0.7px;
+}
+:lang(ko) #end strong {
+  font-size: 36px;
+  letter-spacing: -1.5px;
+}
