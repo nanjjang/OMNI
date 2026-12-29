@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { replayProject } from "./project.js";
 import { inferColumn } from "./completion.js";
 import { extname } from "node:path";
 import { applyDecisions } from "./changes.js";
@@ -6,12 +7,12 @@ import { read, output } from "./engine.js";
 import { workbook } from "./xlsx.js";
 import { isMainThread } from "node:worker_threads";
 import { readInput, argumentsFor, encodingHelp } from "./cli-input.js";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { transform, formats } from "./runtime.js";
 import { decodeRecipe, encodeRecipe } from "./recipe.js";
 import { service } from "./service.js";
 const usage =
-  "omni <recipe.json|-> [format] [input-file] [output-file]\nomni serve <recipe.json|-> [port]\nomni teach <column> <table.csv> [recipe.json]\nomni check <changes.json> <source.csv>\nomni apply <changes.json> <source.csv> <output.xlsx|csv|tsv|json|jsonl>\nFormats: " +
+  "omni <recipe.json|-> [format] [input-file] [output-file]\nomni replay <name.omni.json> [format] [output-file]\nomni serve <recipe.json|-> [port]\nomni teach <column> <table.csv> [recipe.json]\nomni check <changes.json> <source.csv>\nomni apply <changes.json> <source.csv> <output.xlsx|csv|tsv|json|jsonl>\nFormats: " +
   Object.keys(formats).join(", ") +
   ". Use - to preserve all fields." +
   encodingHelp;
@@ -29,7 +30,19 @@ if (isMainThread)
       encoding,
       reference,
     } = argumentsFor(process.argv.slice(2));
-    if (action === "teach") {
+    if (action === "replay") {
+      if (!arg || encoding || reference || process.argv.length > 6)
+        throw Error(usage);
+      const { format, result } = replayProject(
+        new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(arg)),
+      );
+      const to = input || format;
+      if (!Object.hasOwn(formats, to)) throw Error("Unknown output format");
+      const bytes =
+        to === "xlsx" ? workbook(result) : Buffer.from(output(result, to));
+      if (out) writeFileSync(out, bytes, { flag: "wx" });
+      else process.stdout.write(bytes);
+    } else if (action === "teach") {
       if (
         !arg ||
         !input ||

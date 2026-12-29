@@ -111,6 +111,34 @@ try {
   );
   assert.deepEqual(JSON.parse(fromModule), pickup);
 
+  // An installed module can save a self-contained data project. Replay
+  // after changing folders so the CLI cannot resolve the original sources.
+  const portable = execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      'import {read,decodeRecipe,formatProject} from "omni";import {readFileSync} from "node:fs";const get=f=>readFileSync(f,"utf8");const {columns:spec,lookup}=decodeRecipe(JSON.parse(get("node_modules/omni/examples/pickup.json")));process.stdout.write(formatProject({title:"Pickup",raw:get(0),spec,lookup,directory:{name:"Times",table:read(get("node_modules/omni/examples/pickup.csv"))},format:"json",row:1,active:2,textView:false}));',
+    ],
+    { ...options, input: tickets },
+  );
+  const isolated = join(folder, "Moved");
+  mkdirSync(isolated);
+  writeFileSync(join(isolated, "Tickets.omni.json"), portable);
+  const reopened = execFileSync(
+    process.execPath,
+    [
+      join(folder, "node_modules/omni/dist/omni-cli.mjs"),
+      "replay",
+      "Tickets.omni.json",
+    ],
+    { ...options, cwd: isolated },
+  );
+  assert.deepEqual(
+    JSON.parse(reopened).map((r) => [r.Order, r.Label, r.When, r.Where]),
+    pickup,
+  );
+
   // Teach in the installed CLI. Reorder columns, omit the example column,
   // and give the underlying code a new prefix and another dash on replay.
   const taught = ["node_modules/omni/dist/omni-cli.mjs", "teach", "Label"];
