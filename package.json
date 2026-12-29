@@ -49,6 +49,8 @@
     "dist/omni-engine.mjs",
     "examples",
     "README.ko.md",
+    "GUIDE.md",
+    "GUIDE.ko.md",
     "LICENSE",
     "NOTICE"
   ]

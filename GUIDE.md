@@ -1,0 +1,366 @@
+# OMNI guide
+
+[Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
+
+## Where did that extra digit come from?
+
+The code `A2-03064-INK` should print as **#03064 · LIMA**. Extracting every digit also picks up the 2 in A2. Six other labels look right with either rule.
+
+1. [Open the working rule](https://nanjjang.github.io/OMNI/#trace). Row 4 shows the second part of the code. Change **Split by separator** to **All digits** to reproduce the mistake.
+2. Choose **Changes only**. The preview highlights the extra 2 and shows the single affected row. Choose **Apply edits** to try it on the whole table.
+3. Click **203064** in the live preview. Choose **Split by separator**, part **2**, separator **-**. Check the highlighted source, apply the fix and select **Export mini app**.
+
+[Download the finished tool](https://github.com/nanjjang/OMNI/releases/download/v0.17.0/OMNI-Label-Desk.html) and paste this into it. The fields have changed places. The first label should read **#00007 · OSLO**.
+
+```csv
+City,SKU
+Oslo,A9-00007-RED-L
+Paris,P5-0273-OS-11
+Lisbon,K1-9903-GRY
+```
+
+Drag a part to reorder it, use the arrow controls on a phone or press **Alt + ← / →** on a focused part. Changes stay in the editor until you apply them. **Undo** restores the previous rule. Input rows stay on your device. Check fixed text and column names before sharing a tool.
+
+## Link two sheets by a shared value
+
+[![Twelve orders take their time and collection point from three reference rows](docs/pickup.png)](https://nanjjang.github.io/OMNI/#pickup)
+
+[Open the example](https://nanjjang.github.io/OMNI/#pickup) · [Two-sheet workbook](examples/OMNI-Dispatch.xlsx) · [Completed workbook](https://github.com/nanjjang/OMNI/releases/download/v0.18.0/OMNI-Pickup.xlsx) · [Offline tool](https://github.com/nanjjang/OMNI/releases/download/v0.18.0/Pickup-Labels.html)
+
+The source has twelve orders. Several use the same pickup desk. The second sheet has just three desks. Open the example and follow orders **0007** and **0019** to **A1**. Both get the 09:00 window. Use the page arrows to check every match. Choose **Link tables**. Under **Save a workbook copy**, select **Add a sheet** to keep both originals and add a third sheet with the results.
+
+To use your own data, import the main table, then choose **Link**. Select another visible worksheet in this workbook, paste a reference table or open another file. Choose the matching columns on each side. The headers can be different. Select the fields to bring over and edit their new names if needed. A source column is never overwritten. A plain table keeps every column. When you're transforming data, you can choose whether to add the new fields to the output as well.
+
+### Two people share one desk
+
+[![One desk, two different schedules. Adding Day separates all six orders.](docs/shifts.png)](https://nanjjang.github.io/OMNI/#shifts)
+
+[Try the schedule](https://nanjjang.github.io/OMNI/#shifts). A1 points to both Rina and Min. **Add Day** resolves the ambiguity. Order 0104 now goes to Min on Monday at 09:00. Order 0105 goes to Rina on Tuesday at 11:30.
+
+- One or two key columns match exact text. Spaces, letter case, Unicode characters and leading zeros matter. Repeated source keys are allowed and stay in order.
+- A missing or repeated reference key blocks the link. A suggestion considers up to twelve shared headers that differ in the first conflicting pair. It checks each candidate against the entire directory and shows up to three valid choices with their match counts. Choose a key explicitly if the two tables use different names.
+- **Unmatched only** shows missing source keys. **Unmatched keys** saves the source row numbers and the selected key fields as a CSV. Choose **Leave added fields blank** to keep unmatched rows with empty additions. If nothing matches, choose different keys. Source and reference row numbers start at 1 after the header.
+- Edit a source record to recalculate its link. Use **Review link → Change reference** to replace the second table. **Unlink** forgets the in-memory reference and clears rule history. Custom formulas that depended on those fields may need new column names.
+- Linked tables have the two-million-cell limit, including added columns. Up to 100 added fields can contribute at most 32 million characters. A direct link is one source plus one reference. Switch extracted lines to a table first.
+- Linked recipes store the key pairs, field names, aliases and missing-match policy alongside output rules. Both tables are supplied again by the recipient. A standalone app can run offline. A browser with a previously saved Studio may need an update before it understands version 2 recipes.
+
+### Use one directory across a batch
+
+Attach the reference, open **Batch**, select source files and check **Apply current rules**. The same in-memory directory serves the whole group. A missing required match stops the archive. The report contains processing notes and file names.
+
+For a terminal run, save [omni-cli.mjs](https://github.com/nanjjang/OMNI/releases/latest/download/omni-cli.mjs) beside [dispatch.csv](examples/dispatch.csv), [pickup.csv](examples/pickup.csv) and [pickup.json](examples/pickup.json). Use Node 22 or later.
+
+```sh
+node omni-cli.mjs --reference pickup.csv pickup.json json dispatch.csv
+node omni-cli.mjs --reference pickup.csv pickup.json xlsx dispatch.csv tickets.xlsx
+```
+
+Use `--reference` before the output format with a single-purpose Node export. If present, `--encoding` applies to both text tables. For the local HTTP endpoint, send a JSON object with two table strings in a single request. Each request uses its own directory.
+
+```json
+{
+  "source": "Order,City,SKU,Desk\n0007,Seoul,KR-0042-NAVY,A1",
+  "reference": "Desk,Pickup time,Collection point\nA1,09:00,North hall"
+}
+```
+
+## What if two examples fit four rules?
+
+[![OMNI highlights which digits produced each candidate label](docs/teach.png)](https://nanjjang.github.io/OMNI/#teach)
+
+[Try it in Studio](https://nanjjang.github.io/OMNI/#teach) · [Watch the 24-second demo](https://github.com/nanjjang/OMNI/releases/download/v0.15.0/OMNI-Teach-en.mp4) · [Partly filled CSV](examples/labels.csv) · [See the fill preview](docs/fill.png)
+
+You want **#0042 · SEOUL** and **#10527 · TOKYO**. Both examples fit “all digits”, “first number”, and counting parts from either end of the SKU. The difference matters on two other rows.
+
+| Source | Choices | Choose |
+| --- | --- | --- |
+| A2-03064-INK | 203064, 03064, 2 | **03064** |
+| UK-816-ICE-XL | 816, ICE | **816** |
+
+Hover over an answer or move focus to see the source text. Choose both answers, review the other labels, then click **Apply rule**. You now have `#{{SKU|part:2:-}} · {{City|upper}}`. Try a new file with **Export mini app**.
+
+With your own table, click **Find rule**. Type answers for two different rows or paste a single column of answers. If several interpretations agree everywhere, choose the one you want to reuse. The search is deterministic and bounded. It considers up to eight short examples, 100 columns and 24 candidate rules. All displayed rules are evaluated across the entire current table. A rule that fits these rows may fail on another file. Review literals and column names before sharing.
+
+### Complete a partly filled column
+
+Import [labels.csv](examples/labels.csv) into a clean Studio and click **Find rule**. OMNI detects a column with blanks and two distinct answers. It keeps that column out of the inputs and requires each candidate to reproduce **every** existing value. Only empty strings count as blanks. Preview the three new labels, then save a copy. A reused recipe recalculates the whole target column on new files.
+
+You can also learn with Node 22+ using the [standalone command](https://github.com/nanjjang/OMNI/releases/latest/download/omni-cli.mjs).
+
+```sh
+node omni-cli.mjs teach Label labels.csv label-rule.json
+node omni-cli.mjs label-rule.json xlsx labels.csv completed.xlsx
+```
+
+Omit the recipe filename to inspect candidates. The summary may include private literals and candidate answers. An ambiguous or limited search returns exit code 2 and creates no recipe. Enter another answer in the suggested row and try again. Existing output files are protected.
+
+## Fill eight cells without rebuilding a workbook
+
+[Try the workbook](https://nanjjang.github.io/OMNI/#dispatch) · [Download the original XLSX](examples/OMNI-Dispatch.xlsx) · [Completed copy](https://github.com/nanjjang/OMNI/releases/download/v0.16.0/OMNI-Dispatch-filled.xlsx)
+
+[![Preview the cells in the Dispatch sheet before saving a copy](docs/workbook.png)](https://nanjjang.github.io/OMNI/#dispatch)
+
+The example is a real workbook with two sheets. Four labels already exist. **Fill blanks** writes eight text values in `Dispatch!E6:E13`, including `#0004 / 부산`. The desk directory on the Pickup sheet, styled cells, numeric quantities and text order IDs stay intact.
+
+1. Import the original workbook and choose **Dispatch**. Select **Find rule**, review the four existing answers, then **Apply rule**.
+2. In Output, choose **Save a workbook copy**. Step through the exact cell addresses. If an existing answer disagrees or a proposed value is empty, OMNI blocks the entire fill.
+3. For a different result, choose **Add a sheet**. All output columns go into a new sheet as text. Existing worksheets keep their original bytes.
+4. Check the sheet count and confirm that you trust the file before downloading. A copy retains hidden sheets, other formulas and metadata. Recalculate formulas in your spreadsheet application. For a clean values-only workbook, choose **Excel**.
+
+Use ordinary XLSX files up to 16 MB. Import reads up to 32 MB of expanded worksheet data and 500,000 cells. A full copy supports 48 MB expanded across up to 4,096 entries. Macros, external links and some specialized parts block full copies. Formulas in other sheets, protection on the target sheet, hidden cells, merges and data validation can block fills. Editing source records detaches the workbook. Import the original again to create a copy.
+
+## Start with a real task
+
+[![The gallery offers twelve interactive tasks and reusable rules](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
+
+[Find a rule](https://nanjjang.github.io/OMNI/#teach) · [Review two tables](https://nanjjang.github.io/OMNI/#review) · [Make badges](https://nanjjang.github.io/OMNI/#badges) · [Pick an ID](https://nanjjang.github.io/OMNI/#pieces) · [Split text](https://nanjjang.github.io/OMNI/#messages) · [Choose a city](https://nanjjang.github.io/OMNI/#routes) · [Match columns](https://nanjjang.github.io/OMNI/#match) · [Find duplicates](https://nanjjang.github.io/OMNI/#duplicates)
+
+Open **Gallery → Recipes** to see templates that fit your table. Matching templates are listed first. **Export mini app → Save to gallery** saves the same reviewed definition as a share link in this browser profile. A saved copy opens in a new tab with a blank input. Remove it under **Saved tools**. Download HTML for a portable copy, especially when using private browsing or opening OMNI as a local file.
+
+## Take Studio offline
+
+[Save a browser copy](https://nanjjang.github.io/OMNI/#offline) · [Get one HTML file](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html)
+
+Use the cloud button on the hosted Studio. **Save for offline use** keeps the app at the same address in this browser. After the ready message, try opening a saved link or the gallery with the network off. When online, Studio requests the current page. Use **Check for updates** to refresh the offline copy. An incomplete update leaves the previous working copy in place.
+
+Browser storage can be cleared. **Download HTML** gives you a separate file you can keep and move between computers. Both options save a clean Studio with sample data. To keep your own work, save the recipe and original data separately. **Remove copy** leaves your gallery alone. Installing an app shortcut is optional and depends on your browser.
+
+## Choose the right field
+
+[See how to disambiguate two matching cities](docs/walkthrough.gif) · [Watch the 19-second video](https://github.com/nanjjang/OMNI/releases/download/v0.7.0/OMNI-Share.mp4) · [Studio overview](docs/preview.png)
+
+Suppose a parcel starts and ends in Seoul. Typing `0001 → Seoul` leaves two plausible rules. OMNI looks for a record where the columns disagree and shows what each choice would produce. [Open the example](https://nanjjang.github.io/OMNI/#routes) and choose **To**. The third label should read **0003 → Paris** in the English example.
+
+No sign-in, model download or API key is required. Data processing runs on your device. Check your rules before sharing. The name, field names and literal parts of a recipe can contain sensitive text.
+
+## Keep the right part of a code
+
+[![Highlight 0042 in a product code and compare the results of four rules](docs/pieces.png)](https://nanjjang.github.io/OMNI/#pieces)
+
+[Try product codes](https://nanjjang.github.io/OMNI/#pieces) · [Download the SKU tool](https://github.com/nanjjang/OMNI/releases/download/v0.10.0/SKU-Code.html) · [Sample CSV](examples/products.csv) · [Recipe](examples/sku.json)
+
+**Pick part** lets you highlight `0042` in `KR-0042-NAVY`. Four rules can agree on that one cell. Compare their results on a different row before choosing.
+
+| Input | Second part from the left | Second from the right | Positions 4–7 |
+| --- | --- | --- | --- |
+| KR-0042-NAVY | 0042 | 0042 | 0042 |
+| JP-10527-WHITE | 10527 | 10527 | 1052 |
+| UK-816-ICE-XL | 816 | ICE | 816- |
+
+Select a field, highlight text or tap a suggested part, and choose a rule. Optionally change the case, trim spaces or encode the value. Add a new column, replace the active rule or insert it at the cursor. The preview samples up to five rows. **Apply to all rows** checks the proposed column against the entire table. An unavailable part stops the operation and identifies the record.
+
+The editable rule `{{SKU|part:2:-}}` reads the second hyphen-separated part. Use `{{SKU|part:-1:-|lower}}` for the final part in lowercase. `number:1` reads the first group of Unicode numbers, `word:1` reads a group of letters and marks, and `take:4:4` reads four Unicode code points starting at position four. You can chain up to five operations. Part selection requires a separator and a nonempty part. The picker uses a single-line example up to 8,192 UTF-16 code units long.
+
+## Print QR badges from a guest list
+
+[![Print Studio showing a badge and its output field assignments](docs/print-studio.png)](https://nanjjang.github.io/OMNI/#badges)
+
+[Try eight visitor badges](https://nanjjang.github.io/OMNI/#badges) · [Watch the 26-second demo](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/OMNI-Print-en.mp4) · [Download the badge maker](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.html) · [Preview an A4 sheet](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.pdf)
+
+Choose **Labels** in Output. Map output columns to a headline, details, a printed code and an optional QR value. Set a header, accent color, paper size and row range. All selected records are checked for text overflow and missing QR values before generating a sheet. If a row fails, choose a larger design or shorten that field. Print up to 500 rows per run.
+
+| Layout | Size | Per sheet |
+| --- | --- | --- |
+| Badge | 90 × 60 mm | 8 |
+| Parcel | 90 × 46 mm | 10 |
+| Mini | 60 × 34 mm | 21 |
+
+Choose A4 or US Letter. Use actual size with browser headers and footers turned off. Print a test page and scan a sample before using printed labels. The templates have their own margins and gaps and may not align with pre-cut stock.
+
+**Save HTML** in Print Studio creates static printable sheets containing the selected text and QR data. Keep these files private when appropriate. To share a reusable layout instead, close Print Studio and choose **Export mini app**. Opt in to including the layout in links or HTML, and review the header and rule text. The next person supplies their own records.
+
+## Turn repeated text into columns
+
+Open **Extract** and try lines like `Order=001 | Item=Cedar Lamp | Qty=12`. OMNI proposes fields for common separators. To define your own pattern, clear fields, select each changing value in the first line, then name it. Unselected text must match exactly. Ambiguous or unmatched lines block import. Select a flagged line number to fix the original text. Review the first 30 matches before using the table. Blank lines are ignored. Use up to 32 fields, 100,000 nonempty lines and two million characters.
+
+[![Separate parcel IDs, cities and country codes by marking a single line](docs/extract.png)](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/OMNI-Extract.mp4)
+
+[Watch the extraction demo](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/OMNI-Extract.mp4)
+
+### Save the whole operation
+
+After **Use table**, write the output example as usual. **Save recipe** and **Export mini app** now remember both steps. Feed the exported tool new lines, or run **Batch** on matching `.txt` and `.log` files. The original line pattern stays visible above the source. **Switch to table** converts the current values to CSV in memory and removes the pattern.
+
+Check the recipe before sharing. Every unselected character in the first line becomes a fixed part of the pattern. Choose changing values carefully, including any private identifiers. Never share an example that leaves sensitive text in the rule.
+
+Try the [parcel recipe](examples/parcels.json) with the [sample text](examples/parcels.txt). Run `node cli.js examples/parcels.json json examples/parcels.txt` after `npm ci`.
+
+[Download the actual Parcel labels tool](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/Parcel-Labels.html) · [Preview](docs/parcel-tool.png)
+
+## Adapt a tool to different column names
+
+[Try matching columns](https://nanjjang.github.io/OMNI/#match). A tool might need **Destination** while your table has both **City** and **Delivery City**. Choose a source using the sample values or search by column name. Check the first three results, then apply. This changes field references in the rules and clears pinned examples. Your source stays intact.
+
+OMNI suggests exact names and unique variants with different case, spacing, dots, underscores or hyphens. It never applies a suggested rename without confirmation. Use **Unlink** to free a column. To undo a match, use **Undo** in Studio or **Original rules** in a shared tool. Re-export to keep the new names. Matching is available for table input.
+
+## Open a file in its original language
+
+Studio recognizes UTF-8 and UTF-16 with a byte order mark. For other files it tries strict UTF-8 first. If that fails, compare live previews. Pick the readable text and choose **Check & open**. The whole file is checked before it replaces your table. Cancel to keep your current work.
+
+For an unsigned text file that looked valid but opened with the wrong characters, use the encoding button under Source before editing the rows. The picker includes Korean CP949, Shift JIS, GB18030, Big5 and Windows code pages. A readable sample alone cannot identify an encoding with certainty. Review names, punctuation and IDs before saving.
+
+Compare and Batch use the same reader. In Batch, you can reuse your choice for subsequent files that fail UTF-8. Unicode files keep their own encoding. Each text file's chosen input encoding appears in `report.json`. Output text is UTF-8.
+
+In the terminal, put the encoding flag first, for example `node omni-cli.mjs --encoding cp949 - xlsx input.csv result.xlsx`. Run `--help` for available labels. Set the local API's `Content-Type` charset or `X-OMNI-Encoding` request header. Conflicting labels and invalid text fail the conversion.
+
+## Work with real tables
+
+Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search across cells and use the pencil to edit one record. Hover over a value in the text preview to trace it to the original column. Use **Ctrl+K** or **⌘K** to find actions. Choose **Gallery** for examples, or switch the workspace to Korean and try the shipping labels.
+
+**Undo and redo** remember up to twenty recipe changes in memory. Replacing the source or editing a record resets that history and unpins examples. Source files are never edited in place.
+
+## Review spreadsheets together
+
+[Open the two-file example](https://nanjjang.github.io/OMNI/#review) · [Original CSV](https://github.com/nanjjang/OMNI/releases/download/v0.14.0/Orders-source.csv) · [Selected changes](https://github.com/nanjjang/OMNI/releases/download/v0.14.0/Orders.omni.changes.json) · [Reviewed workbook](https://github.com/nanjjang/OMNI/releases/download/v0.14.0/Reviewed-Orders.xlsx)
+
+[![Review an address change and one new order, leaving the remaining rows alone](docs/review.png)](https://nanjjang.github.io/OMNI/#review)
+
+Choose **Compare** and open the second file. Match rows by a unique key or use **Add key** for a pair such as order number and item code. Keys compare as exact text. Blank or duplicate combinations require correction. Only equally named non-key fields are compared.
+
+Filter and search every difference. Check individual cells to take the new values. Rows unique to one side expand to show the values you would add or remove. Selections persist across pages. **Select page** affects the visible differences only.
+
+| Output | Contents |
+| --- | --- |
+| Save reviewed Excel | The original columns with your selected edits, removals and additions. Retained rows keep their order. New rows follow in second-file order with empty cells for missing fields. |
+| Save changes file | Field names, keys, old and new values for chosen cells, and complete source-shaped rows for chosen additions and removals. Review for private data before sharing. |
+| All differences · CSV | A full log of field changes and unmatched keys, independent of selection. Paired keys appear as JSON arrays. |
+| Side by side · Excel | Every original row with the second table's non-key columns appended where keys match. Unmatched incoming records are excluded. |
+
+### Send a correction, then check it against the recipient's copy
+
+Open the original CSV and drop the `.omni.changes.json` file onto Studio. The reader checks the requested changes against the current data, then opens a review. You can deselect changes before saving. The sample changes order `0102` to Vienna and adds order `0148`.
+
+All original column names must still be present, with no extras. Their order and the row order may change. A cell edit checks its old value, a removal checks every field and an addition requires an unused key. A single conflict stops the whole import. Unrelated edits survive. This check does not verify who authored the file. Review every change, especially removals. The file limit is 16 MB.
+
+```sh
+node omni-cli.mjs check Orders.omni.changes.json Orders-source.csv
+node omni-cli.mjs apply Orders.omni.changes.json Orders-source.csv accepted.xlsx
+```
+
+The general CLI accepts text table input. **check** reports counts without writing data. **apply** writes a new XLSX, JSON, JSONL, CSV or TSV based on the filename. Save to an unused path.
+
+## Share a working tool as a link
+
+Use **Export mini app → Copy link**. The tool name, format and rules are stored in the URL fragment. Recipients can review the rule and try it with their own data. The app does not include a separate copy of your rows or pinned examples. Fixed text in rules and patterns still travels with the link. Treat the link as public, including when pasting into chat or saving browser history. For more than 32 output fields or 6,000 encoded characters, use the HTML download.
+
+### Send a tool as a QR card
+
+Choose **Export mini app → QR card → Save PNG**. Scan the image with a phone to open the public web app with your rule. The visible code carries the entire link, including the name, fixed text, field names and any included label layout. Anyone with the image can read it. Long recipes may require HTML instead.
+
+**Offline** · Drop a `.omni.png` file onto Studio. For a screenshot or renamed image, choose **Gallery → Read a tool card**. OMNI decodes the pixels on the device. Inspect the rules, then open the tool in a new tab or download a self-contained HTML file. Your current table stays in place. The reader does not follow web addresses. If a code is blurry, use the original image or crop to one QR code.
+
+## From example to API
+
+**Inspect** checks every record. Filter duplicates, empty cells or formula-like text. Jump to a page, select a flag to see the source, or **Edit** a record and check the refreshed report. Matching results may be intentional. The JSON report includes field names, literal rules and record numbers. Review it before sharing.
+
+![Inspect duplicates, formula-like text and empty outputs](docs/inspect.png)
+
+**Large tables** open as paged rows when pasted into an empty or fully selected input. The expanded output opens on the selected record’s page. Search, inspection and exports can show local progress. Select **Cancel** or press Esc while the progress window is open. A cancelled export creates no partial download. Excel output is compressed in groups of rows. The original source, archive chunks and duplicate index still use memory. Reading a large source file or re-parsing an edited record can still block the interface.
+
+In **Export mini app**, choose **Node CLI + API** for a single runnable module. Requires Node 22+ with no package installation. Run only code you trust. For the shipping example in the video, use a CSV with the same headers as the original.
+
+```sh
+node omni-tool.mjs json input.csv
+node omni-tool.mjs xlsx input.csv result.xlsx
+node omni-tool.mjs serve 7341
+```
+
+With a checkout and `npm ci`, the equivalent workflow is:
+
+```sh
+node cli.js examples/links.json json examples/items.csv
+node cli.js serve examples/links.json 7341
+```
+
+In a second terminal:
+
+```sh
+curl -H "X-OMNI: 1" --data-binary @examples/items.csv http://127.0.0.1:7341/v1/convert/json
+```
+
+Use `curl.exe` on Windows. The endpoint reads a table body (UTF-8 by default) and returns csv, tsv, json, jsonl, md, html, txt or xlsx. Use the format as the last URL segment. This service binds to IPv4 loopback and rejects Origin headers. It has **no client authentication**. Use only on a trusted single-user computer. Never expose it to a network. Stop with Ctrl+C. Limits are two conversions at once, 2 MB requests, 16 MB responses and six seconds per worker.
+
+
+### A portable command for any recipe
+
+[Download omni-cli.mjs](https://github.com/nanjjang/OMNI/releases/latest/download/omni-cli.mjs) and run it with Node 22+. You can convert a full table with `node omni-cli.mjs - xlsx data.csv result.xlsx` or replace `-` with a saved recipe path. Existing output files are protected from replacement.
+
+For a local npm command and the bundled examples, download [OMNI-CLI.tgz](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-CLI.tgz). In a new folder containing the archive, run the following commands. The archive installs offline and does not need lifecycle scripts.
+
+```sh
+npm install --offline --ignore-scripts --no-audit --no-fund ./OMNI-CLI.tgz
+npx --offline omni node_modules/omni/examples/sku.json json node_modules/omni/examples/products.csv
+```
+
+The first three IDs should be `0042`, `10527` and `816`. Use the archive linked here. We do not distribute this project through the npm registry.
+
+## Convert a folder of exports
+
+Drop multiple table files into the app. Choose a format, enable **Apply current rules** to reuse your example, then download a ZIP with a conversion report. You can also batch resize still images to a WebP or JPEG size limit. Batches accept up to 100 files and 50 MB combined, with a 100 MB output cap. Reports contain original file names. One bad file stops the batch.
+
+**OMNI Selection** is an experimental [Chromium extension](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Selection.zip). It is distributed as unpacked source, outside the Chrome Web Store. Inspect the source before loading it. Select a table or delimited text, then use the extension action or Alt+Shift+O. It requests activeTab, scripting and contextMenus. No persistent host access. Editable replacement is limited to ordinary textareas. The popup is temporary and closing it discards edits. Restricted pages and cross-origin frames are unsupported.
+
+## From screenshots to a spreadsheet
+
+On Windows x64, extract the release ZIP and open **OMNI-Lens.exe**. Copy a cropped table screenshot and press **Ctrl + Alt + O** while Lens is open. Windows OCR uses installed language packs. Review the editable grid against the image. Select a cell to highlight its position, tune Gap if whitespace separates columns, then **Copy + OMNI** and paste into Source. Save TSV exports the edited grid directly.
+
+![Windows Lens highlights the selected OCR cell](docs/lens.png) Download Excel or teach a transformation. Lens never registers a startup item. The binary is unsigned.
+
+Columns are estimated from whitespace. To override the layout, click between columns in the image to add a guide. Click a guide to remove it, or right-click to restore automatic spacing. Guides use the center of each recognized word and can preserve an entirely empty column. Overlapping text, grid lines, unusual fonts and merged cells can defeat extraction. Multiple OCR passes can also add false words. Check every important value.
+
+## More local tools
+
+- Drop **XLSX** to choose a visible worksheet. The same picker works in Compare. Batch takes an exact sheet name or defaults to each workbook’s first visible worksheet. A missing named sheet cancels the archive. Simple integer masks such as `00000` preserve leading zeros. Other cells use raw values, including serial dates. Formulas and error cells on the chosen sheet block import. Excel export uses text cells, frozen headers, filters, alternating row colors and fitted column widths. Use **Save a workbook copy** to retain the original sheets and styling.
+- **Image fit** accepts a pasted or dropped PNG, JPEG or WebP. Enter a KiB limit. OMNI tries quality settings, then reduces dimensions if needed. Output is still WebP or JPEG. Animation and metadata are discarded.
+- Use **Reset rules** to return to the input columns. The live preview covers a window of 150 rows or 16,000 characters. Download and copy use all records.
+
+## Try it
+
+Select **Paste / edit** in Source and paste this table.
+
+```csv
+Name,ID
+Jane Park,003
+Lisa Lee,012
+```
+
+Type **Hello Jane (003)** into Example output. OMNI proposes `Hello {{Name|first}} ({{ID}})` and generates **Hello Lisa (012)** for the next record. Change the rule, keep original columns or add new ones. Choose JSON, CSV, TSV, Markdown or plain text.
+
+**Export mini app** lets you name a tool and embeds the recipe, selected output format and runtime in a single HTML file. It opens with a focused input and result view. Select **Edit tool** to change the recipe. Open it offline, supply new records with matching column names in any order, and reuse the transformation. No account, model, server or browser extension required.
+
+### Teach with two rows
+
+If both origin and destination are NY, type **To NY**. OMNI looks for a row where the fields disagree. Choose the destination in the comparison, or click **Pin example + next** and enter **To TX** for a row with LA and TX. OMNI compares both outputs to resolve the destination. Inspect the editable rule before exporting. Up to ten short examples are supported. Values identical across all examples may become literal text.
+
+## Boundaries
+
+- Table input includes CSV, TSV, simple Markdown tables, JSON Lines or JSON objects. Use unique headers without braces or pipes. All values become text. Missing and null values become empty strings. Nested JSON is compacted.
+- Source tables and projected values are limited to two million cells and 32 million characters each. Split large jobs that need more than eight million substitutions. The preview shows a page and exports validate the full output.
+- Inference matches the longest known example value (at least two UTF-16 code units). It tries raw, upper, lower, trim, slug, url, digits, domain, user, first and last, plus common combinations with upper and lower. Ties across columns require manual review. The first matching operation wins within a column. Check the preview, especially for coincidental matches and constants.
+- Recipes include literal text and headers. Check the export dialog for private content. Only open HTML files from trusted sources. Data is processed in browser memory. No telemetry.
+- CSV and TSV prefix formula-like values with an apostrophe. Text and Markdown are unescaped for spreadsheet formulas. Review before pasting. Use JSON for exact strings.
+- This is a local table transformer. System-wide paste interception and arbitrary file conversion are outside this release.
+
+## Extend the conversion graph
+
+See [graph.js](graph.js) and [batch.js](batch.js). Adapters are regular functions registered by trusted application code. The graph picks the lowest total cost and can skip adapters marked as lossy. Loss labels are provided by adapter authors. No external plugins are downloaded or run.
+
+```js
+import { ConversionGraph } from "./graph.js"
+const graph = new ConversionGraph()
+  .add("text", "lines", value => value.split("\n"))
+  .add("lines", "json", lines => JSON.stringify(lines))
+const { value, route } = await graph.run("Paris\nSeoul", "text", "json")
+```
+
+## Develop
+
+Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/index.html`. Run `npm test` for inference and integrity checks. Run `npx playwright install chromium` and `node verify.js` for offline export and replay.
+
+Save a recipe from the app and run `node cli.js recipe.json json < data.csv` in a shell with input redirection.
+
+For Excel and image verification, install Pillow and openpyxl, then run `node verify-media.js` and `node verify-workbook.js` and `node verify-lookup.js`. Build the Windows companion with .NET 10 using `dotnet publish windows/Omni.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`. Put omni.html from the web build beside the EXE. With Korean OCR installed, use `python windows/verify.py path/to/OMNI-Lens.exe` to compare all cells of a synthetic table.
+
+See [contribution notes](CONTRIBUTING.md) and [data handling](SECURITY.md). Contributions welcome. Include an example input, expected output and one case where your rule should decline to infer. Use synthetic data in reports.
+
+MIT © nanjjang and OMNI contributors. See NOTICE for Papa Parse, fflate, iconv-lite, uqr, jsQR, Lucide, Manrope and JetBrains Mono terms.
