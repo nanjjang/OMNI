@@ -32,6 +32,25 @@ try {
     offset += png.length;
     parts.push(png);
   }
+  for (const [size, name, inset] of [
+    [192, "192", 12],
+    [512, "512", 12],
+    [512, "safe", 17],
+  ]) {
+    await p.setViewportSize({ width: size, height: size });
+    await p.setContent(
+      "<style>*{margin:0}body{box-sizing:border-box;height:100vh;background:white;padding:" +
+        inset +
+        "vw;border-radius:" +
+        (name === "safe" ? "0" : "23vw") +
+        "}svg{width:100%;height:100%;display:block}</style>" +
+        svg,
+    );
+    await p.screenshot({
+      path: "studio-" + name + ".png",
+      omitBackground: true,
+    });
+  }
   writeFileSync("windows/omni.ico", Buffer.concat([entries, ...parts]));
 } finally {
   await browser.close();

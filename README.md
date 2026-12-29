@@ -16,6 +16,14 @@
 
 Open **Gallery → Recipes** to see templates that fit your table. Matching templates are listed first. **Export mini app → Save to gallery** saves the same reviewed definition as a share link in this browser profile. A saved copy opens in a new tab with a blank input. Remove it under **Saved tools**. Download HTML for a portable copy, especially when using private browsing or opening OMNI as a local file.
 
+## Take Studio offline
+
+[Save a browser copy](https://nanjjang.github.io/OMNI/#offline) · [Get one HTML file](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html)
+
+Use the cloud button on the hosted Studio. **Save for offline use** keeps the app at the same address in this browser. After the ready message, try opening a saved link or the gallery with the network off. When online, Studio requests the current page. Use **Check for updates** to refresh the offline copy. An incomplete update leaves the previous working copy in place.
+
+Browser storage can be cleared. **Download HTML** gives you a separate file you can keep and move between computers. Both options save a clean Studio with sample data. To keep your own work, save the recipe and original data separately. **Remove copy** leaves your gallery alone. Installing an app shortcut is optional and depends on your browser.
+
 ## Choose the right field
 
 Suppose a parcel starts and ends in Seoul. Typing `0001 → Seoul` leaves two plausible rules. OMNI looks for a record where the columns disagree and shows what each choice would produce. [Open the example](https://nanjjang.github.io/OMNI/#routes) and choose **To**. The third label should read **0003 → Paris** in the English example.
@@ -131,6 +139,19 @@ curl -H "X-OMNI: 1" --data-binary @examples/items.csv http://127.0.0.1:7341/v1/c
 
 Use `curl.exe` on Windows. The endpoint accepts a UTF-8 table body and returns csv, tsv, json, jsonl, md, html, txt or xlsx. Use the format as the last URL segment. This service binds to IPv4 loopback and rejects Origin headers. It has **no client authentication**. Use only on a trusted single-user computer. Never expose it to a network. Stop with Ctrl+C. Limits are two conversions at once, 2 MB requests, 16 MB responses and six seconds per worker.
 
+
+### A portable command for any recipe
+
+[Download omni-cli.mjs](https://github.com/nanjjang/OMNI/releases/latest/download/omni-cli.mjs) and run it with Node 22+. You can convert a full table with `node omni-cli.mjs - xlsx data.csv result.xlsx` or replace `-` with a saved recipe path. Existing output files are protected from replacement.
+
+For a local npm command and the bundled examples, download [OMNI-CLI.tgz](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-CLI.tgz). In a new folder containing the archive, run the following commands. The archive installs offline and does not need lifecycle scripts.
+
+```sh
+npm install --offline --ignore-scripts --no-audit --no-fund ./OMNI-CLI.tgz
+npx --offline omni node_modules/omni/examples/sku.json json node_modules/omni/examples/products.csv
+```
+
+The first three IDs should be `0042`, `10527` and `816`. Use the archive linked here. We do not distribute this project through the npm registry.
 
 ## Convert a folder of exports
 

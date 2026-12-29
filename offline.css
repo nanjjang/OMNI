@@ -1,0 +1,157 @@
+#offlineOpen {
+  position: relative;
+  width: 36px;
+  padding: 0;
+  flex: none;
+}
+#offlineOpen.offlineReady::after {
+  content: "";
+  border: 2px solid var(--paper);
+  background: #02b497;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+#offlineDialog {
+  width: min(540px, 94vw);
+}
+#offlineDialog h2 {
+  margin-right: auto;
+}
+.offlineScene {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(
+    128deg,
+    var(--tint),
+    var(--soft) 64%,
+    color-mix(in srgb, #14bea8 12%, var(--paper))
+  );
+  overflow: hidden;
+}
+.offlineScene svg {
+  display: block;
+  width: min(100%, 440px);
+}
+.offlineTick {
+  transform-origin: 316px 117px;
+  transform: scale(0);
+  opacity: 0;
+}
+.offlineReady .offlineTick {
+  transform: scale(1);
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .offlineTick {
+    transition:
+      transform 0.32s cubic-bezier(0.23, 1.6, 0.44, 1),
+      opacity 0.14s;
+  }
+}
+#offlineBlurb {
+  color: var(--ink);
+  text-wrap: balance;
+  font-size: 0.96rem;
+  font-weight: 710;
+  letter-spacing: -0.014em;
+  line-height: 1.6;
+}
+.offlineOption {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 16px;
+}
+.offlineOption b {
+  font-weight: 800;
+}
+.offlineOption p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+#offlineDetails {
+  flex-direction: column;
+  align-items: stretch;
+}
+#offlineDetails .bar {
+  flex-wrap: wrap;
+}
+#offlineDownload {
+  flex: none;
+}
+#offlineStatus,
+#offlineNotice {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-bottom: 0;
+}
+#offlineStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 0.74rem/1.6 var(--mono);
+  margin-inline: 3px;
+}
+#offlineStatus::before {
+  content: "";
+  border-radius: 50%;
+  background: var(--muted);
+  width: 7px;
+  height: 7px;
+  flex: none;
+}
+.offlineReady #offlineStatus::before {
+  background: #02b497;
+  box-shadow: 0 0 0 4px #0cba9f1a;
+}
+#offlineNotice {
+  margin-top: 6px;
+}
+#offlineNotice:empty {
+  display: none;
+}
+#offlineNotice.failed {
+  color: var(--err);
+}
+@media (max-width: 560px) {
+  #offlineDialog {
+    padding: 16px;
+  }
+  .offlineOption {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    gap: 10px;
+  }
+  .offlineOption button {
+    flex: auto;
+  }
+  #offlineDownload {
+    flex: none;
+  }
+  #offlineDialog .offlineScene svg {
+    max-height: 112px;
+  }
+}
+@media (max-width: 356px) {
+  .nav:has(#offlineOpen:not([hidden])) .utility {
+    gap: 2px;
+  }
+  .utility #offlineOpen {
+    width: 32px;
+  }
+}
+@media (max-height: 645px) {
+  .offlineScene {
+    display: none;
+  }
+}

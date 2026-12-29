@@ -1,0 +1,113 @@
+// Only the public build belongs in this cache. Never cache navigations,
+// query strings, data URLs, user-selected files or generated tools.
+const scope = self.registration.scope;
+const files = __STUDIO_FILES__;
+const info = __STUDIO_INFO__;
+const prefix = "omni.studio/" + encodeURIComponent(scope) + "/";
+const key = prefix + info.build;
+const url = (name) => new URL(name, scope).href;
+const index = url("index.html");
+const assets = new Set(Object.keys(files).map(url));
+const hex = (buf) =>
+  Array.from(new Uint8Array(buf), (n) => n.toString(16).padStart(2, "0")).join(
+    "",
+  );
+
+async function storeBuild() {
+  // A rolling deployment might serve a mix of older and newer files.
+  // Verify every byte before replacing any part of a known-good build.
+  const responses = await Promise.all(
+    Object.entries(files).map(async ([file, expected]) => {
+      const target = url(file);
+      const res = await fetch(target, {
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+      });
+      if (
+        res.status !== 200 ||
+        hex(
+          await crypto.subtle.digest(
+            "SHA-256",
+            await res.clone().arrayBuffer(),
+          ),
+        ) !== expected
+      )
+        throw Error("Incomplete Studio update");
+      return [target, res];
+    }),
+  );
+  const target = await caches.open(key);
+  for (const [name, res] of responses) await target.put(name, res);
+}
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      await storeBuild();
+      await self.skipWaiting();
+    })(),
+  );
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      for (const name of await caches.keys())
+        if (name.startsWith(prefix) && name !== key) await caches.delete(name);
+      await self.clients.claim();
+    })(),
+  );
+});
+self.addEventListener("message", (event) => {
+  if (event.data !== "omni:status" && event.data !== "omni:repair") return;
+  const port = event.ports[0];
+  if (!port) return;
+  event.waitUntil(
+    (async () => {
+      try {
+        let available = await caches.has(key);
+        if (available) {
+          const cache = await caches.open(key);
+          const stored = new Set((await cache.keys()).map((r) => r.url));
+          available = Array.from(assets).every((asset) => stored.has(asset));
+        }
+        if (!available && event.data === "omni:repair") {
+          await storeBuild();
+          available = true;
+        }
+        port.postMessage({ ...info, available });
+      } catch {
+        port.postMessage({ available: false });
+      }
+    })(),
+  );
+});
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const location = new URL(request.url);
+  location.hash = "";
+  const canonical = location.origin + location.pathname;
+  if (
+    request.mode === "navigate" &&
+    (canonical === scope || canonical === index)
+  ) {
+    event.respondWith(
+      (async () => {
+        let online;
+        try {
+          online = await fetch(request);
+          if (online.status < 500) return online;
+        } catch {}
+        const stored = await caches.match(index, { cacheName: key });
+        return stored || online || Response.error();
+      })(),
+    );
+  } else if (assets.has(location.href) && location.href !== index) {
+    event.respondWith(
+      caches
+        .match(location.href, { cacheName: key })
+        .then((hit) => hit || fetch(request)),
+    );
+  }
+});

@@ -2,6 +2,7 @@
 
 The browser app runs locally after loading. It does not upload source files or request network conversions. Opening GitHub Pages still contacts GitHub to fetch the page. Clipboard writes are explicit. The app keeps rule history in memory. Browser history, clipboard managers and downloads are controlled by your system.
 
+- Saving Studio for offline use registers a service worker only after an explicit action. Its scoped cache contains the public HTML, manifest and icons. It fetches and verifies fixed public URLs, without storing visited links, query strings, drafts or generated downloads. The browser can check for updates when online. Remove the offline copy in the cloud menu. A downloaded HTML file works without browser storage.
 - Saving a tool to the gallery is optional. It stores the tool definition, including its name, literal text and any attached layout, in localStorage for this browser profile and origin. Pages sharing this origin may read it. Use Saved tools to delete a saved copy. Browser storage can be cleared or unavailable. Local file behavior varies by browser.
 - Use trusted workbooks and images. File limits reduce accidental overload but do not provide a secure sandbox for hostile files.
 - Shared links encode the tool name, format and recipe in the URL fragment. This is readable text. It can appear in history, clipboard managers and messages. Review the complete recipe before sharing.

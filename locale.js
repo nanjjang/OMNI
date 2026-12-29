@@ -1,5 +1,18 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Use offline": "오프라인 사용",
+  "Save a clean copy of Studio. Your rows, edits and rules stay out of the copy.":
+    "입력한 데이터와 편집 내용, 규칙을 제외하고 스튜디오만 저장해요.",
+  "In this browser": "이 브라우저에 저장",
+  "Reopen this address offline. Updates replace only the app files. Clearing site data may remove the copy.":
+    "오프라인에서도 같은 주소를 열 수 있어요. 업데이트 시 앱 파일만 바뀝니다. 사이트 데이터를 지우면 사본이 사라질 수 있어요.",
+  "Save for offline use": "오프라인용으로 저장",
+  "Check for updates": "업데이트 확인",
+  "Install app": "앱 설치",
+  "Remove copy": "사본 삭제",
+  "One portable file": "HTML 파일로 보관",
+  "Open omni.html on another device, even without a connection.":
+    "다른 기기에서도 인터넷 없이 omni.html 파일을 열 수 있어요.",
   Tools: "도구",
   "Switch color theme": "색상 테마 전환",
   "Jump to": "바로 가기",

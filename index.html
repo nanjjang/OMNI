@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Turn table examples into reusable offline tools. Inspect the rule, batch convert files and export your own HTML app or local API.">
 <meta property="og:type" content="website">
@@ -8,13 +9,13 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Highlight a parcel ID and city to reuse the same pattern across a list of shipments.">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data: 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>OMNI — Transform by example</title><style id="typefaces">/*FONTS*/</style><style>/*STYLE*/</style><style id="labelPaper">/*LABELS*/</style><style id="pageRule"></style></head><body>
 <a href="#workspace" class="skip">Skip to workspace</a>
 <header><div class="nav"><strong class="brand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40"><path fill="#4d52f4" d="M2 18Q2 12 8 9L21 2Q26 0 30 4L36 10 17 21Q11 24 10 31Z"/><path fill="#17beac" d="M38 22Q38 28 32 31L19 38Q14 40 10 36L4 30 23 19Q29 16 30 9Z"/><path fill="#191a44" d="M4 30 17 21 30 9Q34 15 29 20L14 33Q8 37 4 30Z"/></svg>OMNI</strong>
 <nav aria-label="Tools"><button id="extract">@icon(TextSelect)Extract</button><button id="batchOpen">@icon(Layers)Batch</button><button id="image">@icon(Image)Image fit</button><button id="recipes">@icon(LayoutGrid)Gallery</button></nav>
-<button id="toggleTool" hidden>@icon(SlidersHorizontal)<span id="toggleText"></span></button><div class="utility"><button id="palette" aria-label="Commands" title="Commands (Ctrl / Cmd + K)">@icon(Search)<kbd>⌘ K</kbd></button><button id="lang">한국어</button><button id="night" title="Theme" aria-label="Switch color theme">@icon(Moon)@icon(Sun)</button><a href="https://github.com/nanjjang/OMNI" rel="noopener" target="_blank">GitHub @icon(ArrowUpRight)</a></div></div></header>
-<main><p role="alert" id="linkError" hidden>This tool link is incomplete or unsupported. The sample workspace is open.</p><section id="toolHero" hidden><div class="toolmeta"><div class="eyebrow"><span class="online"></span><small id="offlineLabel">Offline tool</small><small id="sharedLabel" hidden>Shared tool</small></div><h1 id="toolName"></h1><p id="toolHint"></p><details hidden id="sharedInfo"><summary>Review shared rules</summary><pre id="sharedRecipe"></pre></details><div class="bar toolFields"><div id="schema"></div><button id="copyHeaders">@icon(Copy)<span id="headersText">Copy CSV header</span></button><button id="toolMatch" hidden>@icon(Columns2)Match columns</button><button id="restoreNames" hidden>@icon(Undo2)Original rules</button></div></div><div class="toolArt" aria-hidden="true"></div></section><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.11</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
+<button id="toggleTool" hidden>@icon(SlidersHorizontal)<span id="toggleText"></span></button><div class="utility"><button id="palette" aria-label="Commands" title="Commands (Ctrl / Cmd + K)">@icon(Search)<kbd>⌘ K</kbd></button><button id="lang">한국어</button><button hidden id="offlineOpen" title="Use offline" aria-label="Use offline">@icon(CloudDownload)</button><button id="night" title="Theme" aria-label="Switch color theme">@icon(Moon)@icon(Sun)</button><a href="https://github.com/nanjjang/OMNI" rel="noopener" target="_blank">GitHub @icon(ArrowUpRight)</a></div></div></header>
+<main><p role="alert" id="linkError" hidden>This tool link is incomplete or unsupported. The sample workspace is open.</p><section id="toolHero" hidden><div class="toolmeta"><div class="eyebrow"><span class="online"></span><small id="offlineLabel">Offline tool</small><small id="sharedLabel" hidden>Shared tool</small></div><h1 id="toolName"></h1><p id="toolHint"></p><details hidden id="sharedInfo"><summary>Review shared rules</summary><pre id="sharedRecipe"></pre></details><div class="bar toolFields"><div id="schema"></div><button id="copyHeaders">@icon(Copy)<span id="headersText">Copy CSV header</span></button><button id="toolMatch" hidden>@icon(Columns2)Match columns</button><button id="restoreNames" hidden>@icon(Undo2)Original rules</button></div></div><div class="toolArt" aria-hidden="true"></div></section><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.12</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
 <div class="flow" aria-hidden="true">@wave</div>
 <div class="actions"><button id="load">@icon(FolderOpen)Open recipe</button><button id="save">@icon(Bookmark)Save recipe</button><button class="dark" id="pack">@icon(Box)Export mini app</button></div></section>
 <nav class="jump" aria-label="Jump to"><button id="go-source">@icon(Table2)Source</button><button id="go-editor">@icon(WandSparkles)Transform</button><button id="go-result">@icon(Braces)Output</button></nav><div id="workspace" class="grid"><article class="source">
@@ -40,6 +41,45 @@
 <button id="printCards" title="Print studio">@icon(IdCard)Labels</button><button id="inspect">@icon(ScanSearch)Inspect</button><button id="excel">@icon(FileSpreadsheet)Excel</button><button id="download">@icon(Download)Download</button><button class="dark" id="copy">@icon(Copy)<span id="copyText">Copy result</span></button><button id="expand" aria-label="Expand output" title="Expand output">@icon(Maximize2)</button></div>
 <pre id="out" tabindex="0" aria-label="Output preview"></pre></article>
 <footer><span>@icon(ShieldCheck) <small>Processed on this device</small></span><span><small>CSV and TSV guard formula prefixes</small></span><a href="https://github.com/nanjjang/OMNI#readme" target="_blank" rel="noopener">Docs @icon(ArrowUpRight)</a></footer></main>
+<dialog id="offlineDialog" aria-labelledby="offlineTitle">
+ <div class="bar"><h2 id="offlineTitle">@icon(CloudDownload)Use offline</h2><button data-close="offlineDialog" aria-label="Close">@icon(X)</button></div>
+ <div class="offlineScene" aria-hidden="true"><svg viewBox="0 0 440 150" fill="none">
+  <defs>
+   <pattern width="14" height="14" id="offlineDots" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#7a88ed" opacity=".2"/></pattern>
+   <linearGradient id="offlineLine"><stop stop-color="#9183ff"/><stop offset=".5" stop-color="#5956f1"/><stop offset="1" stop-color="#10beb2"/></linearGradient>
+  </defs>
+  <rect width="440" height="150" fill="url(#offlineDots)"/>
+  <g stroke="url(#offlineLine)" stroke-width="1.5"><path d="M0 81 C70 120 136 3 201 60 S327 135 440 47" opacity="0.15"/><path d="M0 84 C70 110 136 13 201 62 S327 126 440 51" opacity="0.193"/><path d="M0 87 C70 100 136 23 201 64 S327 117 440 55" opacity="0.236"/><path d="M0 90 C70 90 136 33 201 66 S327 108 440 59" opacity="0.279"/><path d="M0 93 C70 80 136 43 201 68 S327 99 440 63" opacity="0.32199999999999995"/><path d="M0 96 C70 70 136 53 201 70 S327 90 440 67" opacity="0.365"/><path d="M0 99 C70 60 136 63 201 72 S327 81 440 71" opacity="0.40800000000000003"/><path d="M0 102 C70 50 136 73 201 74 S327 72 440 75" opacity="0.45099999999999996"/><path d="M0 105 C70 40 136 83 201 76 S327 63 440 79" opacity="0.494"/><path d="M0 108 C70 30 136 93 201 78 S327 54 440 83" opacity="0.5369999999999999"/><path d="M0 111 C70 20 136 103 201 80 S327 45 440 87" opacity="0.58"/><path d="M0 114 C70 10 136 113 201 82 S327 36 440 91" opacity="0.623"/><path d="M0 117 C70 0 136 123 201 84 S327 27 440 95" opacity="0.666"/></g>
+  <g transform="translate(127 22) rotate(-5 85 55)">
+   <rect x="0" y="6" width="165" height="100" rx="12" fill="#6363ed" opacity=".25"/>
+   <rect width="165" height="100" rx="12" fill="white" stroke="#908dfa" stroke-width="1.6"/>
+   <path d="M1 21H164" stroke="#d4daf7"/>
+   <g fill="#a8aef7"><circle cx="13" cy="11" r="2.6"/><circle cx="22" cy="11" r="2.6"/><circle cx="31" cy="11" r="2.6"/></g>
+   <rect x="12" y="31" width="65" height="32" rx="4" fill="#ecedff"/><rect x="84" y="31" width="69" height="32" rx="4" fill="#ebf9fc"/>
+   <path d="M21 41h19m-19 6h44m-44 6h29" stroke="#706bea" stroke-width="2.6" stroke-linecap="round"/>
+   <path d="M94 41h19m-19 6h44m-44 6h29" stroke="#1fb6b2" stroke-width="2.6" stroke-linecap="round"/>
+   <rect x="12" y="70" width="141" height="20" rx="4" fill="#192143"/>
+   <path d="M22 80h16m7 0h25" stroke="#a29eff" stroke-width="3" stroke-linecap="round"/><path d="M77 80h22" stroke="#64e5dc" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(9 281 90)">
+   <path d="M253 51Q253 44 260 44H294L314 64V121Q314 128 307 128H260Q253 128 253 121Z" fill="#534ce3" stroke="white" stroke-width="3"/>
+   <path d="M294 45V58Q294 64 300 64H313" fill="#a5a4ff"/>
+   <path d="M283 72v25m-11-11 11 11 11-11m-29 16v6h36v-6" stroke="white" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="offlineTick"><circle cx="316" cy="117" r="18" fill="#009681" stroke="white" stroke-width="3"/><path d="M308 117l6 6 10-12" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+ </svg></div>
+ <p id="offlineBlurb">Save a clean copy of Studio. Your rows, edits and rules stay out of the copy.</p>
+ <div class="offlineOption" id="offlineDetails">
+  <div><b>In this browser</b><p>Reopen this address offline. Updates replace only the app files. Clearing site data may remove the copy.</p></div>
+  <div class="bar"><button id="offlineKeep" class="dark">@icon(CloudDownload)Save for offline use</button><button id="offlineRefresh" hidden>@icon(RefreshCw)Check for updates</button><button class="dark" id="offlineInstall" hidden>@icon(MonitorDown)Install app</button><button id="offlineRemove" hidden>Remove copy</button></div>
+ </div>
+ <div class="offlineOption">
+  <div><b>One portable file</b><p>Open omni.html on another device, even without a connection.</p></div>
+  <button id="offlineDownload">@icon(Download)Download HTML</button>
+ </div>
+ <p id="offlineStatus" role="status"></p>
+ <p id="offlineNotice" role="status"></p>
+</dialog>
 <dialog id="extractDialog" aria-labelledby="extractHeading">
 <div class="bar"><h2 id="extractHeading">@icon(TextSelect)Extract columns</h2><button data-close="extractDialog" aria-label="Close">@icon(X)</button></div>
 <p>Paste one record per line. Highlight each changing value in the sample and name the columns. Everything else must match exactly.</p>

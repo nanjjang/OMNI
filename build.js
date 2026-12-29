@@ -1,3 +1,4 @@
+import { buildOffline } from "./offline-build.js";
 import { decorate, fonts } from "./art.js";
 import { build } from "esbuild";
 import { readFileSync as read, writeFileSync, mkdirSync } from "node:fs";
@@ -29,10 +30,13 @@ writeFileSync(
         text("piece.css") +
         text("match.css") +
         text("card.css") +
-        text("gallery.css"),
+        text("gallery.css") +
+        text("offline.css"),
     )
     .replace(
       "/*APP*/",
       () => js + "\n/*\n" + text("LICENSE") + "\n" + text("NOTICE") + "\n*/",
     ),
 );
+
+buildOffline();

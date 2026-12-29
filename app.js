@@ -1,3 +1,4 @@
+import { offlineStudio } from "./offline-ui.js";
 import { cardStudio } from "./card-ui.js";
 import { referencedFields } from "./headers.js";
 import { headerEditor } from "./match-ui.js";
@@ -847,6 +848,7 @@ const gridView = sheet({
   },
 });
 studio({ button });
+if (!seed) offlineStudio({ original, download });
 gallery({
   currentTool,
   toolHTML,
@@ -1394,6 +1396,14 @@ document.querySelector(".skip").onclick = (event) => {
 if (!JSON.parse($("seed").textContent)) {
   const initial = location.href;
   window.addEventListener("hashchange", () => {
+    if (
+      location.hash === "#offline" &&
+      !$("offlineOpen").hidden &&
+      !document.querySelector("dialog[open]")
+    ) {
+      $("offlineOpen").click();
+      return;
+    }
     if (
       !location.hash.startsWith("#tool=") &&
       !Object.hasOwn(sampleLaunchers, location.hash.slice(1))

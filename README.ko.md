@@ -14,6 +14,14 @@
 
 **갤러리 → 규칙 모음**에서는 현재 표에 바로 쓸 수 있는 규칙을 먼저 보여 줍니다. 자주 쓰는 도구는 **미니 앱 만들기 → 갤러리에 저장**을 눌러 이 브라우저에 보관할 수 있어요. 공유 링크와 같은 정보가 저장됩니다. **저장한 도구**에서 빈 입력으로 다시 열거나 삭제할 수 있습니다. 다른 기기로 옮기거나 브라우저 데이터를 지워도 보관하려면 HTML을 저장하세요.
 
+## 인터넷 없이 다시 열기
+
+[이 브라우저에 저장](https://nanjjang.github.io/OMNI/#offline) · [HTML 파일 받기](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html)
+
+웹 앱 상단의 구름 버튼에서 **오프라인용으로 저장**을 누르세요. 저장 완료 표시가 뜨면 인터넷을 끊고 같은 주소나 도구 링크를 새 탭에서 열어 보세요. 연결된 상태에서는 최신 웹 페이지를 요청합니다. **업데이트 확인**으로 오프라인 사본도 갱신할 수 있습니다. 새 파일이 섞이거나 빠지면 기존 사본을 유지합니다.
+
+브라우저 저장 공간은 지워질 수 있어요. 다른 기기에서도 쓰려면 **HTML 저장**으로 파일을 보관하세요. 두 방법 모두 기본 예시가 들어 있는 스튜디오를 저장합니다. 작업을 이어가려면 원본 데이터와 규칙을 따로 저장하세요. **사본 삭제**를 눌러도 갤러리에 보관한 도구는 남습니다. 앱 바로가기 설치 지원 여부는 브라우저에 따라 달라요.
+
 ## 상품 코드에서 원하는 부분만 꺼내기
 
 [상품 코드 예시 열기](https://nanjjang.github.io/OMNI/#pieces) · [오프라인 미니 앱](https://github.com/nanjjang/OMNI/releases/download/v0.10.0/SKU-Code.html) · [예시 CSV](examples/products.csv)
@@ -101,6 +109,19 @@ Windows 실행 파일에는 코드 서명이 없습니다. 소스 빌드 방법�
 **큰 표**를 빈 입력창이나 전체 선택 상태에서 한 번에 붙여넣으면 페이지로 나누어 표시합니다. 확대 미리보기는 선택한 행이 있는 페이지부터 열립니다. 검색, 검사, 내보내기 도중 진행 창에서 취소를 누르거나 Esc 키로 중지할 수 있습니다. 취소한 파일은 다운로드되지 않습니다. 엑셀 저장 시 행을 나누어 압축합니다. 원본과 검사 정보는 메모리를 사용하며 큰 파일을 열거나 수정한 표를 다시 읽을 때는 잠시 지연될 수 있습니다.
 
 미니 앱 만들기에서 Node CLI + API를 선택하면 독립 실행 파일 omni-tool.mjs가 저장됩니다. Node 22 이상이 필요합니다. 직접 만들었거나 신뢰할 수 있는 코드만 실행하세요. `node omni-tool.mjs json input.csv`로 변환하거나 `node omni-tool.mjs serve`로 로컬 API를 실행하세요. 다른 로컬 프로그램도 호출할 수 있으니 공유 컴퓨터에서는 사용하지 마세요. Ctrl+C로 종료합니다.
+
+### 터미널에서 규칙 실행하기
+
+Node 22 이상에서 [omni-cli.mjs](https://github.com/nanjjang/OMNI/releases/latest/download/omni-cli.mjs) 하나로 바로 실행할 수 있습니다. `node omni-cli.mjs - xlsx data.csv result.xlsx`는 원본 열을 모두 저장합니다. `-` 대신 저장한 규칙 파일의 경로를 넣어 보세요. 같은 이름의 결과 파일이 있으면 덮어쓰지 않습니다.
+
+명령줄 도구와 예시가 함께 필요하다면 [OMNI-CLI.tgz](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-CLI.tgz)를 새 폴더에 넣고 아래 명령을 실행하세요. 이 프로젝트는 GitHub에서 직접 배포합니다.
+
+```sh
+npm install --offline --ignore-scripts --no-audit --no-fund ./OMNI-CLI.tgz
+npx --offline omni node_modules/omni/examples/sku.json json node_modules/omni/examples/products.csv
+```
+
+처음 세 상품의 코드가 `0042`, `10527`, `816`으로 나오면 됩니다.
 
 ## 반복되는 텍스트에서 표 만들기
 

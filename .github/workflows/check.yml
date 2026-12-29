@@ -18,9 +18,13 @@ jobs:
       - run: npm run build
       - run: npm run verify:package
       - name: Check that the public page matches the verified app
-        run: cmp dist/index.html docs/index.html
+        run: |
+          for f in index.html offline.js studio.webmanifest studio-*.png; do
+            cmp "dist/$f" "docs/$f"
+          done
       - run: npx playwright install --with-deps chromium
       - run: node verify.js
+      - run: node verify-offline.js
       - run: python -m pip install pillow openpyxl
       - run: node verify-media.js
       - run: node extension/verify.js

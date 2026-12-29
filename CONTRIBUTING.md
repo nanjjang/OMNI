@@ -1,6 +1,6 @@
 # Contributing to OMNI
 
-Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/index.html`. Production HTML contains the scripts, typefaces and third-party notices. Edit the source and rebuild. Copy the result to docs/index.html whenever the browser build changes. CI compares the public copy with the tested build. Run `node icons.js` and `node social.js` with Chromium installed after changing the brand mark.
+Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/index.html`. Production HTML contains the scripts, typefaces and third-party notices. Edit the source and rebuild. Run `npm run pages` whenever the browser build changes to regenerate the deployment including the matching service worker. CI compares the public copy with the tested build. Run `node icons.js` and `node social.js` with Chromium installed after changing the brand mark.
 
 ## Where to work
 
@@ -20,6 +20,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 
 ## Verify behavior
 
+- Run `npm run verify:package` to install the tarball in isolation without registry access and verify its command, programmatic import and worker. Run `node verify-offline.js` with Chromium to exercise saved HTML, mixed-release updates, offline replay and scoped removal.
 - Run `npm test` for table integrity, conversion routes, local HTTP and CLI behavior.
 - Install Chromium with `npx playwright install chromium`. Run `node verify.js` for offline replay, recipe exports and large tables.
 - Run `node verify-extract.js` for a full round trip from sample lines through browser, saved recipe, offline tool, CLI and ZIP conversion.
