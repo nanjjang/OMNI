@@ -5,9 +5,9 @@
 <title>OMNI — Transform by example</title><style>/*STYLE*/</style></head><body>
 <a href="#workspace" class="skip">Skip to workspace</a>
 <header><div class="nav"><strong class="brand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40"><path fill="#4d52f4" d="M2 18Q2 12 8 9L21 2Q26 0 30 4L36 10 17 21Q11 24 10 31Z"/><path fill="#17beac" d="M38 22Q38 28 32 31L19 38Q14 40 10 36L4 30 23 19Q29 16 30 9Z"/><path fill="#191a44" d="M4 30 17 21 30 9Q34 15 29 20L14 33Q8 37 4 30Z"/></svg>OMNI</strong>
-<nav aria-label="Tools"><button id="batchOpen">@icon(Layers)Batch</button><button id="image">@icon(Image)Image fit</button><button id="recipes">@icon(BookOpen)Recipes</button></nav>
+<nav aria-label="Tools"><button id="extract">@icon(TextSelect)Extract</button><button id="batchOpen">@icon(Layers)Batch</button><button id="image">@icon(Image)Image fit</button><button id="recipes">@icon(BookOpen)Recipes</button></nav>
 <div class="utility"><button id="palette" aria-label="Commands" title="Commands (Ctrl / Cmd + K)">@icon(Search)<kbd>⌘ K</kbd></button><button id="lang">한국어</button><button id="night" title="Theme" aria-label="Switch color theme">@icon(Moon)</button><a href="https://github.com/nanjjang/OMNI" rel="noopener" target="_blank">GitHub @icon(ArrowUpRight)</a></div></div></header>
-<main><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.5</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
+<main><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.6</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
 <div class="flow" aria-hidden="true">@wave</div>
 <div class="actions"><button id="load">@icon(FolderOpen)Open recipe</button><button id="save">@icon(Bookmark)Save recipe</button><button class="dark" id="pack">@icon(Box)Export mini app</button></div></section>
 <nav class="jump" aria-label="Jump to"><button id="go-source">@icon(Table2)Source</button><button id="go-editor">@icon(WandSparkles)Transform</button><button id="go-result">@icon(Braces)Output</button></nav><div id="workspace" class="grid"><article class="source">
@@ -32,6 +32,16 @@
 <button id="inspect">@icon(ScanSearch)Inspect</button><button id="excel">@icon(FileSpreadsheet)Excel</button><button id="download">@icon(Download)Download</button><button class="dark" id="copy">@icon(Copy)<span id="copyText">Copy result</span></button><button id="expand" aria-label="Expand output" title="Expand output">@icon(Maximize2)</button></div>
 <pre id="out" tabindex="0" aria-label="Output preview"></pre></article>
 <footer><span>@icon(ShieldCheck) <small>Processed on this device</small></span><span><small>CSV and TSV guard formula prefixes</small></span><a href="https://github.com/nanjjang/OMNI#readme" target="_blank" rel="noopener">Docs @icon(ArrowUpRight)</a></footer></main>
+<dialog id="extractDialog" aria-labelledby="extractHeading">
+<div class="bar"><h2 id="extractHeading">@icon(TextSelect)Extract columns</h2><button data-close="extractDialog" aria-label="Close">@icon(X)</button></div>
+<p>Paste one record per line. Highlight each changing value in the sample and name the columns. Everything else must match exactly.</p>
+<label>Source lines<textarea spellcheck="false" id="lines" wrap="off"></textarea></label>
+<label>First nonempty line<span class="marker"><span aria-hidden="true" id="highlightLine"></span><textarea wrap="off" spellcheck="false" id="selectionLine" readonly></textarea></span></label>
+<div class="bar"><button id="mark">@icon(Plus)Mark selection</button><button id="unmark">Clear fields</button></div>
+<div id="lineTags"></div>
+<div id="linePreview"></div>
+<div id="problemLines"></div><div class="bar extractAction"><small id="lineStatus" role="status"></small><button class="dark" id="useRows">Use table</button></div></dialog>
+
 <dialog id="compareDialog" aria-labelledby="compareTitle"><div class="bar"><h2 id="compareTitle">Compare tables</h2><button data-close="compareDialog" aria-label="Close">@icon(X)</button></div>
 <p>Match the original source to a second file using a unique key. Exact text only.</p>
 <input type="file" id="rightFile" aria-label="Second file" accept=".csv,.tsv,.json,.jsonl,.md,.xlsx">

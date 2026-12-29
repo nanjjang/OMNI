@@ -1,6 +1,7 @@
 import { decorate, fonts } from "./art.js";
 import { build } from "esbuild";
 import { readFileSync as read, writeFileSync, mkdirSync } from "node:fs";
+const text = (path) => read(path, "utf8").replaceAll("\r\n", "\n");
 const server =
   (
     await build({
@@ -17,9 +18,9 @@ const server =
     })
   ).outputFiles[0].text +
   "\n/*\n" +
-  read("LICENSE", "utf8") +
+  text("LICENSE") +
   "\n" +
-  read("NOTICE", "utf8") +
+  text("NOTICE") +
   "\n*/";
 if (!server.includes('"__OMNI_EMBEDDED_RECIPE__"'))
   throw Error("Server export placeholder missing");
@@ -35,16 +36,10 @@ const js = (
 mkdirSync("dist", { recursive: true });
 writeFileSync(
   "dist/index.html",
-  decorate(read("index.html", "utf8"))
-    .replace("/*STYLE*/", () => fonts() + read("style.css", "utf8"))
+  decorate(text("index.html"))
+    .replace("/*STYLE*/", () => fonts() + text("style.css"))
     .replace(
       "/*APP*/",
-      () =>
-        js +
-        "\n/*\n" +
-        read("LICENSE", "utf8") +
-        "\n" +
-        read("NOTICE", "utf8") +
-        "\n*/",
+      () => js + "\n/*\n" + text("LICENSE") + "\n" + text("NOTICE") + "\n*/",
     ),
 );

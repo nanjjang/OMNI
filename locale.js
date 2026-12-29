@@ -1,5 +1,14 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  Extract: "열 추출",
+  "Extract columns": "열 추출",
+  "Source lines": "원본 텍스트",
+  "First nonempty line": "첫 번째 줄에서 값 선택",
+  "Mark selection": "선택 영역 추가",
+  "Clear fields": "선택 초기화",
+  "Use table": "표로 가져오기",
+  "Paste one record per line. Highlight each changing value in the sample and name the columns. Everything else must match exactly.":
+    "한 줄에 한 건씩 붙여넣으세요. 예시에서 변하는 값을 각각 선택하고 열 이름을 정하세요. 그 외의 문자는 모든 행에서 같아야 합니다.",
   "Editing converts source text to quoted CSV and clears pinned examples. Original files stay unchanged.":
     "수정하면 표가 CSV로 바뀌고 고정한 예시가 초기화됩니다. 원본 파일은 변경되지 않습니다.",
   "Apply changes": "변경 적용",

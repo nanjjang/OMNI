@@ -399,8 +399,8 @@ td {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-td:first-child,
-th:first-child {
+:is(#sheet, #full) td:first-child,
+:is(#sheet, #full) th:first-child {
   font: 500 0.76rem var(--mono);
   color: var(--muted);
   width: 46px;
@@ -1095,5 +1095,218 @@ canvas {
   }
   .pager {
     gap: 3px;
+  }
+}
+
+#extractDialog {
+  width: min(780px, 94vw);
+}
+#lines {
+  white-space: pre;
+  height: 96px;
+  margin-top: 6px;
+}
+#selectionLine {
+  margin-top: 6px;
+  height: 54px;
+  background: var(--soft);
+}
+#selectionLine::selection {
+  color: white;
+  background: var(--solid);
+}
+#lineTags {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  max-height: 28vh;
+  overflow: auto;
+}
+#lineTags > div {
+  display: flex;
+  gap: 4px;
+  align-items: end;
+  background: var(--tint);
+  padding: 8px;
+  border-radius: 10px;
+  min-width: 0;
+}
+#lineTags label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+  color: var(--accent);
+}
+#lineTags input {
+  color: var(--ink);
+  margin-top: 4px;
+  padding: 7px;
+}
+#linePreview {
+  max-height: 23vh;
+  overflow: auto;
+}
+#linePreview table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+}
+#linePreview td {
+  overflow-wrap: anywhere;
+}
+#lineStatus {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 880px) {
+  .nav nav {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+  .nav nav button {
+    font-size: 0.78rem;
+    padding-inline: 3px;
+  }
+  .nav nav .icon {
+    display: none;
+  }
+}
+.marker {
+  position: relative;
+  display: block;
+  margin-top: 6px;
+  background: var(--soft);
+  border-radius: 9px;
+}
+#selectionLine,
+#highlightLine {
+  width: 100%;
+  padding: 10px 12px;
+  white-space: pre;
+  overflow: auto;
+  resize: none;
+  font: 500 0.87rem/1.55 var(--mono);
+  height: 55px;
+  margin: 0;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  tab-size: 4;
+  letter-spacing: normal;
+}
+#selectionLine {
+  position: relative;
+  background: transparent;
+}
+#highlightLine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: transparent;
+  overflow: hidden;
+}
+#highlightLine mark {
+  color: transparent;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  box-shadow: 0 2px var(--accent);
+}
+#highlightLine mark:nth-of-type(3n + 2) {
+  background: #19cc972f;
+  box-shadow: 0 2px #15ab8f;
+}
+#highlightLine mark:nth-of-type(3n) {
+  background: #ffb83a38;
+  box-shadow: 0 2px #f5b044;
+}
+#lineTags > div {
+  border-top: 2px solid var(--accent);
+}
+#lineTags > div:nth-of-type(3n + 2) {
+  border-color: #15ab8f;
+  background: #19cc9714;
+}
+#lineTags > div:nth-of-type(3n) {
+  border-color: #f5b044;
+  background: #ffb83a18;
+}
+#lineTags label {
+  color: var(--ink);
+}
+#lineTags > div button {
+  padding: 6px;
+  min-width: 28px;
+}
+#problemLines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#problemLines:empty,
+#lineTags:empty,
+#linePreview:empty {
+  display: none;
+}
+#problemLines button,
+#lineStatus.error {
+  color: var(--err);
+}
+#linePreview {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#linePreview td,
+#linePreview th {
+  padding: 8px 12px;
+}
+.extractAction {
+  position: sticky;
+  bottom: -1px;
+  background: var(--paper);
+  z-index: 2;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+#extractDialog {
+  padding-bottom: 0;
+}
+@media (max-width: 560px), (max-height: 820px) {
+  #extractDialog {
+    max-height: 94dvh;
+    padding: 14px 14px 0;
+  }
+  #extractDialog > * + * {
+    margin-top: 10px;
+  }
+  #lines {
+    height: 86px;
+  }
+  #extractDialog p {
+    font-size: 0.82rem;
+  }
+  #lineTags {
+    gap: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  }
+  #lineTags > div {
+    padding: 5px;
+  }
+  #lineTags input {
+    padding: 5px;
+  }
+  #selectionLine,
+  #highlightLine {
+    height: 50px;
+  }
+  #linePreview td,
+  #linePreview th {
+    padding: 7px 8px;
+  }
+}
+@media (forced-colors: active) {
+  #highlightLine {
+    display: none;
   }
 }

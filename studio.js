@@ -99,6 +99,7 @@ export function studio({ button, compatible, apply }) {
   function palette() {
     const ids = [
       "open",
+      "extract",
       "compare",
       "rawView",
       "recipes",

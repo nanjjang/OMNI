@@ -10,6 +10,14 @@
 
 [한국어 설명](README.ko.md) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip)
 
+## Turn repeated text into columns
+
+Open **Extract** and try lines like `Order=001 | Item=Cedar Lamp | Qty=12`. OMNI proposes fields for common separators. To define your own pattern, clear fields, select each changing value in the first line, then name it. Unselected text must match exactly. Ambiguous or unmatched lines block import. Select a flagged line number to fix the original text. Review the first 30 matches before using the table. Blank lines are ignored. Use up to 32 fields, 100,000 nonempty lines and two million characters.
+
+[![Separate parcel IDs, cities and country codes by marking a single line](docs/extract.png)](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/OMNI-Extract.mp4)
+
+[Watch the 17-second extraction demo](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/OMNI-Extract.mp4)
+
 ## Work with real tables
 
 Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search across cells and use the pencil to edit one record. Hover over a value in the text preview to trace it to the original column. Use **Ctrl+K** or **⌘K** to find actions. Choose **Recipes** for examples, or switch the workspace to Korean and try the shipping labels.

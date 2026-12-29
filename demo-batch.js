@@ -59,6 +59,7 @@ try {
   );
   await hold(1800);
   await p.click("#batchClose");
+  await p.click("#rawView");
   await p.fill("#raw", readFileSync("work/north.csv", "utf8"));
   await p.selectOption("#format", "json");
   await hold(2200);

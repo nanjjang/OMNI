@@ -1,3 +1,4 @@
+import { extraction } from "./extract-ui.js";
 import Papa from "papaparse";
 import { comparison } from "./compare-ui.js";
 import { paintOutput, highlightFields } from "./preview.js";
@@ -485,7 +486,6 @@ $("raw").addEventListener("paste", (e) => {
 });
 $("reset").onclick = () => {
   remember();
-  fresh = false;
   fresh = true;
   resetSample();
   source();
@@ -818,3 +818,24 @@ for (const target of ["source", "editor", "result"]) {
     el.querySelector("h2").focus({ preventScroll: true });
   };
 }
+
+extraction((csv) => {
+  if (
+    !fresh &&
+    $("raw").value &&
+    !confirm(
+      tr(
+        "Replace source and rules with the extracted table?",
+        "추출한 표로 현재 원본과 규칙을 교체할까요?",
+      ),
+    )
+  )
+    return false;
+  fresh = true;
+  $("raw").value = csv;
+  $("raw").oninput();
+  gridView.mode(false);
+  $("format").value = "tsv";
+  draw();
+  return true;
+});
