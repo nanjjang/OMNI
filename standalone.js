@@ -9,6 +9,7 @@ if (isMainThread) {
     const {
       args: [mode, arg, path],
       encoding,
+      reference,
     } = argumentsFor(process.argv.slice(2));
     if (mode === "serve") {
       const port = Number(arg ?? 7341);
@@ -32,7 +33,12 @@ if (isMainThread) {
           encodingHelp,
       );
     else {
-      const { bytes } = transform(readInput(arg, encoding), spec, mode);
+      const { bytes } = transform(
+        readInput(arg, encoding),
+        spec,
+        mode,
+        reference === undefined ? undefined : readInput(reference, encoding),
+      );
       if (path) writeFileSync(path, bytes, { flag: "wx" });
       else process.stdout.write(bytes);
     }

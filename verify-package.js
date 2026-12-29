@@ -75,6 +75,42 @@ try {
     expected.map(({ Code }) => [Code]),
   );
 
+  // Exercise two separately supplied tables across the installed interfaces.
+  // A build that strips the relation or relies on matching row positions
+  // would put the Busan and London shipments in the wrong pickup windows.
+  const folderName = "node_modules/omni/examples/";
+  const tickets =
+    "City,SKU,Desk,Order\n부산,K9-0004-OAK,A1,0460\nLondon,UK-816-ICE-XL,B3,0102";
+  const fromCli = execFileSync(
+    process.execPath,
+    [
+      "node_modules/omni/dist/omni-cli.mjs",
+      "--reference",
+      folderName + "pickup.csv",
+      folderName + "pickup.json",
+      "json",
+    ],
+    { ...options, input: tickets },
+  );
+  const fromModule = execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      'import {read,project,decodeRecipe,linkTables} from "omni";import {readFileSync} from "node:fs";const get=f=>readFileSync(f,"utf8");const {lookup,columns}=decodeRecipe(JSON.parse(get("node_modules/omni/examples/pickup.json")));const t=linkTables(read(get(0)),read(get("node_modules/omni/examples/pickup.csv")),lookup);console.log(JSON.stringify(project(t,columns).rows));',
+    ],
+    { ...options, input: tickets },
+  );
+  const pickup = [
+    ["0460", "#0004 / 부산", "09:00 to 10:00", "North hall, first floor"],
+    ["0102", "#816 / LONDON", "10:30 to 11:30", "West entrance, third floor"],
+  ];
+  assert.deepEqual(
+    JSON.parse(fromCli).map((r) => [r.Order, r.Label, r.When, r.Where]),
+    pickup,
+  );
+  assert.deepEqual(JSON.parse(fromModule), pickup);
+
   // Teach in the installed CLI. Reorder columns, omit the example column,
   // and give the underlying code a new prefix and another dash on replay.
   const taught = ["node_modules/omni/dist/omni-cli.mjs", "teach", "Label"];

@@ -19,14 +19,15 @@ const recipe = (path) => {
   if (path === "-") return null;
   if (!path) throw Error(usage);
   const parsed = JSON.parse(readInput(path));
-  const { columns, input } = decodeRecipe(parsed);
-  return encodeRecipe(columns, input);
+  const { columns, input, lookup } = decodeRecipe(parsed);
+  return encodeRecipe(columns, input, lookup);
 };
 if (isMainThread)
   try {
     const {
       args: [action, arg, input, out],
       encoding,
+      reference,
     } = argumentsFor(process.argv.slice(2));
     if (action === "teach") {
       if (
@@ -93,6 +94,7 @@ if (isMainThread)
         readInput(input, encoding),
         spec,
         arg || "txt",
+        reference === undefined ? undefined : readInput(reference, encoding),
       );
       if (out) writeFileSync(out, bytes, { flag: "wx" });
       else process.stdout.write(bytes);

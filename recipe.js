@@ -1,16 +1,22 @@
+import { checkedLookup } from "./lookup.js";
 import { project, read } from "./engine.js";
 import { extract } from "./extract.js";
 
-// Legacy recipes are column arrays. A text recipe also describes how each
-// input line becomes a row, without retaining the marked values.
+// Column arrays remain compatible. Version 1 describes line extraction.
+// Version 2 describes an exact lookup between two separately supplied tables.
 export function decodeRecipe(serialized) {
   const legacy = Array.isArray(serialized);
   const { columns, input } = legacy
     ? { columns: serialized, input: null }
     : (serialized ?? {});
-  if (!legacy && (serialized?.version !== 1 || input?.type !== "lines")) {
+  const paired = !legacy && serialized?.version === 2 && input == null;
+  if (
+    !legacy &&
+    !paired &&
+    (serialized?.version !== 1 || input?.type !== "lines")
+  ) {
     throw Error(
-      "Unsupported recipe. Choose a column array or a version 1 text recipe.",
+      "Unsupported recipe. Choose a column array, a text recipe or a linked recipe.",
     );
   }
   if (
@@ -23,6 +29,12 @@ export function decodeRecipe(serialized) {
     columns.map((c) => ({ name: c.name, template: "" })),
   );
   const clean = columns.map(({ name, template }) => ({ name, template }));
+  if (paired)
+    return {
+      columns: clean,
+      input: null,
+      lookup: checkedLookup(serialized.lookup),
+    };
   if (!input) return { columns: clean, input: null };
   const { keys, literals } = input;
   if (
@@ -52,8 +64,12 @@ export function decodeRecipe(serialized) {
     input: { type: "lines", keys: [...keys], literals: [...literals] },
   };
 }
-export function encodeRecipe(columns, input) {
+export function encodeRecipe(columns, input, lookup = null) {
   const clean = columns.map(({ name, template }) => ({ name, template }));
+  if (lookup) {
+    if (input) throw Error("Switch to table input before linking.");
+    return { version: 2, lookup: checkedLookup(lookup), columns: clean };
+  }
   return input
     ? {
         version: 1,

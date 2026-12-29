@@ -15,11 +15,11 @@ function checked({ title, format, recipe, layout }) {
     !formats.has(format)
   )
     throw Error("Invalid tool name or format.");
-  const { columns, input } = decodeRecipe(recipe);
+  const { columns, input, lookup } = decodeRecipe(recipe);
   if (columns.length > 32)
     throw Error("Use an HTML file for more than 32 columns.");
   project({ keys: referencedFields(columns), rows: [] }, columns);
-  const tool = { title, format, recipe: encodeRecipe(columns, input) };
+  const tool = { title, format, recipe: encodeRecipe(columns, input, lookup) };
   if (layout != null)
     tool.layout = checkedLayout(
       layout,

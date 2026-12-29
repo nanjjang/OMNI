@@ -1,3 +1,4 @@
+import { linkedSteps, referenceSteps } from "./lookup.js";
 import { readTextFile } from "./text-input.js";
 import { ConversionGraph } from "./graph.js";
 import { decodeRecipe, readSource } from "./recipe.js";
@@ -35,6 +36,7 @@ export function routes(
   reportSheet = () => {},
   signal,
   readText = readTextFile,
+  prepared,
 ) {
   const recipe = spec ? decodeRecipe(spec) : null;
   const g = new ConversionGraph();
@@ -64,8 +66,23 @@ export function routes(
       },
     );
   }
+  if (recipe?.lookup) {
+    if (!prepared)
+      throw Error("Attach the reference table before starting the batch.");
+    g.add(
+      "rows",
+      "linked",
+      (t) => cooperate(linkedSteps(t, prepared), signal),
+      {
+        loss:
+          recipe.lookup.unmatched === "blank"
+            ? "Exact lookup. Unmatched fields left blank."
+            : "Exact lookup. Every source row must match.",
+      },
+    );
+  }
   g.add(
-    "rows",
+    recipe?.lookup ? "linked" : "rows",
     "projected",
     (t) => (recipe ? cooperate(buildTable(t, recipe.columns), signal) : t),
     {
@@ -109,7 +126,7 @@ export function routes(
 }
 export async function convertFiles(
   files,
-  { spec, format, limit, sheetName, readText = readTextFile },
+  { spec, format, limit, sheetName, readText = readTextFile, reference },
   progress,
   signal,
 ) {
@@ -120,6 +137,10 @@ export async function convertFiles(
   )
     throw Error("Choose up to 100 files totaling at most 50 MB.");
   let selectedSheet, encoding;
+  const lookup = spec ? decodeRecipe(spec).lookup : null;
+  const prepared = lookup
+    ? await cooperate(referenceSteps(reference, lookup), signal)
+    : null;
   const graph = routes(
       spec,
       limit,
@@ -133,6 +154,7 @@ export async function convertFiles(
         encoding = decoded.encoding;
         return decoded;
       },
+      prepared,
     ),
     entries = Object.create(null),
     report = [];
@@ -151,7 +173,12 @@ export async function convertFiles(
       converted = await graph.run(file, from, "output." + format);
     } catch (e) {
       if (signal.aborted) throw Error("Cancelled. No files saved.");
-      throw Error(file.name + " — " + e.message + ". No archive created.");
+      throw Error(
+        file.name +
+          " — " +
+          e.message.replace(/\.$/, "") +
+          ". No archive created.",
+      );
     }
     total += converted.value.byteLength;
     if (total > 100000000)

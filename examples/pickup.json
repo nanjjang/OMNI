@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "lookup": {
+    "on": [{ "left": "Desk", "right": "Desk" }],
+    "fields": [
+      { "from": "Pickup time", "as": "Pickup time" },
+      { "from": "Collection point", "as": "Collection point" }
+    ],
+    "unmatched": "stop"
+  },
+  "columns": [
+    { "name": "Order", "template": "{{Order}}" },
+    { "name": "Label", "template": "#{{SKU|part:2:-}} / {{City|upper}}" },
+    { "name": "When", "template": "{{Pickup time}}" },
+    { "name": "Where", "template": "{{Collection point}}" }
+  ]
+}
