@@ -2,17 +2,47 @@
 
 **Turn one example into a tool you can share.** Paste a table or mark the parts that change in a list of messages. Show OMNI the output you want for one record. Check the rule, then share a link or a single HTML file that works offline.
 
-[Open Studio](https://nanjjang.github.io/OMNI/) · [Try a live example](https://nanjjang.github.io/OMNI/#routes) · [Download offline](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html) · [한국어](README.ko.md) · [MIT](LICENSE)
+[Open Studio](https://nanjjang.github.io/OMNI/) · [Try a live example](https://nanjjang.github.io/OMNI/#teach) · [Download offline](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html) · [한국어](README.ko.md) · [MIT](LICENSE)
 
 [![Choose the right source column, share the rule and transform another table](docs/walkthrough.gif)](https://nanjjang.github.io/OMNI/#routes)
 
 [19-second walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.7.0/OMNI-Share.mp4) · [Static preview](docs/preview.png) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip) · [All releases](https://github.com/nanjjang/OMNI/releases)
 
+## What if two examples fit four rules?
+
+[![OMNI highlights which digits produced each candidate label](docs/teach.png)](https://nanjjang.github.io/OMNI/#teach)
+
+[Try it in Studio](https://nanjjang.github.io/OMNI/#teach) · [Partly filled CSV](examples/labels.csv) · [See the fill preview](docs/fill.png)
+
+You want **#0042 · SEOUL** and **#10527 · TOKYO**. Both examples fit “all digits”, “first number”, and counting parts from either end of the SKU. The difference matters on two other rows.
+
+| Source | Choices | Choose |
+| --- | --- | --- |
+| A2-03064-INK | 203064, 03064, 2 | **03064** |
+| UK-816-ICE-XL | 816, ICE | **816** |
+
+Hover over an answer or move focus to see the source text. Choose both answers, review the other labels, then click **Apply rule**. You now have `#{{SKU|part:2:-}} · {{City|upper}}`. Try a new file with **Export mini app**.
+
+With your own table, click **Find rule**. Type answers for two different rows or paste a single column of answers. If several interpretations agree everywhere, choose the one you want to reuse. The search is deterministic and bounded. It considers up to eight short examples, 100 columns and 24 candidate rules. All displayed rules are evaluated across the entire current table. A rule that fits these rows may fail on another file. Review literals and column names before sharing.
+
+### Complete a partly filled column
+
+Import [labels.csv](examples/labels.csv) into a clean Studio and click **Find rule**. OMNI detects a column with blanks and two distinct answers. It keeps that column out of the inputs and requires each candidate to reproduce **every** existing value. Only empty strings count as blanks. Preview the three new labels, then save a copy. A reused recipe recalculates the whole target column on new files.
+
+You can also learn with Node 22+ using the [standalone command](https://github.com/nanjjang/OMNI/releases/latest/download/omni-cli.mjs).
+
+```sh
+node omni-cli.mjs teach Label labels.csv label-rule.json
+node omni-cli.mjs label-rule.json xlsx labels.csv completed.xlsx
+```
+
+Omit the recipe filename to inspect candidates. The summary may include private literals and candidate answers. An ambiguous or limited search returns exit code 2 and creates no recipe. Enter another answer in the suggested row and try again. Existing output files are protected.
+
 ## Start with a real task
 
-[![The gallery offers seven interactive tasks and reusable rules](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
+[![The gallery offers eight interactive tasks and reusable rules](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
 
-[Review two tables](https://nanjjang.github.io/OMNI/#review) · [Make badges](https://nanjjang.github.io/OMNI/#badges) · [Pick an ID](https://nanjjang.github.io/OMNI/#pieces) · [Split text](https://nanjjang.github.io/OMNI/#messages) · [Choose a city](https://nanjjang.github.io/OMNI/#routes) · [Match columns](https://nanjjang.github.io/OMNI/#match) · [Find duplicates](https://nanjjang.github.io/OMNI/#duplicates)
+[Find a rule](https://nanjjang.github.io/OMNI/#teach) · [Review two tables](https://nanjjang.github.io/OMNI/#review) · [Make badges](https://nanjjang.github.io/OMNI/#badges) · [Pick an ID](https://nanjjang.github.io/OMNI/#pieces) · [Split text](https://nanjjang.github.io/OMNI/#messages) · [Choose a city](https://nanjjang.github.io/OMNI/#routes) · [Match columns](https://nanjjang.github.io/OMNI/#match) · [Find duplicates](https://nanjjang.github.io/OMNI/#duplicates)
 
 Open **Gallery → Recipes** to see templates that fit your table. Matching templates are listed first. **Export mini app → Save to gallery** saves the same reviewed definition as a share link in this browser profile. A saved copy opens in a new tab with a blank input. Remove it under **Saved tools**. Download HTML for a portable copy, especially when using private browsing or opening OMNI as a local file.
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { inferColumn } from "./completion.js";
 import { extname } from "node:path";
 import { applyDecisions } from "./changes.js";
 import { read, output } from "./engine.js";
@@ -10,7 +11,7 @@ import { transform, formats } from "./runtime.js";
 import { decodeRecipe, encodeRecipe } from "./recipe.js";
 import { service } from "./service.js";
 const usage =
-  "omni <recipe.json|-> [format] [input-file] [output-file]\nomni serve <recipe.json|-> [port]\nomni check <changes.json> <source.csv>\nomni apply <changes.json> <source.csv> <output.xlsx|csv|tsv|json|jsonl>\nFormats: " +
+  "omni <recipe.json|-> [format] [input-file] [output-file]\nomni serve <recipe.json|-> [port]\nomni teach <column> <table.csv> [recipe.json]\nomni check <changes.json> <source.csv>\nomni apply <changes.json> <source.csv> <output.xlsx|csv|tsv|json|jsonl>\nFormats: " +
   Object.keys(formats).join(", ") +
   ". Use - to preserve all fields." +
   encodingHelp;
@@ -27,7 +28,24 @@ if (isMainThread)
       args: [action, arg, input, out],
       encoding,
     } = argumentsFor(process.argv.slice(2));
-    if (action === "check" || action === "apply") {
+    if (action === "teach") {
+      if (
+        !arg ||
+        !input ||
+        process.argv.slice(2).length > (encoding ? 2 : 0) + 4
+      )
+        throw Error(usage);
+      const { summary, recipe } = inferColumn(
+        read(readInput(input, encoding)),
+        arg,
+      );
+      if (out && recipe)
+        writeFileSync(out, JSON.stringify(recipe, null, 2) + "\n", {
+          flag: "wx",
+        });
+      console.log(JSON.stringify(summary, null, 2));
+      if (!recipe) process.exitCode = 2;
+    } else if (action === "check" || action === "apply") {
       if (
         !arg ||
         !input ||

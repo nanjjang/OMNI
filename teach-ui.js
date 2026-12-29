@@ -1,3 +1,4 @@
+import { answerColumns, completionRecipe } from "./completion.js";
 import Papa from "papaparse";
 import { tr } from "./locale.js";
 import { findRules, maxExamples } from "./teaching.js";
@@ -35,12 +36,21 @@ export function teachByExample({ get, apply }) {
     const excluded = new Set(examples.map((e) => e.index));
     for (let i = 0; i < state.table.rows.length; i++) {
       const n = (state.row + i) % state.table.rows.length;
-      if (!excluded.has(n)) return n;
+      if (!excluded.has(n) && !occupied(n)) return n;
     }
     return -1;
   }
   function columns() {
     const { spec, table, active } = state;
+    if (state.profile) {
+      const { column, name } = state.profile;
+      const proposed = completionRecipe(table, state.profile, selected);
+      Object.assign(proposed[column], {
+        teaching: structuredClone(examples),
+        teachingFrom: name,
+      });
+      return proposed;
+    }
     const next = {
       name: mode.value === "replace" ? spec[active].name : name.value.trim(),
       template: selected,
@@ -57,7 +67,7 @@ export function teachByExample({ get, apply }) {
   function enable() {
     problem.textContent = "";
     save.disabled = true;
-    name.hidden = mode.value === "replace";
+    name.hidden = !!state.profile || mode.value === "replace";
     if (!selected || applying) return;
     const proposed = columns();
     if (
@@ -83,13 +93,13 @@ export function teachByExample({ get, apply }) {
   async function compute(signal, focus) {
     const { table } = state;
     try {
-      const result = findRules(table, examples);
+      const result = findRules(table, examples, state.profile?.column);
       if (result.issue) {
         guidance(result.issue, table, examples);
         return;
       }
       const report = await cooperate(
-        compareRules(table, result.rules),
+        compareRules(table, result.rules, state.profile?.column),
         signal,
         (done) => {
           $("teachCount").textContent =
@@ -101,6 +111,7 @@ export function teachByExample({ get, apply }) {
         table,
         examples,
         report,
+        profile: state.profile,
         limited: result.limited,
         accept,
         preferred: choice,
@@ -171,6 +182,16 @@ export function teachByExample({ get, apply }) {
       delimiter: "\t",
     });
     const start = example.index;
+    if (
+      state.profile &&
+      data.some((_, i) => state.table.rows[start + i] && occupied(start + i))
+    ) {
+      problem.textContent = tr(
+        "Paste only into consecutive empty rows.",
+        "빈칸이 연속된 행에만 붙여넣으세요.",
+      );
+      return;
+    }
     const rest = examples.filter(
       (o) => o.value && (o.index < start || o.index >= start + data.length),
     );
@@ -207,6 +228,7 @@ export function teachByExample({ get, apply }) {
   }
   function record(example, i) {
     const { table } = state;
+    const fixed = occupied(example.index);
     const panel = label("div", "", "teachRecord");
     const head = label("div", "", "teachSource");
     const field = label("label", tr("Row", "행"));
@@ -229,6 +251,7 @@ export function teachByExample({ get, apply }) {
     answer.rows = 1;
     answer.spellcheck = false;
     answer.value = example.value;
+    answer.readOnly = number.readOnly = !!fixed;
     answer.placeholder = tr("Result for this row", "이 행에 원하는 결과");
     answer.setAttribute(
       "aria-label",
@@ -247,6 +270,7 @@ export function teachByExample({ get, apply }) {
       const valid =
         Number.isInteger(index) &&
         table.rows[index] &&
+        !occupied(index) &&
         !examples.some((o) => o !== example && o.index === index);
       if (valid && index !== example.index) {
         example.index = index;
@@ -268,6 +292,7 @@ export function teachByExample({ get, apply }) {
       }
     };
     for (const [k, key] of table.keys.entries()) {
+      if (state.profile?.column === k) continue;
       const value = table.rows[example.index][k];
       const b = label("button", "");
       b.append(
@@ -278,7 +303,7 @@ export function teachByExample({ get, apply }) {
         ),
       );
       b.title = key + " · " + value.slice(0, 2000);
-      b.disabled = !value || value.length > 256;
+      b.disabled = !!fixed || !value || value.length > 256;
       b.onclick = () => {
         answer.setRangeText(
           value,
@@ -292,7 +317,7 @@ export function teachByExample({ get, apply }) {
       source.append(b);
     }
     head.append(field, source);
-    if (examples.length > 2) {
+    if (examples.length > 2 && !fixed) {
       const remove = label("button", "×", "teachRemove");
       remove.setAttribute(
         "aria-label",
@@ -312,7 +337,7 @@ export function teachByExample({ get, apply }) {
       answer.style.height = Math.min(108, answer.scrollHeight + 2) + "px";
       update({ delay: 160 });
     };
-    answer.onpaste = (e) => paste(e, example);
+    if (!fixed) answer.onpaste = (e) => paste(e, example);
     answer.onkeydown = (e) => {
       if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
       e.preventDefault();
@@ -323,21 +348,121 @@ export function teachByExample({ get, apply }) {
     return panel;
   }
   function paint() {
-    $("teachLabel").textContent = tr("Your examples", "원하는 결과");
+    const profile = state.profile;
+    const fromFile = !!profile;
+    $("teachLabel").textContent = fromFile
+      ? tr("Existing answers", "기존 값에서 찾기")
+      : tr("Your examples", "원하는 결과");
+    $("teachReset").hidden = fromFile && examples.length === 2;
+    $("teachHint").textContent = fromFile
+      ? tr(
+          "Two examples shown. All " +
+            profile.filled.toLocaleString() +
+            " existing answers must match. A saved rule recalculates this column on new files.",
+          "기존 답 중 2개를 표시합니다. 입력된 " +
+            profile.filled.toLocaleString() +
+            "개가 모두 일치해야 해요. 새 파일에 규칙을 쓰면 이 열 전체를 다시 계산합니다.",
+        )
+      : tr(
+          "Type the results you want, or paste a column of answers.",
+          "원하는 결과를 입력하거나 여러 행의 답을 한 열로 붙여넣으세요.",
+        );
+    $("teachWrite").hidden = mode.hidden = fromFile;
+    name.hidden = fromFile || mode.value === "replace";
+    $("teachFilling").hidden = !fromFile;
+    $("teachFilling").textContent = fromFile
+      ? tr("Keep all columns · Fill ", "모든 열 유지 · 빈칸 ") +
+        profile.blanks.toLocaleString() +
+        tr(
+          profile.blanks === 1 ? " blank in " : " blanks in ",
+          "개 채우기 · ",
+        ) +
+        profile.name
+      : "";
+
     holder.replaceChildren(...examples.map(record));
     $("teachAdd").disabled = examples.length >= maxExamples || nextIndex() < 0;
   }
 
+  function sourcePicker(initial) {
+    const { table, spec, active } = state;
+    const col = spec[active];
+    const empty = spec.length === 1 && !col.template;
+    const revisiting =
+      col.teachingFrom &&
+      col.teaching &&
+      spec.length === table.keys.length &&
+      spec.every(
+        (c, i) =>
+          c.name === table.keys[i] &&
+          (i === active || c.template === "{{" + c.name + "}}"),
+      );
+    const options =
+      !initial && (empty || revisiting) ? answerColumns(table) : [];
+    state.options = options;
+    const picker = $("teachFrom");
+    picker.replaceChildren(
+      new Option(tr("Type examples", "직접 입력"), "-1"),
+      ...options.map(
+        (p) =>
+          new Option(tr("Fill blanks · ", "빈칸 채우기 · ") + p.name, p.column),
+      ),
+    );
+    $("teachOrigin").hidden = !options.length;
+    const start = revisiting
+      ? options.find((p) => p.name === col.teachingFrom)
+      : options.length === 1 && !state.current
+        ? options[0]
+        : null;
+    if (start) {
+      if (!revisiting) examples = structuredClone(start.examples);
+      state.profile = start;
+      picker.value = String(start.column);
+    }
+    state.drafts = new Map();
+  }
+  $("teachFrom").onchange = () => {
+    const { profile, options, row, drafts } = state;
+    drafts.set(profile?.column ?? -1, { examples, choice });
+    const index = Number($("teachFrom").value);
+    state.profile = options.find((p) => p.column === index);
+    if (drafts.has(index)) ({ examples, choice } = drafts.get(index));
+    else {
+      choice = "";
+      if (state.profile) examples = structuredClone(state.profile.examples);
+      else {
+        examples = [{ index: row, value: "" }];
+        examples.push({ index: nextIndex(), value: "" });
+      }
+    }
+    paint();
+    update({ keep: true });
+    if (!state.profile) focusBox(0);
+  };
+  function occupied(index) {
+    return (
+      state.profile && state.table.rows[index][state.profile.column] !== ""
+    );
+  }
   $("teachAdd").onclick = () => {
     const next = nextIndex();
     if (next >= 0) accept(next, "");
   };
   $("teachReset").onclick = () => {
+    if (state.profile) {
+      examples = structuredClone(state.profile.examples);
+      paint();
+      update();
+      return;
+    }
     examples = [{ index: state.row, value: "" }];
     accept(nextIndex(), "");
     focusBox(0);
   };
   dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    $("teachFrom").replaceChildren();
+    $("teachFilling").textContent = "";
     cancel();
     holder.replaceChildren();
     resetPreview();
@@ -350,7 +475,9 @@ export function teachByExample({ get, apply }) {
     if (!selected || applying || save.disabled) return;
     const proposed = columns();
     const { table, active, spec } = state;
-    const target = mode.value === "replace" ? active : proposed.length - 1;
+    const target =
+      state.profile?.column ??
+      (mode.value === "replace" ? active : proposed.length - 1);
     applying = save.disabled = true;
     const ok = await runJob(
       tr("Checking all columns", "모든 열 확인 중"),
@@ -371,7 +498,7 @@ export function teachByExample({ get, apply }) {
     if (dialog.open || applying) return;
     const { table, spec, row, active, current } = get();
     if (!table || table.rows.length < 2) return;
-    state = { table, spec, row, active };
+    state = { table, spec, row, active, current };
     const col = spec[active];
     const pins = Object.entries(col.examples || {}).map(([n, value]) => ({
       index: Number(n),
@@ -398,6 +525,7 @@ export function teachByExample({ get, apply }) {
       spec.some((c) => c.name === name.value)
     )
       name.value = base + " " + i++;
+    sourcePicker(initial);
     paint();
     dialog.showModal();
     dialog.scrollTop = holder.scrollTop = 0;

@@ -24,7 +24,7 @@ export function predictions(table, rules, index) {
   return [...groups].map(([value, rules]) => ({ value, rules }));
 }
 
-export function* compareRules(table, rules) {
+export function* compareRules(table, rules, target = -1) {
   const failed = [];
   let active = [];
   for (const template of rules) {
@@ -47,6 +47,27 @@ export function* compareRules(table, rules) {
     for (const candidate of active) {
       try {
         candidate.value = candidate.transform(table.rows[n], n)[0];
+        if (target >= 0) {
+          const old = table.rows[n][target];
+          const missing = old === "" && !candidate.value.trim();
+          if (missing || (old !== "" && old !== candidate.value)) {
+            const error = Error(
+              "Row " +
+                (n + 1) +
+                (missing
+                  ? " would still be blank."
+                  : " has a different answer."),
+            );
+            error.record = n + 1;
+            error.ko =
+              n +
+              1 +
+              (missing
+                ? "행이 빈 값으로 남습니다."
+                : "행의 기존 답과 다릅니다.");
+            throw error;
+          }
+        }
         counts.set(candidate.value, (counts.get(candidate.value) || 0) + 1);
       } catch (error) {
         failed.push({ template: candidate.template, error });

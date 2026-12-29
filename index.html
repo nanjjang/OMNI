@@ -45,6 +45,7 @@
  <div class="bar teachTop"><h2 id="teachTitle">@icon(Workflow)Find a rule by example</h2><small id="teachCount" role="status"></small><button data-close="teachDialog" aria-label="Close">@icon(X)</button></div>
  <div class="teachBody">
   <section class="teachEdit" aria-labelledby="teachLabel">
+   <label id="teachOrigin" hidden><b>Example source</b><select id="teachFrom"></select></label>
    <div class="bar"><h3 id="teachLabel"></h3><button id="teachReset">@icon(Eraser)Clear answers</button></div>
    <p id="teachHint">Type the results you want, or paste a column of answers.</p>
    <div id="teachRows"></div>
@@ -63,7 +64,7 @@
    <details id="teachSkipped" hidden><summary id="teachMiss"></summary><div id="teachErrors"></div></details>
   </section>
  </div>
- <div class="bar teachFoot"><label for="teachMode">Write to</label><select id="teachMode"><option value="replace"></option><option value="new">New column</option><option value="source">Source + new column</option></select><input id="teachName" aria-label="Column name" hidden><small id="teachProblem" role="alert"></small><button class="dark" id="teachApply" disabled>@icon(Check)Apply rule</button></div>
+ <div class="bar teachFoot"><b id="teachFilling" hidden></b><label id="teachWrite" for="teachMode">Write to</label><select id="teachMode"><option value="replace"></option><option value="new">New column</option><option value="source">Source + new column</option></select><input id="teachName" aria-label="Column name" hidden><small id="teachProblem" role="alert"></small><button class="dark" id="teachApply" disabled>@icon(Check)Apply rule</button></div>
 </dialog>
 <dialog id="encodingDialog" aria-labelledby="encodingTitle" aria-describedby="encodingReason">
  <div class="bar"><h2 id="encodingTitle">@icon(Languages)Choose text encoding</h2><button data-close="encodingDialog" aria-label="Close">@icon(X)</button></div>

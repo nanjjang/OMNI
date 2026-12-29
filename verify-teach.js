@@ -142,6 +142,63 @@ try {
   await p.locator("#teachErrors").filter({ hasText: "2454" }).waitFor();
   assert.ok(await p.isDisabled("#teachApply"));
   await p.keyboard.press("Escape");
+
+  // A sparse input column is evidence, never its own predictor. A manually
+  // entered answer far below the visible rows must veto an otherwise valid fill.
+  if (!(await p.isVisible("#raw"))) await p.click("#rawView");
+  const csv = readFileSync("examples/labels.csv", "utf8")
+    .replace(/\r\n/g, "\n")
+    .trimEnd();
+  await p.fill(
+    "#raw",
+    csv +
+      "\nPT-018-SAND,Porto,".repeat(3581) +
+      "\nFR-225-OAK,Paris,Keep this answer",
+  );
+  await p.click("#teachOpen");
+  await p.locator("#teachErrors").filter({ hasText: "3589" }).waitFor();
+  assert.ok(await p.isDisabled("#teachApply"));
+  await p.keyboard.press("Escape");
+  if (!(await p.isVisible("#raw"))) await p.click("#rawView");
+  await p.fill("#raw", csv);
+  await p.click("#teachOpen");
+  await p.waitForSelector("#teachApply:enabled");
+  assert.match(
+    await p.innerText("#teachMore"),
+    /#018 · PORTO[\s\S]*#00432 · RECIFE/,
+  );
+  await contrast(p);
+  if (engine === chromium) await p.screenshot({ path: "work/fill.png" });
+  await p.click("#teachApply");
+  await p.selectOption("#format", "json");
+  const completed = JSON.parse(await p.innerText("#out"));
+  assert.deepEqual(
+    completed.map((v) => v.Label),
+    [
+      "#0042 · SEOUL",
+      "#10527 · TOKYO",
+      "#816 · LONDON",
+      "#03064 · LIMA",
+      "#018 · PORTO",
+      "#8993 · DENVER",
+      "#00432 · RECIFE",
+    ],
+  );
+  assert.deepEqual(
+    completed.map((v) => [v.SKU, v.City]),
+    csv
+      .split("\n")
+      .slice(1)
+      .map((line) => line.split(",").slice(0, 2)),
+  );
+  await p.click("#undo");
+  assert.equal(JSON.parse(await p.innerText("#out"))[5].Label, "");
+  assert.equal(await p.inputValue("#raw"), csv);
+  await p.click("#redo");
+  await p.click("#teachOpen");
+  await p.waitForSelector("#teachApply:enabled");
+  assert.match(await p.innerText("#teachFilling"), /3 blanks in Label/);
+  await p.keyboard.press("Escape");
   const small = await browser.newContext({
     locale: "ko-KR",
     viewport: { width: 320, height: 740 },

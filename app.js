@@ -127,6 +127,7 @@ function forgetExamples() {
   for (const c of spec) {
     delete c.examples;
     delete c.teaching;
+    delete c.teachingFrom;
     if (c.conflicts?.length) {
       delete c.conflicts;
       c.warnings = [
@@ -449,6 +450,7 @@ $("name").oninput = () => {
 $("rule").oninput = () => {
   col().template = $("rule").value;
   delete col().teaching;
+  delete col().teachingFrom;
   delete col().examples;
   delete col().warnings;
   delete col().conflicts;
@@ -456,6 +458,7 @@ $("rule").oninput = () => {
 };
 $("example").oninput = () => {
   delete col().teaching;
+  delete col().teachingFrom;
   const v = $("example").value;
   const points = { ...col().examples, [row]: v };
   Object.assign(

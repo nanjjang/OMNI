@@ -1,9 +1,10 @@
 // Exercise both installed entry points away from the repository. A missing
 // dependency, broken npm shim, or a worker that re-enters the bundled CLI
 // can otherwise hide behind successful source-tree conversions.
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import {
   mkdtempSync,
+  existsSync,
   mkdirSync,
   copyFileSync,
   rmSync,
@@ -73,6 +74,37 @@ try {
     JSON.parse(byEngine),
     expected.map(({ Code }) => [Code]),
   );
+
+  // Teach in the installed CLI. Reorder columns, omit the example column,
+  // and give the underlying code a new prefix and another dash on replay.
+  const taught = ["node_modules/omni/dist/omni-cli.mjs", "teach", "Label"];
+  const infer = execFileSync(
+    process.execPath,
+    [...taught, "node_modules/omni/examples/labels.csv", "new.json"],
+    options,
+  );
+  assert.equal(JSON.parse(infer).status, "ready");
+  const replay = execFileSync(
+    process.execPath,
+    [taught[0], "new.json", "json"],
+    { ...options, input: "City,SKU\nMálaga,Z9-00031-WOOD-L-88" },
+  );
+  assert.deepEqual(JSON.parse(replay), [
+    { SKU: "Z9-00031-WOOD-L-88", City: "Málaga", Label: "#00031 · MÁLAGA" },
+  ]);
+  // Ambiguous labels may not produce a deployable recipe.
+  writeFileSync(
+    join(folder, "unclear.csv"),
+    "ID,Label\nUS-003-A,003\nDE-10821-B,10821\nB2-017-RED,",
+  );
+  const refusal = spawnSync(
+    process.execPath,
+    [...taught, "unclear.csv", "pending.json"],
+    options,
+  );
+  assert.equal(refusal.status, 2);
+  assert.equal(JSON.parse(refusal.stdout).question.row, 3);
+  assert.ok(!existsSync(join(folder, "pending.json")));
   const probe = createServer();
   probe.listen(0, "127.0.0.1");
   await once(probe, "listening");

@@ -459,7 +459,7 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-#teachSkipped summary,
+#teachSkipped.teachConflict summary,
 #teachErrors p,
 #teachProblem {
   color: var(--err);
@@ -758,5 +758,51 @@
   }
   #teachHint {
     margin-bottom: 9px;
+  }
+}
+
+#teachOrigin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 20px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 11px;
+}
+#teachOrigin b {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+#teachFrom {
+  flex: 1;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--accent);
+  padding-inline: 8px;
+}
+#teachFilling {
+  white-space: normal;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.teachRecord:has(textarea:read-only) .teachCells button:disabled {
+  opacity: 1;
+}
+.teachRecord textarea:read-only {
+  color: var(--ink);
+  background: var(--paper);
+  border: none;
+}
+@media (max-width: 440px) {
+  #teachOrigin {
+    padding: 5px 8px;
+    margin-bottom: 10px;
+  }
+  #teachFilling {
+    font-size: 0.78rem;
   }
 }

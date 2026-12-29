@@ -61,9 +61,10 @@ function expressions(values, target) {
   return result;
 }
 
-function substitutions(table, examples, targets) {
+function substitutions(table, examples, targets, excluded) {
   const groups = new Map();
   table.keys.forEach((field, i) => {
+    if (i === excluded) return;
     const values = examples.map((e) => table.rows[e.index][i]);
     if (values.some((v) => !v)) return;
     for (const { name, parts } of expressions(values, targets[0])) {
@@ -82,7 +83,7 @@ function substitutions(table, examples, targets) {
 // Match all outputs at once. One state is one cursor per example.
 // A literal must agree exactly in every output and cannot form an extra
 // field reference. Only references supplied by substitutions are allowed.
-export function findRules(table, examples) {
+export function findRules(table, examples, excluded = -1) {
   const fail = (issue) => ({ rules: [], issue, limited: false });
   if (
     examples.length < 2 ||
@@ -110,7 +111,7 @@ export function findRules(table, examples) {
     ) > 128000
   )
     return fail("large");
-  const groups = substitutions(table, examples, targets);
+  const groups = substitutions(table, examples, targets, excluded);
   const memo = new Map();
   let fuel = 100000,
     limited = false;

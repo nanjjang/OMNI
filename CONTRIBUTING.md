@@ -6,6 +6,7 @@ Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/inde
 
 | User need | Entry points |
 | --- | --- |
+| Find a rule across examples or complete a column | teaching.js, disagree.js, completion.js, teach-ui.js, teach-panel.js, origins.js |
 | Interpret an input or learn a rule | engine.js, audit.js, inspector.js |
 | Keep the workspace responsive on large tables | bulk-input.js, steps.js, job.js, archive.js |
 | Add a table or image conversion | graph.js, batch.js, xlsx.js, image.js |
@@ -23,6 +24,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - Run `npm run verify:package` to install the tarball in isolation without registry access and verify its command, programmatic import and worker. Run `node verify-offline.js` with Chromium to exercise saved HTML, mixed-release updates, offline replay and scoped removal.
 - Run `npm test` for table integrity, conversion routes, local HTTP and CLI behavior.
 - Install Chromium with `npx playwright install chromium`. Run `node verify.js` for offline replay, recipe exports and large tables.
+- Run `node verify-teach.js` to distinguish overlapping patterns, block stale and conflicting answers, preserve already-filled cells, and replay a taught column on new input.
 - Run `node verify-extract.js` for a full round trip from sample lines through browser, saved recipe, offline tool, CLI and ZIP conversion.
 - Run `node verify-encoding.js` for a mixed-encoding batch, two versions of a Korean CSV, a corrupt byte past the preview and the exported Node and HTML tools. Pass firefox or webkit to verify another engine.
 - Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.

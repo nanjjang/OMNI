@@ -174,13 +174,14 @@ export function guidance(issue, table, entries) {
   );
 }
 
-function previewRows(table, examples, template) {
+function previewRows(table, examples, template, profile) {
   const more = $("teachMore");
   more.replaceChildren();
   const indexes = new Set(examples.map((e) => e.index));
   const rows = [];
   for (let i = 0; i < table.rows.length && rows.length < 4; i++)
-    if (!indexes.has(i)) rows.push(i);
+    if (profile ? table.rows[i][profile.column] === "" : !indexes.has(i))
+      rows.push(i);
   if (!rows.length) rows.push(...[...indexes].slice(0, 4));
   const values = render(
     { keys: table.keys, rows: rows.map((i) => table.rows[i]) },
@@ -198,15 +199,18 @@ function previewRows(table, examples, template) {
   more.append(
     label(
       "b",
-      indexes.has(rows[0])
-        ? tr("Preview", "결과 미리보기")
-        : tr("On other rows", "다른 행의 결과"),
+      profile
+        ? tr("Filling these blanks", "채워질 빈칸")
+        : indexes.has(rows[0])
+          ? tr("Preview", "결과 미리보기")
+          : tr("On other rows", "다른 행의 결과"),
     ),
     small,
   );
 }
 
 export function display({
+  profile,
   table,
   examples,
   report,
@@ -227,8 +231,9 @@ export function display({
     $("teachSkipped").hidden = false;
     $("teachMiss").textContent =
       failed.length +
-      tr(" ruled out by the data", "개 규칙에서 원본 오류 발견");
+      tr(" ruled out by the data", "개 규칙이 원본과 맞지 않아요");
     $("teachSkipped").open = !n;
+    $("teachSkipped").classList.toggle("teachConflict", !n);
     for (const f of failed) {
       $("teachErrors").append(
         code(f.template),
@@ -254,7 +259,7 @@ export function display({
     for (const b of $("teachRules").children)
       b.setAttribute("aria-pressed", String(b.dataset.rule === rule));
     select(rule);
-    previewRows(table, examples, rule);
+    previewRows(table, examples, rule, profile);
     if (focus) {
       $("teachApply").focus();
       $("teachApply").scrollIntoView({ block: "nearest" });

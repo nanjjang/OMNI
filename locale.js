@@ -1,5 +1,6 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Example source":"예시 가져오기",
   "Find a rule by example": "예시로 규칙 찾기",
   "Find rule": "예시로 찾기",
   "Clear answers": "답 지우기",

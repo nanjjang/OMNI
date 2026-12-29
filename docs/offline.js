@@ -1,8 +1,8 @@
 // Only the public build belongs in this cache. Never cache navigations,
 // query strings, data URLs, user-selected files or generated tools.
 const scope = self.registration.scope;
-const files = {"index.html":"fab636cb43c3ca167d9c586c8d81c94e062c428202fd85a89544c6747661bc90","studio.webmanifest":"e902e1d3019a6decb228185d8a10a36c3b25f63f5b3719addfc091dfa9b87c5b","studio-192.png":"a9c9951cfeb8b14c5e58c656260afa7da8ea6a462466218ba42015277a28a7e6","studio-512.png":"4945f7102d7861c73c50bc331b3836b8dbc1751dfb99696a535fbc95d3012f19","studio-safe.png":"c7ae8167e0d06cf7fa003ce7072215ad313ed0518891e42dc175c57b3249403d"};
-const info = {"version":"0.14.0","bytes":1178571,"build":"68c04f861159cb5b55d35b6c49d6c5c20c0961d3c0856f9963a5dd09ac4ac77c"};
+const files = {"index.html":"ee33df336f535eba08eab78d9cd3791a9a883c8b42f787bb1ab2939a5738d8d7","studio.webmanifest":"e902e1d3019a6decb228185d8a10a36c3b25f63f5b3719addfc091dfa9b87c5b","studio-192.png":"a9c9951cfeb8b14c5e58c656260afa7da8ea6a462466218ba42015277a28a7e6","studio-512.png":"4945f7102d7861c73c50bc331b3836b8dbc1751dfb99696a535fbc95d3012f19","studio-safe.png":"c7ae8167e0d06cf7fa003ce7072215ad313ed0518891e42dc175c57b3249403d"};
+const info = {"version":"0.15.0","bytes":1226293,"build":"927af6d9787a03c60cbf3b051a7cd14147f264518f6978b5aa86d6fac497fcc8"};
 const prefix = "omni.studio/" + encodeURIComponent(scope) + "/";
 const key = prefix + info.build;
 const url = (name) => new URL(name, scope).href;

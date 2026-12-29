@@ -8,6 +8,33 @@
 
 첫 주문의 출발지와 도착지가 모두 서울이면 어느 열을 써야 할지 알 수 없습니다. 한국어 예시에서 세 번째 주문의 **도착지**를 선택해 보세요. 화면에 `0003 → 부산`이 나타납니다.
 
+## 두 가지 예시로 규칙 찾기
+
+[![원하는 결과와 원본에서 가져올 숫자를 나란히 비교하는 화면](docs/teach.png)](https://nanjjang.github.io/OMNI/#teach)
+
+[예시로 규칙 찾기](https://nanjjang.github.io/OMNI/#teach) · [한국어 모바일 화면](docs/teach-ko.png) · [빈칸이 있는 CSV](examples/labels.csv)
+
+처음 두 상품의 라벨을 `#0042 · 서울`, `#10527 · 부산`으로 만들고 싶다고 해 볼게요. 상품코드의 숫자를 전부 써도, 앞에서 두 번째 부분만 꺼내도 같은 답이 나옵니다. 이때 OMNI가 결과가 달라지는 행을 찾습니다.
+
+1. `A2-03064-INK`에서 **03064**를 고르세요. 답 위에 커서를 올리면 원본에서 가져오는 글자가 표시됩니다.
+2. `UK-816-ICE-XL`에서는 **816**을 고르세요. 뒤에서 두 번째 부분인 ICE와 구분할 수 있습니다.
+3. 남은 행의 라벨을 확인하고 **규칙 적용**을 누르세요. **미니 앱 만들기**로 이 규칙을 다른 표에서도 쓸 수 있습니다.
+
+내 표에서는 **예시로 찾기**를 눌러 원하는 결과 두 개를 쓰거나 엑셀의 한 열을 붙여넣으세요. 짧은 예시 8개, 원본 100열, 후보 규칙 24개까지 살펴봅니다. 화면에 남은 규칙은 현재 표의 모든 행에 적용해 확인합니다. 결과가 전부 같아도 다음 파일에서 달라질 수 있으니 규칙을 직접 골라 주세요.
+
+### 채워 둔 답은 그대로 두고 빈칸만 완성하기
+
+처음 화면에서 [labels.csv](examples/labels.csv)를 가져온 뒤 **예시로 찾기**를 누르세요. Label 열에 입력된 네 값을 모두 재현하는 규칙으로 세 칸을 채웁니다. 공백 문자나 숫자 0도 기존 값으로 취급합니다. 저장한 규칙을 새 파일에 적용하면 해당 열 전체를 다시 계산합니다.
+
+[명령줄 도구](https://github.com/nanjjang/OMNI/releases/latest/download/omni-cli.mjs)와 CSV를 같은 폴더에 두고 Node 22 이상에서 실행할 수도 있습니다.
+
+```sh
+node omni-cli.mjs teach Label labels.csv label-rule.json
+node omni-cli.mjs label-rule.json xlsx labels.csv completed.xlsx
+```
+
+규칙 파일 이름을 생략하면 후보를 확인할 수 있습니다. 요약에 고정 문구와 예상 답이 표시될 수 있어요. 여러 후보가 남거나 탐색 한도에 도달하면 종료 코드 2를 반환하며 규칙 파일을 만들지 않습니다.
+
 ## 갤러리에서 시작하기
 
 [갤러리 열기](https://nanjjang.github.io/OMNI/#gallery) · [주문 메시지 정리](https://nanjjang.github.io/OMNI/#messages) · [중복 라벨 검사](https://nanjjang.github.io/OMNI/#duplicates)

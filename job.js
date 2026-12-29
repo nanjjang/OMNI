@@ -3,6 +3,7 @@ import { tr } from "./locale.js";
 const $ = (id) => document.getElementById(id);
 
 export function jobMessage(error) {
+  if (error.ko) return tr(error.message, error.ko);
   if (error.record && error.field && error.step)
     return tr(
       error.message,
