@@ -614,8 +614,7 @@ dialog label {
 dialog label[hidden] {
   display: none;
 }
-dialog form,
-#auditIssues {
+dialog form {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -640,14 +639,6 @@ fieldset {
 #applyRecipe {
   display: inline;
   width: auto;
-}
-#auditIssues {
-  overflow: auto;
-  max-height: 25vh;
-}
-#auditIssues button {
-  max-width: 100%;
-  overflow-wrap: anywhere;
 }
 canvas {
   max-width: 100%;
@@ -1851,4 +1842,392 @@ canvas {
   padding: 9px 12px;
   margin-top: 5px;
   width: 100%;
+}
+
+#job {
+  width: min(400px, 92vw);
+  padding: clamp(18px, 5vw, 26px);
+}
+#job .bar {
+  justify-content: space-between;
+}
+#job h2 {
+  font-size: 1.08rem;
+}
+#jobPercent {
+  color: var(--accent);
+  font: 600 1rem var(--mono);
+}
+#jobMeter {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  appearance: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--tint);
+  accent-color: var(--solid);
+}
+#jobMeter::-webkit-progress-bar {
+  background: var(--tint);
+}
+#jobMeter::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--solid), #368cff, #10b59a);
+  border-radius: 8px;
+}
+#jobMeter::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--solid), #368cff, #10b59a);
+  border-radius: 8px;
+}
+#job[open],
+#job[open]::backdrop {
+  animation: reveal 0.12s 0.08s both;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#full .selected td {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+#audit {
+  width: min(752px, 95vw);
+  padding: 0;
+  overflow: auto;
+}
+#audit > * {
+  padding-inline: 24px;
+  margin: 0;
+}
+.auditHead {
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+}
+.auditHead > div {
+  min-width: 0;
+}
+.auditMark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: var(--accent);
+  border: 1px solid var(--stroke);
+  background: var(--tint);
+  border-radius: 14px;
+}
+.auditMark .icon {
+  width: 23px;
+  height: 23px;
+}
+#auditTitle {
+  font-size: 1.16rem;
+}
+#auditNote,
+.auditBottom p,
+#auditClear p {
+  font-size: 0.805rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+#auditNote {
+  overflow-wrap: anywhere;
+  max-height: 62px;
+  overflow: auto;
+  margin-top: 3px;
+}
+#auditClose,
+#auditPager button {
+  padding: 8px;
+}
+#checks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding-block: 18px;
+}
+#checks button {
+  display: grid;
+  text-align: left;
+  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+#checks button:disabled {
+  opacity: 1;
+  background: var(--soft);
+  cursor: default;
+}
+#checks button strong {
+  grid-column: span 2;
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#checks button:not(:disabled)[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--stroke);
+  color: var(--accent);
+}
+#checks button:not(:disabled)[aria-pressed="true"] strong {
+  color: var(--accent);
+}
+#auditPager {
+  padding-block: 0 10px;
+}
+#auditPager b {
+  margin-right: auto;
+}
+#auditPager button {
+  min-height: 31px;
+  padding: 6px;
+}
+#auditRange {
+  font-size: 0.76rem;
+}
+#auditIssues {
+  display: grid;
+  gap: 3px;
+}
+.auditEntry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+}
+.auditJump {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 74px 114px 1fr 18px;
+  min-width: 0;
+  text-align: left;
+  padding: 8px 10px 8px 3px;
+  border-color: transparent;
+}
+.auditJump .icon {
+  color: var(--muted);
+  width: 15px;
+}
+.issueNumber {
+  font: 500 0.805rem var(--mono);
+  color: var(--accent);
+}
+.issueType {
+  font-size: 0.74rem;
+  padding: 4px 9px;
+  border-radius: 6px;
+  justify-self: start;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 700;
+}
+.auditEntry[data-issue="empty"] .issueType {
+  color: #8d4a0e;
+  background: #fff2d6;
+}
+.auditEntry[data-issue="formula"] .issueType {
+  color: #a32a3b;
+  background: #ffedf0;
+}
+[data-theme="night"] .auditEntry[data-issue="empty"] .issueType {
+  color: #ffda94;
+  background: #442e17;
+}
+[data-theme="night"] .auditEntry[data-issue="formula"] .issueType {
+  color: #ffa8b7;
+  background: #441e30;
+}
+.issueDescription {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.auditEdit {
+  min-height: 32px;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  gap: 5px;
+}
+.auditEdit .icon {
+  width: 14px;
+  height: 14px;
+}
+#auditDetails {
+  padding-block: 15px 17px;
+}
+#auditDetails summary {
+  font-size: 0.82rem;
+  font-weight: 720;
+  color: var(--muted);
+  cursor: pointer;
+}
+#auditDetails pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 0.8rem/1.65 var(--mono);
+  margin-block: 10px 0;
+}
+.auditBottom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  background: var(--soft);
+  padding-block: 16px;
+}
+#auditDownload {
+  white-space: nowrap;
+}
+#auditClear {
+  text-align: center;
+  padding-block: 22px 16px;
+  background: var(--soft);
+  margin-inline: 24px;
+  border-radius: 14px;
+}
+#auditClear .icon {
+  display: block;
+  color: #129572;
+  margin: auto auto 8px;
+  width: 30px;
+  height: 30px;
+}
+#auditClear p {
+  margin-top: 4px;
+}
+@media (max-width: 720px) {
+  #audit > * {
+    padding-inline: 15px;
+  }
+  .auditHead {
+    gap: 10px;
+    padding-block: 15px;
+  }
+  .auditMark {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+  #auditTitle {
+    font-size: 1.05rem;
+  }
+  #checks {
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 12px;
+  }
+  #checks button {
+    padding: 10px;
+    gap: 6px;
+    font-size: 0.77rem;
+    grid-template-columns: auto 1fr auto;
+  }
+  #checks button strong {
+    grid-column: auto;
+    font-size: 1.03rem;
+    overflow-wrap: anywhere;
+  }
+  #checks button .icon {
+    width: 15px;
+    height: 15px;
+  }
+  .auditJump {
+    grid-template-columns: 70px 1fr;
+    gap: 5px;
+    padding: 6px 0;
+  }
+  .auditJump .icon {
+    display: none;
+  }
+  .issueDescription {
+    grid-column: span 2;
+    font-size: 0.795rem;
+    font-weight: 630;
+    color: var(--muted);
+  }
+  .auditBottom {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-block: 14px;
+  }
+  #auditRange {
+    font-size: 0.705rem;
+  }
+  #auditClear {
+    margin-inline: 15px;
+  }
+  #auditNote,
+  .auditBottom p {
+    font-size: 0.77rem;
+  }
+}
+@media (max-width: 410px) {
+  #checks button {
+    grid-template-columns: 1fr auto;
+  }
+  #checks button .icon {
+    display: none;
+  }
+  #checks button span {
+    overflow-wrap: anywhere;
+  }
+  #checks button strong {
+    max-width: 5em;
+    font-size: 0.9rem;
+  }
+  #auditPager {
+    gap: 5px;
+  }
+  #auditPager b {
+    font-size: 0.78rem;
+  }
+}
+
+#auditPageLabel {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+#auditPage {
+  font: 500 0.8rem var(--mono);
+  width: 7em;
+  padding: 5px 7px;
+  min-height: 32px;
+}
+@media (max-width: 550px) {
+  #auditPageLabel:not([hidden]) ~ #auditRange {
+    display: none;
+  }
+  #auditPageLabel {
+    gap: 4px;
+  }
+  #auditPage {
+    width: 5.3em;
+    padding: 5px;
+  }
+  #auditPages {
+    font-size: 0.72rem;
+  }
 }

@@ -1,3 +1,4 @@
+import { bulkInput } from "./bulk-input.js";
 import { incoming, wireLink } from "./share.js";
 import { choose } from "./choices.js";
 import { showChoices } from "./choice-ui.js";
@@ -15,10 +16,12 @@ import { comparison } from "./compare-ui.js";
 import { paintOutput, highlightFields } from "./preview.js";
 import { sheet } from "./grid.js";
 import { studio } from "./studio.js";
-import { inspect } from "./audit.js";
+import { inspector } from "./inspector.js";
+import { textSteps } from "./steps.js";
+import { runJob } from "./job.js";
 import { initLocale, tr } from "./locale.js";
 import { convertFiles } from "./batch.js";
-import { workbook } from "./xlsx.js";
+import { workbookSteps } from "./xlsx.js";
 import { chooseSheet } from "./sheet-picker.js";
 import { compress } from "./image.js";
 import { solve, learn, render, ops, project, output } from "./engine.js";
@@ -488,7 +491,9 @@ $("demo").onchange = () => {
 function download(content, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([content], { type: "application/octet-stream" }),
+    content instanceof Blob
+      ? content
+      : new Blob([content], { type: "application/octet-stream" }),
   );
   a.download = name;
   a.click();
@@ -508,21 +513,31 @@ $("save").onclick = () => {
     return;
   download(recipe(), "recipe.json");
 };
-function safely(run) {
-  try {
-    return run();
-  } catch (e) {
-    $("out").textContent = e.message;
-    $("out").className = "error";
-    $("summary").textContent = tr("Review input", "입력 확인");
-    $("out").focus();
-    return null;
-  }
+function showError(message) {
+  $("out").textContent = message;
+  $("out").className = "error";
+  $("summary").textContent = tr("Review input", "입력 확인");
+  $("out").focus();
 }
-$("download").onclick = () =>
-  safely(() => download(complete(), "omni." + $("format").value));
+function buildFile(format, copy = false) {
+  const excel = format === "xlsx";
+  const title = copy
+    ? tr("Preparing clipboard", "복사할 내용 준비 중")
+    : excel
+      ? tr("Building workbook", "엑셀 파일 만드는 중")
+      : tr("Exporting ", "내보내는 중 · ") + format.toUpperCase();
+  const stages = excel
+    ? workbookSteps(table, rules(), true)
+    : textSteps(table, rules(), format, !copy);
+  return runJob(title, table.rows.length, stages, showError);
+}
+async function exportFile(format) {
+  const file = await buildFile(format);
+  if (file !== null) download(file, "omni." + format);
+}
+$("download").onclick = () => exportFile($("format").value);
 $("copy").onclick = async () => {
-  const content = safely(complete);
+  const content = await buildFile($("format").value, true);
   if (content === null) return;
   try {
     await navigator.clipboard.writeText(content);
@@ -653,6 +668,11 @@ document.ondrop = (e) => {
 $("raw").addEventListener("paste", (e) => {
   if (fresh && e.clipboardData.getData("text/plain")) $("raw").select();
 });
+bulkInput($("raw"), () => {
+  gridView.mode(!table);
+  $(table ? "sheet" : "raw").focus({ preventScroll: true });
+});
+bulkInput($("lines"));
 $("reset").onclick = () => {
   remember();
   fresh = true;
@@ -675,7 +695,17 @@ const gridView = sheet({
     $("raw").value = "";
     $("raw").oninput();
   },
-  preview: () => safely(() => project(table, rules())),
+  preview: (offset, size) => {
+    try {
+      return project(
+        { keys: table.keys, rows: table.rows.slice(offset, offset + size) },
+        rules(),
+      );
+    } catch (e) {
+      showError(e.message);
+      return null;
+    }
+  },
 });
 studio({
   button,
@@ -738,13 +768,7 @@ if (seed) {
         : 0,
   );
 
-$("excel").onclick = () => {
-  try {
-    download(workbook(project(table, rules())), "omni.xlsx");
-  } catch (e) {
-    alert(e.message);
-  }
-};
+$("excel").onclick = () => exportFile("xlsx");
 let imageFile,
   encoded,
   revision = 0;
@@ -807,6 +831,7 @@ $("fit").onclick = async () => {
 $("getPhoto").onclick = () =>
   download(encoded, encoded.type === "image/webp" ? "omni.webp" : "omni.jpg");
 document.addEventListener("paste", (e) => {
+  if ($("job").open) return;
   const image = Array.from(e.clipboardData.files).find((f) =>
     f.type.startsWith("image/"),
   );
@@ -911,71 +936,27 @@ $("runBatch").onclick = async () => {
 if (globalThis.chrome?.runtime?.id)
   window.omniResult = () => (result === null ? null : complete());
 
-$("inspect").onclick = () => {
-  const report = safely(() => inspect(table, rules()));
-  if (!report) return;
-  const ko = document.documentElement.lang === "ko";
-  $("auditTitle").textContent = ko ? "결과 검사" : "Inspect output";
-  $("auditNote").textContent = ko
-    ? "전체 " +
-      report.records +
-      "행 · 중복 결과 " +
-      report.duplicates +
-      "행 · 사용하지 않은 열 " +
-      (report.omitted.join(", ") || "없음")
-    : "Across " +
-      report.records +
-      " records · " +
-      report.duplicates +
-      " duplicate outputs · Unused fields: " +
-      (report.omitted.join(", ") || "none");
-  $("auditRules").textContent = report.fields
-    .map(
-      (f) =>
-        f.output +
-        " ← " +
-        f.rule +
-        "\n" +
-        (ko ? "빈 값 " : "Empty ") +
-        f.empty +
-        "  ·  " +
-        (ko ? "수식 주의 " : "Formula prefix ") +
-        f.formula,
-    )
-    .join("\n\n");
-  const list = $("auditIssues");
-  list.replaceChildren();
-  for (const issue of report.issues.slice(0, 80)) {
-    const kind = ko
-      ? { empty: "빈 값", duplicate: "중복", formula: "수식 주의" }[issue.type]
-      : issue.type;
-    const b = button(
-      "#" +
-        issue.record +
-        "  ·  " +
-        kind +
-        "  ·  " +
-        (issue.field || "#" + issue.matches),
-      () => {
-        row = issue.record - 1;
-        if (issue.field) {
-          const idx = spec.findIndex((c) => c.name === issue.field);
-          if (idx >= 0) active = idx;
-        }
-        $("audit").close();
-        source();
-        $("fields").scrollIntoView({ block: "center" });
-      },
-    );
-    list.append(b);
-  }
-  $("auditDownload").onclick = () =>
-    download(JSON.stringify(report, null, 2), "omni-review.json");
-  $("audit").showModal();
-};
-$("auditClose").onclick = () => $("audit").close();
+inspector({
+  get: () => ({ table, columns: rules() }),
+  select: (issue, reveal) => {
+    row = issue.record - 1;
+    if (issue.field) {
+      const idx = spec.findIndex((c) => c.name === issue.field);
+      if (idx >= 0) active = idx;
+    }
+    source();
+    if (reveal) {
+      gridView.mode(false);
+      $("sheet").focus({ preventScroll: true });
+      $("sheet").scrollIntoView({ block: "center" });
+    }
+  },
+  edit: editRecord,
+  download,
+  onError: showError,
+});
 
-function editRecord() {
+function editRecord(afterSave) {
   if (!table) return;
   $("recordText").hidden = !input;
   $("recordCSV").hidden = !!input;
@@ -1013,6 +994,7 @@ function editRecord() {
       $("raw").value = next;
       $("record").close();
       source();
+      afterSave?.();
     } catch (e) {
       $("recordError").textContent = input
         ? tr(
@@ -1024,7 +1006,7 @@ function editRecord() {
   };
   $("record").showModal();
 }
-$("editRow").onclick = editRecord;
+$("editRow").onclick = () => editRecord();
 $("record").onclose = () => {
   $("recordFields").replaceChildren();
   $("recordSave").onclick = null;

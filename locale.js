@@ -66,8 +66,14 @@ const labels = {
   Undo: "실행 취소",
   Redo: "다시 실행",
   Inspect: "검사",
-  "First 80 flags shown. Select one to see the source. Full report contains rules and record numbers.":
-    "처음 80건을 표시합니다. 항목을 선택하면 원본 행이 열립니다. 보고서에는 규칙과 행 번호가 포함됩니다.",
+  "Inspect output": "결과 검사",
+  "No flags found": "주의할 항목이 없습니다",
+  "Check that your rule gives the result you want.":
+    "원하는 결과와 실제 출력이 일치하는지 확인하세요.",
+  "The report includes rules, field names and record numbers.":
+    "보고서에는 규칙과 열 이름, 행 번호가 포함됩니다.",
+  Page: "페이지",
+  "Output rules": "열별 규칙 보기",
   "Download report": "보고서 저장",
   "HTML opens in a browser. Node CLI + API requires Node 22+ and runs trusted code on your computer.":
     "HTML은 브라우저에서 열 수 있어요. CLI와 API는 Node 22 이상에서 실행됩니다. 신뢰하는 코드만 실행하세요.",
@@ -99,6 +105,7 @@ const labels = {
   Text: "텍스트",
   Close: "닫기",
   Cancel: "취소",
+  "On this device": "이 기기에서 처리 중",
   "Batch conversion": "일괄 변환",
   "Apply current rules": "현재 규칙 적용",
   "Convert & download ZIP": "변환 후 ZIP 저장",

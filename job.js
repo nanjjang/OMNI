@@ -1,0 +1,42 @@
+import { cooperate } from "./steps.js";
+import { tr } from "./locale.js";
+const $ = (id) => document.getElementById(id);
+
+// Only interrupt the workspace when work spans browser tasks. While open,
+// the native modal keeps the source stable and gives Esc to this job.
+export async function runJob(title, total, steps, onError) {
+  const dialog = $("job");
+  if (dialog.open) return null;
+  const controller = new AbortController();
+  function cancel(e) {
+    e.preventDefault();
+    controller.abort();
+  }
+  let updated = 0;
+  try {
+    return await cooperate(steps, controller.signal, (done) => {
+      if (done === total) return;
+      const now = performance.now();
+      if (!dialog.open) {
+        $("jobTitle").textContent = title;
+        $("jobMeter").max = total;
+        $("jobCancel").onclick = dialog.oncancel = cancel;
+        dialog.showModal();
+      } else if (now - updated < 70) return;
+      updated = now;
+      $("jobMeter").value = done;
+      $("jobPercent").textContent = Math.floor((100 * done) / total) + "%";
+      $("jobCount").textContent =
+        done.toLocaleString() +
+        " / " +
+        total.toLocaleString() +
+        tr(" records", "행");
+    });
+  } catch (error) {
+    if (!controller.signal.aborted) onError(error.message);
+    return null;
+  } finally {
+    if (dialog.open) dialog.close();
+    $("jobCancel").onclick = dialog.oncancel = null;
+  }
+}

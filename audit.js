@@ -1,6 +1,8 @@
-import { project } from "./engine.js";
+import { blocks, finish } from "./steps.js";
 export function inspect(source, spec) {
-  const data = project(source, spec);
+  return finish(inspectSteps(source, spec));
+}
+export function* inspectSteps(source, spec) {
   const used = new Set(
     spec.flatMap((c) =>
       Array.from(
@@ -19,26 +21,30 @@ export function inspect(source, spec) {
     formula: 0,
   }));
   let duplicates = 0;
-  data.rows.forEach((r, i) => {
-    const signature = JSON.stringify(r);
-    if (seen.has(signature)) {
-      duplicates++;
-      issues.push({
-        record: i + 1,
-        type: "duplicate",
-        matches: seen.get(signature),
+  for (const { rows, offset } of blocks(source, spec)) {
+    rows.forEach((r, index) => {
+      const i = offset + index;
+      const signature = JSON.stringify(r);
+      if (seen.has(signature)) {
+        duplicates++;
+        issues.push({
+          record: i + 1,
+          type: "duplicate",
+          matches: seen.get(signature),
+        });
+      } else seen.set(signature, i + 1);
+      r.forEach((value, j) => {
+        const type = !value.trim()
+          ? "empty"
+          : /^\s*[=+\-@]|^[\t\r\n]/.test(value)
+            ? "formula"
+            : null;
+        if (!type) return;
+        fields[j][type]++;
+        issues.push({ record: i + 1, type, field: fields[j].output });
       });
-    } else seen.set(signature, i + 1);
-    r.forEach((value, j) => {
-      const type = !value.trim()
-        ? "empty"
-        : /^\s*[=+\-@]|^[\t\r\n]/.test(value)
-          ? "formula"
-          : null;
-      if (!type) return;
-      fields[j][type]++;
-      issues.push({ record: i + 1, type, field: fields[j].output });
     });
-  });
-  return { records: data.rows.length, omitted, duplicates, fields, issues };
+    yield offset + rows.length;
+  }
+  return { records: source.rows.length, omitted, duplicates, fields, issues };
 }

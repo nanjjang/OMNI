@@ -1,6 +1,8 @@
 import { reconcile } from "./compare.js";
-import { output, read } from "./engine.js";
-import { workbook } from "./xlsx.js";
+import { read } from "./engine.js";
+import { textSteps } from "./steps.js";
+import { workbookSteps } from "./xlsx.js";
+import { runJob } from "./job.js";
 import { chooseSheet } from "./sheet-picker.js";
 import { tr } from "./locale.js";
 const $ = (id) => document.getElementById(id);
@@ -119,14 +121,23 @@ export function comparison(getSource, download) {
     }
   };
   $("leftKey").onchange = $("rightKey").onchange = show;
-  $("diffBook").onclick = () =>
-    download(output(report.diff, "csv"), "omni-differences.csv");
-  $("mergeBook").onclick = () => {
-    try {
-      download(workbook(report.merged), "omni-joined.xlsx");
-    } catch (e) {
-      $("metrics").textContent = e.message;
-    }
+  $("diffBook").onclick = async () => {
+    const content = await runJob(
+      tr("Exporting changes", "차이 보고서 저장 중"),
+      report.diff.rows.length,
+      textSteps(report.diff, null, "csv", true),
+      (message) => ($("metrics").textContent = message),
+    );
+    if (content) download(content, "omni-differences.csv");
+  };
+  $("mergeBook").onclick = async () => {
+    const content = await runJob(
+      tr("Building workbook", "엑셀 파일 만드는 중"),
+      report.merged.rows.length,
+      workbookSteps(report.merged, null, true),
+      (message) => ($("metrics").textContent = message),
+    );
+    if (content) download(content, "omni-joined.xlsx");
   };
   $("compareDialog").onclose = () => {
     revision++;

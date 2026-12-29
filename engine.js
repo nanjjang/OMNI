@@ -127,11 +127,7 @@ export function learn({ keys, rows }, example, index = 0) {
   }
   return { template, warnings: conflicts.map((c) => c.warning), conflicts };
 }
-export function render(
-  { keys, rows },
-  template,
-  budget = { remaining: 32_000_000, substitutions: 8_000_000 },
-) {
+function compile(keys, template, count, budget) {
   const charge = (n) => {
     budget.remaining -= n;
     if (budget.remaining < 0)
@@ -141,11 +137,13 @@ export function render(
   };
   const pattern = /\{\{([^{}]+)\}\}/g;
   const staticText = template.replace(pattern, "");
-  charge(staticText.length * rows.length);
+  charge(staticText.length * count);
   if (/[{}]{2}/.test(staticText)) fail("Incomplete field reference.");
-  const funcs = new Map();
-  for (const [token, expr] of template.matchAll(pattern)) {
-    budget.substitutions -= rows.length;
+  const parts = [];
+  let cursor = 0;
+  for (const match of template.matchAll(pattern)) {
+    const [token, expr] = match;
+    budget.substitutions -= count;
     if (budget.substitutions < 0)
       fail(
         "Rule needs more than eight million field substitutions. Split the table.",
@@ -154,17 +152,32 @@ export function render(
     const i = keys.indexOf(key);
     if (i < 0 || !Object.hasOwn(ops, op) || extra !== undefined)
       fail("Unknown field or operation in " + token);
-    funcs.set(token, (r) => ops[op](r[i]));
+    const prefix = template.slice(cursor, match.index);
+    const operation = ops[op];
+    parts.push({ prefix, operation, i });
+    cursor = match.index + token.length;
   }
-  return rows.map((r) =>
-    template.replace(pattern, (t) => {
-      const s = funcs.get(t)(r);
-      charge(s.length);
-      return s;
-    }),
-  );
+  const suffix = template.slice(cursor);
+  if (!parts.length) return () => suffix;
+  return (row) => {
+    let out = "";
+    for (const part of parts) {
+      const value = part.operation(row[part.i]);
+      charge(value.length);
+      out += part.prefix + value;
+    }
+    return out + suffix;
+  };
 }
-export function project(table, spec) {
+export function render(
+  { keys, rows },
+  template,
+  budget = { remaining: 32_000_000, substitutions: 8_000_000 },
+) {
+  return rows.map(compile(keys, template, rows.length, budget));
+}
+// Compile references once. All blocks of the same projection share one budget.
+export function projection(table, spec) {
   if (
     !Array.isArray(spec) ||
     !spec.length ||
@@ -180,26 +193,38 @@ export function project(table, spec) {
   if (table.rows.length * spec.length > 2_000_000)
     fail("Output exceeds two million cells. Split the table.");
   const budget = { remaining: 32_000_000, substitutions: 8_000_000 };
-  const cols = spec.map((c) => render(table, c.template, budget));
+  const cols = spec.map((c) =>
+    compile(table.keys, c.template, table.rows.length, budget),
+  );
   return {
     keys: spec.map((c) => c.name),
-    rows: table.rows.map((_, i) => cols.map((c) => c[i])),
+    transform: (row) => cols.map((column) => column(row)),
   };
 }
-export function output({ keys, rows }, fmt) {
+export function project(table, spec) {
+  const { keys, transform } = projection(table, spec);
+  return { keys, rows: table.rows.map(transform) };
+}
+export function output({ keys, rows }, fmt, offset = 0, total = rows.length) {
+  const first = offset === 0,
+    last = offset + rows.length === total;
+  const newline = first ? "" : "\n";
   if (
     (fmt === "jsonl" || fmt === "json") &&
-    keys.reduce((n, k) => n + k.length, 0) * rows.length > 32_000_000
+    keys.reduce((n, k) => n + k.length, 0) * total > 32_000_000
   )
     fail(
       "JSON field names exceed 32 million characters. Shorten the names or split the table.",
     );
   if (fmt === "jsonl")
-    return rows
-      .map((r) =>
-        JSON.stringify(Object.fromEntries(keys.map((k, i) => [k, r[i]]))),
-      )
-      .join("\n");
+    return (
+      newline +
+      rows
+        .map((r) =>
+          JSON.stringify(Object.fromEntries(keys.map((k, i) => [k, r[i]]))),
+        )
+        .join("\n")
+    );
   if (fmt === "html") {
     const escape = (s) =>
       s
@@ -212,41 +237,53 @@ export function output({ keys, rows }, fmt) {
       row.map((x) => "<" + tag + ">" + escape(x) + "</" + tag + ">").join("") +
       "</tr>";
     return (
-      '<!doctype html><meta charset="utf-8"><title>OMNI export</title><style>body{font:16px system-ui}table{border-collapse:collapse}th,td{padding:8px 12px;border:1px solid #ddd;white-space:pre-wrap}th{background:#143c32;color:white}</style><table><thead>' +
-      tr(keys, "th") +
-      "</thead><tbody>" +
+      (first
+        ? '<!doctype html><meta charset="utf-8"><title>OMNI export</title><style>body{font:16px system-ui}table{border-collapse:collapse}th,td{padding:8px 12px;border:1px solid #ddd;white-space:pre-wrap}th{background:#143c32;color:white}</style><table><thead>' +
+          tr(keys, "th") +
+          "</thead><tbody>"
+        : "") +
       rows.map((r) => tr(r, "td")).join("") +
-      "</tbody></table>"
+      (last ? "</tbody></table>" : "")
     );
   }
-  if (fmt === "json")
-    return JSON.stringify(
+  if (fmt === "json") {
+    const json = JSON.stringify(
       rows.map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i]]))),
       null,
       2,
     );
+    return (
+      (first ? "" : ",") + json.slice(first ? 0 : 1, last ? json.length : -2)
+    );
+  }
   if (fmt === "md")
-    return [keys, keys.map(() => "---"), ...rows]
-      .map(
-        (r) =>
-          "| " +
-          r
-            .map((x) =>
-              x
-                .replaceAll("\\", "\\\\")
-                .replaceAll("|", "\\|")
-                .replace(/\r\n?|\n/g, "<br>"),
-            )
-            .join(" | ") +
-          " |",
-      )
-      .join("\n");
-  if (fmt === "txt") return rows.map((r) => r.join("\t")).join("\n");
+    return (
+      newline +
+      (first ? [keys, keys.map(() => "---"), ...rows] : rows)
+        .map(
+          (r) =>
+            "| " +
+            r
+              .map((x) =>
+                x
+                  .replaceAll("\\", "\\\\")
+                  .replaceAll("|", "\\|")
+                  .replace(/\r\n?|\n/g, "<br>"),
+              )
+              .join(" | ") +
+            " |",
+        )
+        .join("\n")
+    );
+  if (fmt === "txt") return newline + rows.map((r) => r.join("\t")).join("\n");
   if (!["tsv", "csv"].includes(fmt)) fail("Unknown format.");
-  return Papa.unparse([keys, ...rows], {
-    delimiter: fmt === "csv" ? "," : "\t",
-    escapeFormulae: /^[\s]*[=+\-@]|^[\t\r\n]/,
-  });
+  return (
+    (first ? "" : "\r\n") +
+    Papa.unparse(first ? [keys, ...rows] : rows, {
+      delimiter: fmt === "csv" ? "," : "\t",
+      escapeFormulae: /^[\s]*[=+\-@]|^[\t\r\n]/,
+    })
+  );
 }
 
 // Match several examples at once. Each state holds one cursor per output.

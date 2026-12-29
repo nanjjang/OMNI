@@ -46,7 +46,11 @@ Use **Export mini app → Copy link**. The tool name, format and rules are store
 
 ## From example to API
 
-**Inspect** scans all records, even those beyond the preview. See which fields disappear, find blank outputs, spot spreadsheet formula prefixes and jump to duplicate results. The downloadable report includes column names, literal rule text and row numbers. Keep it private when appropriate.
+**Inspect** checks every record. Filter duplicates, empty cells or formula-like text. Jump to a page, select a flag to see the source, or **Edit** a record and check the refreshed report. Matching results may be intentional. The JSON report includes field names, literal rules and record numbers. Review it before sharing.
+
+![Inspect duplicates, formula-like text and empty outputs](docs/inspect.png)
+
+**Large tables** open as paged rows when pasted into an empty or fully selected input. The expanded output opens on the selected record’s page. Search, inspection and exports can show local progress. Select **Cancel** or press Esc while the progress window is open. A cancelled export creates no partial download. Excel output is compressed in groups of rows. The original source, archive chunks and duplicate index still use memory. Reading a large source file or re-parsing an edited record can still block the interface.
 
 In **Export mini app**, choose **Node CLI + API** for a single runnable module. Requires Node 22+ with no package installation. Run only code you trust. For the shipping example in the video, use a CSV with the same headers as the original.
 

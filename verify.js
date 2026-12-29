@@ -83,8 +83,12 @@ try {
   await p.fill("#rule", "{{city|upper}}");
   await p.fill("#find", "City 10000");
   await p.press("#find", "Enter");
+  await p.waitForFunction(() =>
+    document.getElementById("index").textContent.startsWith("10001 /"),
+  );
   assert.match(await p.innerText("#out"), /CITY 10000/);
   await p.click("#inspect");
+  await p.waitForSelector("#audit[open]");
   assert.match(
     await p.innerText("#auditNote"),
     /10001 records.*Unused fields: id/,

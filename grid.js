@@ -1,3 +1,4 @@
+import { runJob } from "./job.js";
 import { tr } from "./locale.js";
 const $ = (id) => document.getElementById(id);
 function make(label, fn) {
@@ -118,19 +119,36 @@ export function sheet({ get, select, reset, preview }) {
     reset();
     $("rawView").click();
   };
-  $("findNext").onclick = () => {
+  $("findNext").onclick = async () => {
     const { table, row } = get();
     if (!table) return;
     const text = $("find").value.trim().toLocaleLowerCase();
     if (!text) return;
-    for (let i = 1; i <= table.rows.length; i++) {
-      const n = (row + i) % table.rows.length;
-      if (table.rows[n].some((v) => v.toLocaleLowerCase().includes(text))) {
-        $("find").setCustomValidity("");
-        mode(false);
-        select(n);
-        return;
+    function* search() {
+      for (let i = 1; i <= table.rows.length; i++) {
+        const n = (row + i) % table.rows.length;
+        if (
+          table.rows[n].some((value) =>
+            value.toLocaleLowerCase().includes(text),
+          )
+        )
+          return n;
+        if (i % 2048 === 0) yield i;
       }
+      return -1;
+    }
+    const n = await runJob(
+      tr("Finding a row", "행 검색 중"),
+      table.rows.length,
+      search(),
+      (message) => $("find").setCustomValidity(message),
+    );
+    if (n === null || table !== get().table) return;
+    if (n >= 0) {
+      $("find").setCustomValidity("");
+      mode(false);
+      select(n);
+      return;
     }
     $("find").setCustomValidity(
       tr("No matching row", "일치하는 행이 없습니다"),
@@ -139,25 +157,28 @@ export function sheet({ get, select, reset, preview }) {
   };
   $("find").oninput = () => $("find").setCustomValidity("");
   $("find").onkeydown = (e) => {
-    if (e.key === "Enter") $("findNext").click();
+    if (e.key === "Enter" && !e.isComposing && !e.repeat) {
+      // A progress dialog may take focus before the browser dispatches the default Enter action.
+      e.preventDefault();
+      $("findNext").click();
+    }
   };
   $("expand").onclick = () => {
     const target = $("full"),
-      data = preview(),
+      total = get().table.rows.length,
       size = 100;
-    if (!data) return;
-    let offset = 0;
+    let offset = Math.floor(get().row / size) * size;
     function page() {
+      const data = preview(offset, size);
+      if (!data) {
+        $("wide").close();
+        return false;
+      }
       const controls = document.createElement("div");
       controls.className = "bar pager";
       const info = document.createElement("span");
       info.textContent =
-        offset +
-        1 +
-        " – " +
-        Math.min(offset + size, data.rows.length) +
-        " / " +
-        data.rows.length;
+        offset + 1 + " – " + Math.min(offset + size, total) + " / " + total;
       const back = make(tr("Previous", "이전"), () => {
           offset -= size;
           page();
@@ -167,19 +188,20 @@ export function sheet({ get, select, reset, preview }) {
           page();
         });
       back.disabled = !offset;
-      next.disabled = offset + size >= data.rows.length;
+      next.disabled = offset + size >= total;
       controls.append(back, info, next);
       const view = grid(data.keys);
-      data.rows.slice(offset, offset + size).forEach((r, i) => {
+      data.rows.forEach((r, i) => {
         const line = view.tBodies[0].insertRow();
+        if (i + offset === get().row) line.className = "selected";
         line.insertCell().textContent = i + offset + 1;
         for (const v of r) line.insertCell().textContent = v;
       });
       target.replaceChildren(controls, view);
       target.scrollTop = 0;
+      return true;
     }
-    page();
-    $("wide").showModal();
+    if (page()) $("wide").showModal();
   };
   return { mode, paint };
 }

@@ -1,4 +1,6 @@
-import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
+import { archive } from "./archive.js";
+import { blocks, finish } from "./steps.js";
+import { unzipSync, strToU8, strFromU8 } from "fflate";
 import Papa from "papaparse";
 import { styleSheet, columnWidths } from "./sheet-style.js";
 const ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
@@ -19,37 +21,7 @@ function address(n) {
     name = String.fromCharCode(65 + ((n - 1) % 26)) + name;
   return name;
 }
-// Inline string cells preserve identifiers and prevent formulas from executing.
-export function workbook({ keys, rows }) {
-  if (keys.length > 16384 || rows.length >= 1048576)
-    bad("Excel sheet limit exceeded.");
-  const data = [keys, ...rows]
-    .map(
-      (row, i) =>
-        '<row r="' +
-        (i + 1) +
-        (i === 0 ? '" ht="28" customHeight="1">' : '">') +
-        row
-          .map((s, j) => {
-            if (s.length > 32767 || /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(s))
-              bad(
-                "Excel cannot store cell " + address(j) + (i + 1) + " as text.",
-              );
-            return (
-              '<c r="' +
-              address(j) +
-              (i + 1) +
-              '" s="' +
-              (i === 0 ? 1 : i % 2 ? 2 : 3) +
-              '" t="inlineStr"><is><t xml:space="preserve">' +
-              escapeXML(s) +
-              "</t></is></c>"
-            );
-          })
-          .join("") +
-        "</row>",
-    )
-    .join("");
+function parts() {
   const relation = (kind, target) =>
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' +
     rel +
@@ -58,7 +30,7 @@ export function workbook({ keys, rows }) {
     '" Target="' +
     target +
     '"/></Relationships>';
-  return zipSync({
+  return {
     "[Content_Types].xml": strToU8(
       '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     ),
@@ -79,19 +51,71 @@ export function workbook({ keys, rows }) {
       ),
     ),
     "xl/styles.xml": strToU8(styleSheet),
-    "xl/worksheets/sheet1.xml": strToU8(
-      '<worksheet xmlns="' +
-        ns +
-        '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultColWidth="20" defaultRowHeight="21"/>' +
-        columnWidths(keys, rows) +
-        "<sheetData>" +
-        data +
-        '</sheetData><autoFilter ref="A1:' +
-        address(keys.length - 1) +
-        (rows.length + 1) +
-        '"/></worksheet>',
-    ),
-  });
+  };
+}
+// Inline strings preserve identifiers and keep formula-like values inert.
+function rowXML(row, i) {
+  return (
+    '<row r="' +
+    (i + 1) +
+    (i === 0 ? '" ht="28" customHeight="1">' : '">') +
+    row
+      .map((s, j) => {
+        if (s.length > 32767 || /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(s))
+          bad("Excel cannot store cell " + address(j) + (i + 1) + " as text.");
+        return (
+          '<c r="' +
+          address(j) +
+          (i + 1) +
+          '" s="' +
+          (i === 0 ? 1 : i % 2 ? 2 : 3) +
+          '" t="inlineStr"><is><t xml:space="preserve">' +
+          escapeXML(s) +
+          "</t></is></c>"
+        );
+      })
+      .join("") +
+    "</row>"
+  );
+}
+export function* workbookSteps(table, spec, asBlob = false) {
+  const total = table.rows.length;
+  const zip = archive();
+  for (const [path, bytes] of Object.entries(parts()))
+    zip.entry(path).push(bytes, true);
+  const sheet = zip.entry("xl/worksheets/sheet1.xml");
+  for (const { keys, rows, offset } of blocks(table, spec)) {
+    if (keys.length > 16384 || total >= 1048576)
+      bad("Excel sheet limit exceeded.");
+    if (offset === 0)
+      sheet.push(
+        strToU8(
+          '<worksheet xmlns="' +
+            ns +
+            '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultColWidth="20" defaultRowHeight="21"/>' +
+            columnWidths(keys, rows) +
+            "<sheetData>" +
+            rowXML(keys, 0),
+        ),
+      );
+    const xml = rows.map((row, i) => rowXML(row, offset + i + 1)).join("");
+    sheet.push(strToU8(xml));
+    if (offset + rows.length === total)
+      sheet.push(
+        strToU8(
+          '</sheetData><autoFilter ref="A1:' +
+            address(keys.length - 1) +
+            (total + 1) +
+            '"/></worksheet>',
+        ),
+        true,
+      );
+    yield offset + rows.length;
+  }
+  return zip.finish(asBlob);
+}
+export function workbook(table) {
+  return finish(workbookSteps(table));
 }
 export async function openBook(file) {
   if (file.size > 16000000) bad("Use a workbook under 16 MB.");
