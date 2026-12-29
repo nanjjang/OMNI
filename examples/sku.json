@@ -1,0 +1,6 @@
+[
+  {
+    "name": "Code",
+    "template": "{{SKU|part:2:-}}"
+  }
+]

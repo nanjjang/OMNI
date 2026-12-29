@@ -59,6 +59,20 @@ for (const engine of [chromium, firefox, webkit]) {
       );
       await recipient.close();
     }
+    const pieces = await ctx.newPage();
+    await pieces.goto(base + "#pieces");
+    await pieces
+      .locator("#pieceTokens button")
+      .filter({ hasText: "NAVY" })
+      .click();
+    await pieces.locator('#pieceChoices input[value="part:-1:-"]').check();
+    await pieces.selectOption("#piecePost", "lower");
+    await pieces.click("#pieceApply");
+    assert.equal(
+      (await pieces.innerText("#out")).replaceAll("\r", ""),
+      "navy\nwhite\nxl\nink\noak",
+    );
+    await pieces.close();
     const fresh = await ctx.newPage();
     await fresh.goto(base);
     const chooser = fresh.waitForEvent("filechooser");
@@ -81,7 +95,7 @@ for (const engine of [chromium, firefox, webkit]) {
     console.log(
       engine.name(),
       browser.version(),
-      "shared URL and downloaded HTML replayed reordered Korean records offline, padded worksheet IDs preserved",
+      "shared URL and downloaded HTML replayed reordered Korean records offline, chained part selection and padded worksheet IDs preserved",
     );
   } finally {
     await browser.close();

@@ -8,6 +8,22 @@
 
 첫 주문의 출발지와 도착지가 모두 서울이면 어느 열을 써야 할지 알 수 없습니다. 한국어 예시에서 세 번째 주문의 **도착지**를 선택해 보세요. 화면에 `0003 → 부산`이 나타납니다.
 
+## 상품 코드에서 원하는 부분만 꺼내기
+
+[상품 코드 예시 열기](https://nanjjang.github.io/OMNI/#pieces) · [오프라인 미니 앱](https://github.com/nanjjang/OMNI/releases/download/v0.10.0/SKU-Code.html) · [예시 CSV](examples/products.csv)
+
+**일부 추출**에서 `KR-0042-NAVY`의 `0042`를 선택해 보세요. 첫 행만 보면 규칙 네 가지가 모두 같은 값을 내놓습니다. 다른 행을 보면 차이가 보입니다.
+
+| 원본 | 앞에서 두 번째 | 뒤에서 두 번째 | 4~7번째 글자 |
+| --- | --- | --- | --- |
+| KR-0042-NAVY | 0042 | 0042 | 0042 |
+| JP-10527-WHITE | 10527 | 10527 | 1052 |
+| UK-816-ICE-XL | 816 | ICE | 816- |
+
+직접 드래그하거나 아래 단추로 원하는 부분을 고르세요. 소문자 변환 등 후속 작업을 붙이고 새 열에 추가하거나, 현재 규칙을 바꾸거나, 커서 위치에 삽입할 수 있습니다. **모든 행에 적용**을 누르면 해당 열의 전체 값을 검사합니다. 구분자가 빠지거나 선택한 부분이 비어 있으면 문제가 생긴 행을 보여 줍니다.
+
+`{{SKU|part:2:-}}`는 하이픈 기준 두 번째 값입니다. `{{SKU|part:-1:-|lower}}`는 마지막 값을 소문자로 바꿉니다. 한 열 참조에 연산을 다섯 개까지 연결할 수 있고, 추출 예시는 한 줄 최대 8,192자입니다.
+
 ## QR 명찰과 인쇄용 라벨
 
 [방문자 명찰 예시](https://nanjjang.github.io/OMNI/#badges) · [한국어 26초 영상](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/OMNI-Print-ko.mp4) · [명찰 만들기 미니 앱](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.html) · [A4 인쇄 예시](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.pdf)

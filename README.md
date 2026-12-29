@@ -14,6 +14,24 @@ Suppose a parcel starts and ends in Seoul. Typing `0001 → Seoul` leaves two pl
 
 No sign-in, model download or API key is required. Data processing runs on your device. Check your rules before sharing. The name, field names and literal parts of a recipe can contain sensitive text.
 
+## Keep the right part of a code
+
+[![Highlight 0042 in a product code and compare the results of four rules](docs/pieces.png)](https://nanjjang.github.io/OMNI/#pieces)
+
+[Try product codes](https://nanjjang.github.io/OMNI/#pieces) · [Download the SKU tool](https://github.com/nanjjang/OMNI/releases/download/v0.10.0/SKU-Code.html) · [Sample CSV](examples/products.csv) · [Recipe](examples/sku.json)
+
+**Pick part** lets you highlight `0042` in `KR-0042-NAVY`. Four rules can agree on that one cell. Compare their results on a different row before choosing.
+
+| Input | Second part from the left | Second from the right | Positions 4–7 |
+| --- | --- | --- | --- |
+| KR-0042-NAVY | 0042 | 0042 | 0042 |
+| JP-10527-WHITE | 10527 | 10527 | 1052 |
+| UK-816-ICE-XL | 816 | ICE | 816- |
+
+Select a field, highlight text or tap a suggested part, and choose a rule. Optionally change the case, trim spaces or encode the value. Add a new column, replace the active rule or insert it at the cursor. The preview samples up to five rows. **Apply to all rows** checks the proposed column against the entire table. An unavailable part stops the operation and identifies the record.
+
+The editable rule `{{SKU|part:2:-}}` reads the second hyphen-separated part. Use `{{SKU|part:-1:-|lower}}` for the final part in lowercase. `number:1` reads the first group of Unicode numbers, `word:1` reads a group of letters and marks, and `take:4:4` reads four Unicode code points starting at position four. You can chain up to five operations. Part selection requires a separator and a nonempty part. The picker uses a single-line example up to 8,192 UTF-16 code units long.
+
 ## Print QR badges from a guest list
 
 [![Print Studio showing a badge and its output field assignments](docs/print-studio.png)](https://nanjjang.github.io/OMNI/#badges)
@@ -136,7 +154,7 @@ If both origin and destination are NY, type **To NY**. OMNI looks for a row wher
 
 - Table input includes UTF-8 CSV, TSV, simple Markdown tables, JSON Lines or JSON objects. Use unique headers without braces or pipes. All values become text. Missing and null values become empty strings. Nested JSON is compacted.
 - Source tables and projected values are limited to two million cells and 32 million characters each. Split large jobs that need more than eight million substitutions. The preview shows a page and exports validate the full output.
-- Inference matches the longest known example value (at least two UTF-16 code units). It tries raw, upper, lower, trim, slug, url, digits, domain, user, first and last. Ties across columns require manual review. The first matching operation wins within a column. Check the preview, especially for coincidental matches and constants.
+- Inference matches the longest known example value (at least two UTF-16 code units). It tries raw, upper, lower, trim, slug, url, digits, domain, user, first and last, plus common combinations with upper and lower. Ties across columns require manual review. The first matching operation wins within a column. Check the preview, especially for coincidental matches and constants.
 - Recipes include literal text and headers. Check the export dialog for private content. Only open HTML files from trusted sources. Data is processed in browser memory. No telemetry.
 - CSV and TSV prefix formula-like values with an apostrophe. Text and Markdown are unescaped for spreadsheet formulas. Review before pasting. Use JSON for exact strings.
 - This is a local table transformer. System-wide paste interception and arbitrary file conversion are outside this release.
@@ -163,5 +181,5 @@ For Excel and image verification, install Pillow and openpyxl, then run `node ve
 
 See [contribution notes](CONTRIBUTING.md) and [data handling](SECURITY.md). Contributions welcome. Include an example input, expected output and one case where your rule should decline to infer. Use synthetic data in reports.
 
-MIT © nanjjang and OMNI contributors. See NOTICE for Papa Parse, fflate, Lucide, Manrope and JetBrains Mono terms.
+MIT © nanjjang and OMNI contributors. See NOTICE for Papa Parse, fflate, uqr, Lucide, Manrope and JetBrains Mono terms.
 
