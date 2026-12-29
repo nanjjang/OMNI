@@ -9,6 +9,7 @@ Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/inde
 | Find a rule across examples or complete a column | teaching.js, disagree.js, completion.js, teach-ui.js, teach-panel.js, origins.js |
 | Interpret an input or learn a rule | engine.js, audit.js, inspector.js |
 | Keep the workspace responsive on large tables | bulk-input.js, steps.js, job.js, archive.js |
+| Fill or append a sheet in a copy of an Excel workbook | workbook-parts.js, workbook-copy.js, workbook-ui.js, xlsx.js |
 | Add a table or image conversion | graph.js, batch.js, xlsx.js, image.js |
 | Review and reconcile files | compare.js, compare-ui.js |
 | Extract repeated text and export reusable tools | extract.js, extract-ui.js, recipe.js, tool.js |
@@ -28,6 +29,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - Run `node verify-extract.js` for a full round trip from sample lines through browser, saved recipe, offline tool, CLI and ZIP conversion.
 - Run `node verify-encoding.js` for a mixed-encoding batch, two versions of a Korean CSV, a corrupt byte past the preview and the exported Node and HTML tools. Pass firefox or webkit to verify another engine.
 - Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.
+- Run `node verify-workbook.js` with openpyxl and Pillow. It imports a two-sheet workbook, fills blank labels, appends a separate sheet and checks formatting, untouched ZIP members, original cell addresses and hidden-sheet handling. Pass a base URL and optionally firefox or webkit to repeat the round trip.
 - Run `node verify-review.js` with openpyxl for compound keys, filtered paging and selective workbook exports. It checks the portable changes file against a reordered source, a newer unrelated edit and stale values.
 - With Pillow and openpyxl installed, run `node verify-media.js` to open generated spreadsheets, inspect ZIP outputs and measure the encoded image.
 - Run `node verify-inspector.js` to locate, repair and recheck a late flag after a thousand duplicates. Run `node verify-large.js` with openpyxl to cancel a live workbook export and compare every row of the retry.

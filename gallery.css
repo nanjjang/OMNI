@@ -78,7 +78,11 @@
 }
 #starters button {
   min-width: 0;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  align-items: stretch;
+  gap: 0;
   text-align: left;
   line-height: 1.4;
   padding: 0;
@@ -346,50 +350,5 @@
   }
   .tileCopy small {
     font-size: 0.71rem;
-  }
-}
-
-#starters button:is([data-starter="teach"], [data-starter="review"]) {
-  display: flex;
-  align-items: center;
-  text-align: left;
-  justify-content: flex-start;
-  gap: 0;
-  background: linear-gradient(130deg, var(--paper), var(--soft));
-}
-#starters button:is([data-starter="teach"], [data-starter="review"]) .tileArt {
-  flex: none;
-  width: 42%;
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-}
-#starters button:is([data-starter="teach"], [data-starter="review"]) .tileCopy {
-  justify-content: center;
-  min-height: 114px;
-  padding: 15px;
-}
-@media (min-width: 836px) {
-  #starters {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  #starters button {
-    grid-column: span 2;
-  }
-  #starters button:is([data-starter="teach"], [data-starter="review"]) {
-    grid-column: span 3;
-  }
-}
-@media (max-width: 835px) {
-  #starters
-    button:is([data-starter="teach"], [data-starter="review"])
-    .tileArt {
-    width: 37%;
-  }
-  #starters
-    button:is([data-starter="teach"], [data-starter="review"])
-    .tileCopy {
-    padding: 11px;
-    min-height: 96px;
   }
 }

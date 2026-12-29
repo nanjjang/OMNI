@@ -38,9 +38,24 @@ node omni-cli.mjs label-rule.json xlsx labels.csv completed.xlsx
 
 Omit the recipe filename to inspect candidates. The summary may include private literals and candidate answers. An ambiguous or limited search returns exit code 2 and creates no recipe. Enter another answer in the suggested row and try again. Existing output files are protected.
 
+## Fill eight cells without rebuilding a workbook
+
+[Try the workbook](https://nanjjang.github.io/OMNI/#dispatch) · [Download the original XLSX](examples/OMNI-Dispatch.xlsx) · [Completed copy](https://github.com/nanjjang/OMNI/releases/download/v0.16.0/OMNI-Dispatch-filled.xlsx)
+
+[![Preview the cells in the Dispatch sheet before saving a copy](docs/workbook.png)](https://nanjjang.github.io/OMNI/#dispatch)
+
+The example is a real workbook with two sheets. Four labels already exist. **Fill blanks** writes eight text values in `Dispatch!E6:E13`, including `#0004 / 부산`. The desk directory on the Pickup sheet, styled cells, numeric quantities and text order IDs stay intact.
+
+1. Import the original workbook and choose **Dispatch**. Select **Find rule**, review the four existing answers, then **Apply rule**.
+2. In Output, choose **Save a workbook copy**. Step through the exact cell addresses. If an existing answer disagrees or a proposed value is empty, OMNI blocks the entire fill.
+3. For a different result, choose **Add a sheet**. All output columns go into a new sheet as text. Existing worksheets keep their original bytes.
+4. Check the sheet count and confirm that you trust the file before downloading. A copy retains hidden sheets, other formulas and metadata. Recalculate formulas in your spreadsheet application. For a clean values-only workbook, choose **Excel**.
+
+Use ordinary XLSX files up to 16 MB. Import reads up to 32 MB of expanded worksheet data and 500,000 cells. A full copy supports 48 MB expanded across up to 4,096 entries. Macros, external links and some specialized parts block full copies. Formulas in other sheets, protection on the target sheet, hidden cells, merges and data validation can block fills. Editing source records detaches the workbook. Import the original again to create a copy.
+
 ## Start with a real task
 
-[![The gallery offers eight interactive tasks and reusable rules](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
+[![The gallery offers nine interactive tasks and reusable rules](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
 
 [Find a rule](https://nanjjang.github.io/OMNI/#teach) · [Review two tables](https://nanjjang.github.io/OMNI/#review) · [Make badges](https://nanjjang.github.io/OMNI/#badges) · [Pick an ID](https://nanjjang.github.io/OMNI/#pieces) · [Split text](https://nanjjang.github.io/OMNI/#messages) · [Choose a city](https://nanjjang.github.io/OMNI/#routes) · [Match columns](https://nanjjang.github.io/OMNI/#match) · [Find duplicates](https://nanjjang.github.io/OMNI/#duplicates)
 
@@ -237,7 +252,7 @@ Columns are estimated from whitespace. To override the layout, click between col
 
 ## More local tools
 
-- Drop **XLSX** to choose a visible worksheet. The same picker works in Compare. Batch takes an exact sheet name or defaults to each workbook’s first visible worksheet. A missing named sheet cancels the archive. Simple integer masks such as `00000` preserve leading zeros. Other cells use raw values, including serial dates. Formulas and error cells on the chosen sheet block import. Excel export uses text cells, frozen headers, filters, alternating row colors and fitted column widths. Original styling is discarded.
+- Drop **XLSX** to choose a visible worksheet. The same picker works in Compare. Batch takes an exact sheet name or defaults to each workbook’s first visible worksheet. A missing named sheet cancels the archive. Simple integer masks such as `00000` preserve leading zeros. Other cells use raw values, including serial dates. Formulas and error cells on the chosen sheet block import. Excel export uses text cells, frozen headers, filters, alternating row colors and fitted column widths. Use **Save a workbook copy** to retain the original sheets and styling.
 - **Image fit** accepts a pasted or dropped PNG, JPEG or WebP. Enter a KiB limit. OMNI tries quality settings, then reduces dimensions if needed. Output is still WebP or JPEG. Animation and metadata are discarded.
 - Use **Reset rules** to return to the input columns. The live preview covers a window of 150 rows or 16,000 characters. Download and copy use all records.
 
@@ -286,7 +301,7 @@ Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/index.html`. Ru
 
 Save a recipe from the app and run `node cli.js recipe.json json < data.csv` in a shell with input redirection.
 
-For Excel and image verification, install Pillow and openpyxl, then run `node verify-media.js`. Build the Windows companion with .NET 10 using `dotnet publish windows/Omni.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`. Put omni.html from the web build beside the EXE. With Korean OCR installed, use `python windows/verify.py path/to/OMNI-Lens.exe` to compare all cells of a synthetic table.
+For Excel and image verification, install Pillow and openpyxl, then run `node verify-media.js` and `node verify-workbook.js`. Build the Windows companion with .NET 10 using `dotnet publish windows/Omni.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`. Put omni.html from the web build beside the EXE. With Korean OCR installed, use `python windows/verify.py path/to/OMNI-Lens.exe` to compare all cells of a synthetic table.
 
 See [contribution notes](CONTRIBUTING.md) and [data handling](SECURITY.md). Contributions welcome. Include an example input, expected output and one case where your rule should decline to infer. Use synthetic data in reports.
 

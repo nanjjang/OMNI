@@ -40,6 +40,7 @@ export function studio({ button }) {
       "download",
       "copy",
       "excel",
+      "copyBook",
       "blank",
       "offlineOpen",
       "night",

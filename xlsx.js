@@ -3,8 +3,8 @@ import { blocks, finish } from "./steps.js";
 import { unzipSync, strToU8, strFromU8 } from "fflate";
 import Papa from "papaparse";
 import { styleSheet, columnWidths } from "./sheet-style.js";
-const ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
-const rel =
+export const ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+export const rel =
   "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const bad = (m) => {
   throw Error(m);
@@ -15,7 +15,7 @@ const escapeXML = (s) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/\r/g, "&#13;");
-function address(n) {
+export function address(n) {
   let name = "";
   for (n++; n; n = Math.floor((n - 1) / 26))
     name = String.fromCharCode(65 + ((n - 1) % 26)) + name;
@@ -54,36 +54,46 @@ function parts() {
   };
 }
 // Inline strings preserve identifiers and keep formula-like values inert.
-function rowXML(row, i) {
+export function cellText(s, position) {
+  if (
+    s.length > 32767 ||
+    /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/.test(s) ||
+    s.isWellFormed?.() === false
+  )
+    bad("Excel cannot store cell " + position + " as text.");
+  return escapeXML(s);
+}
+export function rowXML(row, i, plain = false) {
   return (
     '<row r="' +
     (i + 1) +
     (i === 0 ? '" ht="28" customHeight="1">' : '">') +
     row
       .map((s, j) => {
-        if (s.length > 32767 || /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(s))
-          bad("Excel cannot store cell " + address(j) + (i + 1) + " as text.");
+        const position = address(j) + (i + 1);
+        const style = plain ? "" : ' s="' + (i === 0 ? 1 : i % 2 ? 2 : 3) + '"';
+        const text =
+          '<t xml:space="preserve">' + cellText(s, position) + "</t>";
+        const content =
+          plain && i === 0
+            ? '<r><rPr><b/><color rgb="FF40399D"/></rPr>' + text + "</r>"
+            : text;
         return (
           '<c r="' +
-          address(j) +
-          (i + 1) +
-          '" s="' +
-          (i === 0 ? 1 : i % 2 ? 2 : 3) +
-          '" t="inlineStr"><is><t xml:space="preserve">' +
-          escapeXML(s) +
-          "</t></is></c>"
+          position +
+          '"' +
+          style +
+          ' t="inlineStr"><is>' +
+          content +
+          "</is></c>"
         );
       })
       .join("") +
     "</row>"
   );
 }
-export function* workbookSteps(table, spec, asBlob = false) {
+export function* writeWorksheet(sheet, table, spec, plain = false) {
   const total = table.rows.length;
-  const zip = archive();
-  for (const [path, bytes] of Object.entries(parts()))
-    zip.entry(path).push(bytes, true);
-  const sheet = zip.entry("xl/worksheets/sheet1.xml");
   for (const { keys, rows, offset } of blocks(table, spec)) {
     if (keys.length > 16384 || total >= 1048576)
       bad("Excel sheet limit exceeded.");
@@ -95,10 +105,12 @@ export function* workbookSteps(table, spec, asBlob = false) {
             '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultColWidth="20" defaultRowHeight="21"/>' +
             columnWidths(keys, rows) +
             "<sheetData>" +
-            rowXML(keys, 0),
+            rowXML(keys, 0, plain),
         ),
       );
-    const xml = rows.map((row, i) => rowXML(row, offset + i + 1)).join("");
+    const xml = rows
+      .map((row, i) => rowXML(row, offset + i + 1, plain))
+      .join("");
     sheet.push(strToU8(xml));
     if (offset + rows.length === total)
       sheet.push(
@@ -112,6 +124,12 @@ export function* workbookSteps(table, spec, asBlob = false) {
       );
     yield offset + rows.length;
   }
+}
+export function* workbookSteps(table, spec, asBlob = false) {
+  const zip = archive();
+  for (const [path, bytes] of Object.entries(parts()))
+    zip.entry(path).push(bytes, true);
+  yield* writeWorksheet(zip.entry("xl/worksheets/sheet1.xml"), table, spec);
   return zip.finish(asBlob);
 }
 export function workbook(table) {
@@ -120,7 +138,8 @@ export function workbook(table) {
 export async function openBook(file) {
   if (file.size > 16000000) bad("Use a workbook under 16 MB.");
   let size = 0;
-  const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const entries = unzipSync(bytes, {
     filter(entry) {
       if (
         !/^xl\/(worksheets\/[^/]+\.xml|sharedStrings\.xml|styles\.xml|workbook\.xml|_rels\/workbook\.xml\.rels)$/.test(
@@ -143,7 +162,8 @@ export async function openBook(file) {
   }
   const tags = (node, tag) => Array.from(node.getElementsByTagNameNS("*", tag));
   const relations = tags(xml("xl/_rels/workbook.xml.rels"), "Relationship");
-  const sheets = tags(xml("xl/workbook.xml"), "sheet")
+  const allSheets = tags(xml("xl/workbook.xml"), "sheet");
+  const sheets = allSheets
     .filter(
       (s) => !s.hasAttribute("state") || s.getAttribute("state") === "visible",
     )
@@ -235,6 +255,15 @@ export async function openBook(file) {
     return {
       name: sheet.name,
       padded,
+      original: {
+        bytes,
+        filename: file.name,
+        path: sheet.path,
+        sheet: sheet.name,
+        sheets: allSheets.map((s) => s.getAttribute("name")),
+        visible: sheets.map((s) => s.name),
+        hidden: allSheets.length - sheets.length,
+      },
       count: sheets.length,
       csv: Papa.unparse(
         rows.map((r) => Array.from({ length: width }, (_, i) => r[i] ?? "")),

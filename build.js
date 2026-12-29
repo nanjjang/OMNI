@@ -11,6 +11,9 @@ if (!server.includes('"__OMNI_EMBEDDED_RECIPE__"'))
 const js = (
   await build({
     define: {
+      __OMNI_DISPATCH__: JSON.stringify(
+        read("examples/OMNI-Dispatch.xlsx").toString("base64"),
+      ),
       __OMNI_RUNTIME__: JSON.stringify(
         Buffer.from(deflateSync(strToU8(server), { level: 9 })).toString(
           "base64",
@@ -46,7 +49,8 @@ writeFileSync(
         text("offline.css") +
         text("encoding.css") +
         text("compare.css") +
-        text("teach.css"),
+        text("teach.css") +
+        text("workbook.css"),
     )
     .replace(
       "/*APP*/",

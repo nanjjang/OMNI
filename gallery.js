@@ -73,6 +73,13 @@ const starters = [
     "예시 두 개로 시작해 헷갈리는 행의 답을 골라요.",
   ],
   [
+    "dispatch",
+    "Fill an Excel workbook",
+    "엑셀 빈칸 채우기",
+    "Keep the other sheets, styles and order IDs.",
+    "다른 시트와 서식, 주문번호를 그대로 유지해요.",
+  ],
+  [
     "review",
     "Review two spreadsheets",
     "두 표의 변경 사항 검토",

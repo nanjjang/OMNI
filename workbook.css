@@ -1,0 +1,411 @@
+.wbStrip,
+.wbFile,
+.wbFoot small,
+.wbModes,
+.wbRoute,
+.wbName,
+#wbSheets {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wbStrip {
+  padding: 10px 20px;
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+.wbStrip > svg {
+  color: var(--accent);
+  width: 22px;
+  height: 22px;
+}
+.wbStrip > div,
+.wbFile > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.wbStrip b,
+.wbStrip small,
+.wbFile small,
+.wbFile b {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.wbStrip b {
+  font-size: 0.84rem;
+}
+.wbStrip small {
+  font-size: 0.76rem;
+}
+#copyBook {
+  background: var(--tint);
+  border-color: var(--stroke);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+#copyBook:hover {
+  background: var(--paper);
+}
+#copyDialog {
+  width: min(758px, 96vw);
+  max-height: 94dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+  scroll-padding: 74px 0;
+}
+#copyDialog > * {
+  margin: 0;
+}
+.wbTop,
+.wbFoot {
+  position: sticky;
+  padding: 16px 24px;
+  z-index: 1;
+  background: var(--paper);
+}
+.wbTop {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.wbTop h2 {
+  font-size: 1.16rem;
+}
+.wbBody {
+  padding: 20px 24px 18px;
+}
+.wbFile {
+  gap: 13px;
+  flex-wrap: wrap;
+}
+.wbEmblem {
+  background: #c9f7e7;
+  color: #096a51;
+  width: 44px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  flex: none;
+}
+.wbEmblem .icon {
+  width: 26px;
+  height: 26px;
+}
+.wbFile b {
+  font-size: 1.01rem;
+  font-weight: 810;
+  letter-spacing: -0.025em;
+}
+.wbFile small {
+  color: var(--muted);
+  font-size: 0.783rem;
+}
+#wbSheets {
+  gap: 3px;
+  border-bottom: 1px solid var(--line);
+  max-width: 52%;
+  overflow: auto;
+}
+#wbSheets > span {
+  padding: 7px 11px;
+  max-width: 144px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 8px 8px 0 0;
+  color: var(--muted);
+  background: var(--soft);
+  border-bottom: 2px solid var(--line);
+}
+#wbSheets .wbSelected {
+  color: var(--accent);
+  background: var(--tint);
+  border-bottom-color: var(--accent);
+  font-weight: 800;
+}
+.wbModes {
+  margin: 22px 0 17px;
+  gap: 4px;
+  padding: 4px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.wbModes button {
+  flex: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.wbModes button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: 0 2px 5px #0b0e2c0d;
+}
+.wbRoute,
+.wbName {
+  gap: 18px;
+}
+#copyDialog label {
+  min-width: 0;
+  flex: 1;
+  font-size: 0.78rem;
+  font-weight: 715;
+}
+#copyDialog select,
+#wbNew {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+  min-height: 40px;
+  padding: 7px 10px;
+  text-overflow: ellipsis;
+  font-weight: 620;
+  font-size: 0.9rem;
+}
+.wbRoute > svg {
+  margin-top: 20px;
+  color: var(--accent);
+}
+.wbName p {
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: var(--muted);
+  flex: 1;
+  margin: 18px 0 0;
+  text-wrap: pretty;
+}
+.wbCounts {
+  margin: 17px 0 8px;
+  gap: 6px;
+  min-height: 34px;
+}
+.wbCounts strong {
+  font-size: 0.88rem;
+  letter-spacing: -0.02em;
+  flex: 1;
+}
+#wbPage {
+  color: var(--muted);
+  font: 550 0.75rem var(--mono);
+}
+#wbPrev,
+#wbNext {
+  width: 31px;
+  min-height: 31px;
+  padding: 0;
+}
+#wbPrev .icon,
+#wbNext .icon {
+  width: 15px;
+  height: 15px;
+}
+#wbGrid {
+  overflow: auto;
+  max-height: 295px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  scrollbar-width: thin;
+}
+#wbGrid table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.81rem;
+}
+#wbGrid th,
+#wbGrid td {
+  padding: 8px 14px;
+  text-align: left;
+  max-width: 25rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#wbGrid th {
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  background: var(--soft);
+}
+#wbGrid td {
+  font-family: var(--mono);
+  border-top: 1px solid var(--line);
+}
+#wbGrid.wbChanges td:first-child {
+  color: var(--accent);
+  width: 16%;
+  font-weight: 700;
+}
+#wbGrid.wbChanges td:nth-child(2) {
+  color: var(--muted);
+  width: 28%;
+}
+#wbGrid.wbChanges td:last-child {
+  color: var(--accent);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--tint) 68%, var(--paper));
+}
+#wbIssue:empty,
+#wbGrid:empty {
+  display: none;
+}
+#wbIssue:not(:empty),
+#wbFormula {
+  font-size: 0.86rem;
+  color: var(--err);
+  padding: 13px 15px;
+  background: color-mix(in srgb, var(--err) 7%, var(--paper));
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+#wbFormula {
+  margin: 10px 0 0;
+}
+#copyDialog .wbConsent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 17px 0 0;
+  cursor: pointer;
+  line-height: 1.45;
+  font-size: 0.81rem;
+  font-weight: 580;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#wbConsent {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  accent-color: var(--solid);
+}
+.wbFoot {
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+}
+.wbFoot small {
+  gap: 7px;
+}
+.wbFoot .icon {
+  flex-shrink: 0;
+}
+#wbSave {
+  padding: 10px 17px;
+  min-height: 42px;
+  font-size: 0.86rem;
+}
+@media (max-width: 640px) {
+  .wbStrip {
+    padding: 10px 13px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .wbStrip > div {
+    min-width: min(100%, 150px);
+  }
+  .wbStrip > svg {
+    display: none;
+  }
+  #copyBook {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .wbTop,
+  .wbFoot {
+    padding: 12px 16px;
+  }
+  .wbTop h2 {
+    font-size: 1rem;
+  }
+  .wbBody {
+    padding: 14px 16px;
+  }
+  #wbSheets {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  #wbSheets > span {
+    font-size: 0.73rem;
+    padding: 4px 9px;
+  }
+  .wbModes {
+    margin: 13px 0 12px;
+  }
+  .wbModes button {
+    padding: 5px;
+    gap: 5px;
+    font-size: 0.8rem;
+  }
+  .wbRoute,
+  .wbName {
+    gap: 8px;
+  }
+  .wbName {
+    display: block;
+  }
+  .wbName p {
+    margin: 6px 0 0;
+  }
+  .wbCounts {
+    margin-top: 10px;
+  }
+  .wbCounts strong {
+    flex-basis: 100%;
+    font-size: 0.83rem;
+  }
+  #wbPage {
+    margin-right: auto;
+  }
+  #wbGrid th,
+  #wbGrid td {
+    padding: 7px 9px;
+    font-size: 0.75rem;
+  }
+  #wbGrid:not(.wbChanges) td {
+    min-width: 92px;
+  }
+  #wbGrid.wbChanges td:nth-child(2) {
+    width: 24%;
+  }
+  .wbFoot small {
+    display: none;
+  }
+  #wbSave {
+    width: 100%;
+  }
+}
+@media (max-width: 375px) {
+  .wbTop,
+  .wbBody,
+  .wbFoot {
+    padding-inline: 11px;
+  }
+  .wbModes button .icon {
+    display: none;
+  }
+  .wbModes button {
+    font-size: 0.77rem;
+  }
+  .wbRoute {
+    gap: 5px;
+  }
+  .wbTop h2 {
+    font-size: 0.94rem;
+    gap: 5px;
+  }
+  #copyDialog select {
+    padding-inline: 5px;
+    font-size: 0.81rem;
+  }
+}

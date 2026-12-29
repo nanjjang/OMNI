@@ -1,3 +1,5 @@
+import { workbookStudio } from "./workbook-ui.js";
+import { inferColumn } from "./completion.js";
 import { teachByExample } from "./teach-ui.js";
 import { isChangeFile } from "./changes.js";
 import { inflateSync, strFromU8 } from "fflate";
@@ -32,7 +34,7 @@ import { piecePicker } from "./piece-ui.js";
 import { runJob, jobMessage } from "./job.js";
 import { initLocale, tr } from "./locale.js";
 import { convertFiles } from "./batch.js";
-import { workbookSteps } from "./xlsx.js";
+import { openBook, workbookSteps } from "./xlsx.js";
 import { chooseSheet } from "./sheet-picker.js";
 import { compress } from "./image.js";
 import { solve, learn, render, ops, project, output } from "./engine.js";
@@ -139,8 +141,18 @@ function forgetExamples() {
     }
   }
 }
-let fileRevision = 0;
+let fileRevision = 0,
+  primaryBook = null;
+const copies = workbookStudio({
+  get: () => ({
+    book: !input && primaryBook?.table === table ? primaryBook : null,
+    columns: table ? rules() : [],
+  }),
+  download,
+});
 function newSource() {
+  primaryBook = null;
+  copies.refresh(false);
   $("changeEncoding").onclick = null;
   $("changeEncoding").hidden = true;
   $("book").textContent = "";
@@ -307,6 +319,7 @@ function draw() {
     "expand",
   ])
     $(id).disabled = result === null;
+  copies.refresh(result !== null);
   $("hint").textContent =
     (col().conflicts?.length
       ? tr(
@@ -550,6 +563,7 @@ function sample(i) {
   gridView.mode(false);
 }
 const sampleLaunchers = {
+  dispatch: dispatchDemo,
   teach: teachDemo,
   review: reviewDemo,
   badges: badgeDemo,
@@ -850,6 +864,10 @@ async function openFile(file, isRecipe = false, current) {
       resetSample();
       row = 0;
       source();
+      if (book && table) {
+        primaryBook = { ...book.original, table };
+        copies.refresh(result !== null);
+      }
       gridView.mode(!table);
     }
   } catch (e) {
@@ -1466,6 +1484,40 @@ const teacher = teachByExample({
     $("out").scrollIntoView({ block: "nearest" });
   },
 });
+async function dispatchDemo() {
+  const revision = ++fileRevision;
+  try {
+    const bytes = Uint8Array.from(atob(__OMNI_DISPATCH__), (ch) =>
+      ch.charCodeAt(0),
+    );
+    const data = await openBook(new File([bytes], "OMNI-Dispatch.xlsx"));
+    if (revision !== fileRevision || document.querySelector("dialog[open]"))
+      return;
+    const sheet = data.select("Dispatch");
+    const sourceTable = readSource(sheet.csv, null);
+    const { recipe } = inferColumn(sourceTable, "Label");
+    if (!recipe) throw Error("Review examples in Dispatch.");
+    newSource();
+    input = null;
+    fresh = false;
+    row = 0;
+    $("raw").value = sheet.csv;
+    $("book").textContent = tr(
+      "Sheet Dispatch · original workbook",
+      "Dispatch 시트 · 원본 통합 문서",
+    );
+    spec = recipe;
+    active = spec.findIndex((c) => c.name === "Label");
+    $("format").value = "csv";
+    source();
+    primaryBook = { ...sheet.original, table };
+    copies.refresh(result !== null);
+    gridView.mode(false);
+    copies.open();
+  } catch (error) {
+    showError(jobMessage(error), error);
+  }
+}
 function teachDemo() {
   newSource();
   input = null;
