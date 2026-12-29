@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { intake, stageTransfer } from "../intake.js";
+import { intake, stageTransfer, sourceCell, replaceCell } from "../intake.js";
 import { readSource } from "../recipe.js";
 
 function replay(input, options) {
@@ -64,4 +64,25 @@ test("A repeated labelled line reopens as a rule, refuses an ambiguous extra sep
     () => intake(source + "\nOrder=099 | Item=Tray | Qty=4 | Qty=5"),
     /3/,
   );
+});
+
+test("Changing a repeated value updates just the chosen label, keeping spacing, reordered fields, Unicode and trailing blank lines", () => {
+  const input =
+    "\uFEFF구역: 🟡 서울\n도시： 서울\n코드=0007\n\n\n코드=0008\n   도시 : 서울\n구역: 서울\n\n";
+  const plan = intake(input);
+  const cell = sourceCell(plan, 1, 1);
+  assert.equal(cell.line, 7);
+  const changed = replaceCell(plan, 1, 1, "부산");
+  assert.equal(changed.source, input.replace("도시 : 서울", "도시 : 부산"));
+  assert.deepEqual(replay(changed.source).rows, [
+    ["🟡 서울", "서울", "0007"],
+    ["서울", "부산", "0008"],
+  ]);
+  assert.throws(() => replaceCell(plan, 0, 2, " 009"), /structure/);
+  const messages = intake("\nFrom=서울 | To=서울\n\nFrom=서울 | To=서울\n");
+  assert.equal(
+    replaceCell(messages, 1, 1, "부산").source,
+    "\nFrom=서울 | To=서울\n\nFrom=서울 | To=부산\n",
+  );
+  assert.throws(() => replaceCell(messages, 1, 1, "부산 | To=전주"));
 });

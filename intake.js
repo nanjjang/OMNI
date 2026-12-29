@@ -18,7 +18,7 @@ const nameAt = (i) => tr("Field ", "열 ") + (i + 1);
 
 // Explicit group boundaries prevent two partial reservations being
 // silently combined. Repeated values are legal. Repeated keys are not.
-export function cards(lines) {
+export function cards(lines, locations = []) {
   const keys = [],
     rows = [];
   let first = 0;
@@ -40,7 +40,8 @@ export function cards(lines) {
           "’ 항목이 없어요. 비워 두려면 항목 이름만 적으세요.",
       );
     limits(rows.length + 1, keys.length);
-    rows.push(keys.map((k) => values.get(k)));
+    rows.push(keys.map((k) => values.get(k).value));
+    locations.push(keys.map((k) => values.get(k).index));
     values.clear();
   }
   for (const [index, line] of lines.entries()) {
@@ -78,7 +79,7 @@ export function cards(lines) {
           key +
           "’이 있어요. 카드마다 같은 항목 이름을 쓰세요.",
       );
-    values.set(key, match[2]);
+    values.set(key, { value: match[2], index });
     limits(1, values.size);
   }
   end();
@@ -179,7 +180,8 @@ export function intake(input, { kind = "auto", header = null } = {}) {
       "Paste up to two million characters or use Import.",
       "200만 자 이내로 붙여 넣거나 파일로 여세요.",
     );
-  const text = input
+  const source = input.replace(/\r\n?/g, "\n");
+  const text = source
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n")
     .replace(/\n+$/, "");
@@ -208,10 +210,13 @@ export function intake(input, { kind = "auto", header = null } = {}) {
   let table,
     rule = null,
     first = null;
-  if (kind === "cards") table = cards(lines);
+  const records = [];
+  if (kind === "cards") table = cards(lines, records);
   else if (kind === "messages") {
     rule = labels;
     table = readNamed(text, rule);
+    for (const [i, line] of lines.entries())
+      if (line.trim()) records.push(Array(table.keys.length).fill(i));
   } else if (kind === "json") {
     if (!/^\s*[\[{]/.test(text))
       error(
@@ -238,7 +243,25 @@ export function intake(input, { kind = "auto", header = null } = {}) {
     first = parsed.header;
   }
   limits(table.rows.length, table.keys.length);
-  return { text, kind, table, header: first, rule };
+  let starts = null;
+  if (records.length) {
+    let start = source.startsWith("\uFEFF") ? 1 : 0;
+    starts = lines.map((line) => {
+      const pos = start;
+      start += line.length + 1;
+      return pos;
+    });
+  }
+  return {
+    text,
+    kind,
+    table,
+    header: first,
+    rule,
+    source,
+    lines: records.length ? records : null,
+    starts,
+  };
 }
 
 // Commit exactly the previewed cells. A candidate that would be read
@@ -260,4 +283,67 @@ export function stageTransfer(plan) {
       "모든 셀을 그대로 옮길 수 없어요. 엑셀로 저장해 주세요.",
     );
   return { raw, pattern: null };
+}
+
+// Coordinates are UTF-16 offsets in the actual textarea. Determine them
+// from the parse, never from indexOf(value), which is ambiguous for repeats.
+export function sourceCell(plan, row, column) {
+  const idx = plan.lines?.[row]?.[column];
+  const value = plan.table.rows[row]?.[column];
+  if (idx == null || value == null)
+    throw Error("This field cannot be located.");
+  const a = plan.starts[idx];
+  const endOfLine = plan.source.indexOf("\n", a);
+  const b = endOfLine === -1 ? plan.source.length : endOfLine;
+  const start =
+    plan.kind === "cards"
+      ? b - value.length
+      : a +
+        plan.rule.literals[0].length +
+        plan.table.rows[row]
+          .slice(0, column)
+          .reduce(
+            (total, item, i) =>
+              total + item.length + plan.rule.literals[i + 1].length,
+            0,
+          );
+  const end = start + value.length;
+  if (plan.source.slice(start, end) !== value)
+    throw Error("The text no longer matches this cell.");
+  return {
+    line: idx + 1,
+    start,
+    end,
+    left: plan.source.slice(a, start),
+    right: plan.source.slice(end, b),
+    value,
+  };
+}
+export function replaceCell(plan, row, column, value) {
+  if (/[\n\r]/.test(value))
+    error("Keep this value on one line.", "한 줄 안에서 값을 바꾸세요.");
+  const { start, end } = sourceCell(plan, row, column);
+  const next = intake(
+    plan.source.slice(0, start) + value + plan.source.slice(end),
+    { kind: plan.kind },
+  );
+  const { keys, rows } = plan.table;
+  if (
+    !next ||
+    next.table.keys.length !== keys.length ||
+    next.table.rows.length !== rows.length ||
+    keys.some((k, i) => k !== next.table.keys[i]) ||
+    JSON.stringify(plan.rule) !== JSON.stringify(next.rule) ||
+    rows.some((r, i) =>
+      r.some(
+        (v, j) =>
+          next.table.rows[i][j] !== (i === row && j === column ? value : v),
+      ),
+    )
+  )
+    error(
+      "This would change the message structure or another cell. Edit the text directly.",
+      "다른 칸이나 메모 구조가 달라져요. 원문을 직접 수정하세요.",
+    );
+  return next;
 }
