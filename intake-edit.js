@@ -89,6 +89,7 @@ export function noteEditor({ get, show }) {
     b.dataset.row = r;
     b.dataset.col = c;
     b.type = "button";
+    b.tabIndex = -1;
     b.append(content);
     b.onclick = () => {
       if (get() !== plan) return;

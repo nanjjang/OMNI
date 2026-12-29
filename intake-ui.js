@@ -1,3 +1,4 @@
+import { trackNotes } from "./intake-trace.js";
 import { noteEditor } from "./intake-edit.js";
 import { byId as $, el } from "./entry-fields.js";
 import { tr } from "./locale.js";
@@ -91,6 +92,15 @@ export function pasteStudio({ use, guide, download }) {
     Math.max(1, Math.min(9, Math.floor(180 / plan.table.keys.length)));
   const number = (n) => n.toLocaleString();
   let example = false;
+  const trail = trackNotes({
+    get: () => plan,
+    page(i) {
+      const start = Math.floor(i / pageSize()) * pageSize();
+      if (start === offset) return;
+      offset = start;
+      preview();
+    },
+  });
   const notes = noteEditor({
     get: () => plan,
     show({ source, kind, r, c }, message) {
@@ -108,7 +118,6 @@ export function pasteStudio({ use, guide, download }) {
         '[data-row="' + r + '"][data-col="' + c + '"]',
       );
       if (b) {
-        b.classList.add("justChanged");
         b.focus({ preventScroll: true });
       }
       const index = plan.lines[r][c];
@@ -174,6 +183,7 @@ export function pasteStudio({ use, guide, download }) {
       );
     });
     grid.replaceChildren(table);
+    trail.ready();
     overflow();
     grid.scrollTop = 0;
     $("intakePager").hidden = rows.length <= size;
@@ -218,6 +228,7 @@ export function pasteStudio({ use, guide, download }) {
     plan = null;
     enable(false);
     grid.replaceChildren();
+    trail.clear();
     grid.scrollLeft = 0;
     $("intakeProblem").hidden = true;
     $("intakeError").textContent = "";
@@ -251,6 +262,7 @@ export function pasteStudio({ use, guide, download }) {
     enable(false);
     $("intakeSummary").textContent = tr("Reading…", "읽는 중…");
     grid.replaceChildren();
+    trail.clear();
     $("intakePager").hidden = true;
     timer = setTimeout(state, 155);
   }
@@ -351,6 +363,7 @@ export function pasteStudio({ use, guide, download }) {
     notes.clear();
     raw.value = "";
     grid.replaceChildren();
+    trail.clear();
     $("intakeError").textContent = $("intakeSummary").textContent = "";
   };
   $("pasteKeys").textContent = navigator.platform.includes("Mac")
@@ -365,7 +378,7 @@ export function pasteStudio({ use, guide, download }) {
       e.defaultPrevented ||
       document.body.classList.contains("runner") ||
       document.querySelector("dialog[open]") ||
-      e.target.closest(
+      e.target?.closest?.(
         "input,textarea,select,[contenteditable],#sheet,#out,#resultViews",
       )
     )

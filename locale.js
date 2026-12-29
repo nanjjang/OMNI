@@ -1,5 +1,6 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Find in text": "원문에서 찾기",
   "Next fields": "다음 열",
   "Previous fields": "이전 열",
   "Updated line": "바뀔 원문",
@@ -435,7 +436,7 @@ export function initLocale() {
     }
   }
   for (const parent of document.querySelectorAll(
-    "button,label,small,b,h1,h2,#guideEditor h3,#intake h3,#intakeTypeLabel,#noteLabel,em,p,option,summary,#copyText,#headersText",
+    "button,label,small,b,h1,h2,#guideEditor h3,#intake h3,#intakeTypeLabel,#noteLabel,#intakeJump,em,p,option,summary,#copyText,#headersText",
   )) {
     for (const node of parent.childNodes)
       if (node.nodeType === 3 && Object.hasOwn(labels, node.data.trim()))

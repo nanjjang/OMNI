@@ -6,6 +6,7 @@ const browser = await chromium.launch();
 try {
   for (const [width, locale] of [
     [1440, "en"],
+    [1280, "ko-KR"],
     [375, "ko-KR"],
     [320, "en"],
   ]) {
@@ -18,7 +19,7 @@ try {
     page.setDefaultTimeout(6000);
     await page.goto(pathToFileURL("dist/index.html").href);
     await page.evaluate(() => document.fonts.ready);
-    if (width === 375) await page.click("#night");
+    if (width === 375 || width === 1280) await page.click("#night");
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -32,6 +33,11 @@ try {
       scan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
       [],
     );
+    // The visible desktop paste shortcut needs contrast in dark mode.
+    if (width === 1280) {
+      await context.close();
+      continue;
+    }
     await page.focus("#sheet");
     await page.keyboard.press("ArrowDown");
     assert.match(await page.innerText("#index"), /^2 /);

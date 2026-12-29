@@ -12,7 +12,7 @@ const limits = (count, columns) => {
       "붙여넣기는 10만 행, 500열, 100만 셀까지 지원해요. 더 큰 표는 파일로 여세요.",
     );
 };
-const prefix = /^\s*([^:=：{}\t|\n]{1,80}?)\s*[:=：][ \t]?(.*)$/u;
+const prefix = /^([^\s:=：{}|][^:=：{}\t|\n]{0,79}?)\s*[:=：][ \t]?(.*)$/u;
 const delimiter = { csv: ",", tsv: "\t", semi: ";", pipe: "|" };
 const nameAt = (i) => tr("Field ", "열 ") + (i + 1);
 
@@ -51,7 +51,7 @@ export function cards(lines, locations = []) {
     }
     const n = index + 1;
     if (!values.size) first = n;
-    const match = line.match(prefix);
+    const match = line.trimStart().match(prefix);
     if (!match || !match[1].trim())
       error(
         "Line " + n + " needs a label followed by a colon or equals sign.",
@@ -86,7 +86,7 @@ export function cards(lines, locations = []) {
   return checkedTable(keys, rows);
 }
 function looksLikeLabel(line) {
-  const match = line.match(prefix);
+  const match = line.trimStart().match(prefix);
   if (!match || !/\p{L}/u.test(match[1]) || /[,"]/.test(match[1])) return false;
   if (/^(?:https?:\/\/|mailto:|file:|ftp:|tel:|[a-z]:[\\/])/i.test(line.trim()))
     return false;
@@ -181,10 +181,7 @@ export function intake(input, { kind = "auto", header = null } = {}) {
       "200만 자 이내로 붙여 넣거나 파일로 여세요.",
     );
   const source = input.replace(/\r\n?/g, "\n");
-  const text = source
-    .replace(/^\uFEFF/, "")
-    .replace(/\r\n?/g, "\n")
-    .replace(/\n+$/, "");
+  const text = source.replace(/^\uFEFF/, "").replace(/\n+$/, "");
   if (!text.trim()) return null;
   const lines = text.split("\n"),
     sample = lines.find((l) => l.trim());
@@ -346,4 +343,41 @@ export function replaceCell(plan, row, column, value) {
       "다른 칸이나 메모 구조가 달라져요. 원문을 직접 수정하세요.",
     );
   return next;
+}
+
+// Each record occupies a contiguous range of lines, but the keys inside
+// a card can appear in any order. Locate a caret without scanning the file.
+export function pastedPosition(plan, pos) {
+  if (!plan?.lines?.length || pos < 0 || pos > plan.source.length) return null;
+  const lowerBound = (n, predicate) => {
+    let lo = 0,
+      hi = n;
+    while (lo < hi) {
+      const i = (lo + hi) >>> 1;
+      if (predicate(i)) hi = i;
+      else lo = i + 1;
+    }
+    return lo;
+  };
+  const index = lowerBound(plan.starts.length, (i) => plan.starts[i] > pos) - 1;
+  if (index < 0) return null;
+  const row = lowerBound(
+    plan.lines.length,
+    (i) => Math.max(...plan.lines[i]) >= index,
+  );
+  const line = plan.lines[row];
+  if (!line?.includes(index)) return null;
+  if (plan.kind === "cards") {
+    const info = sourceCell(plan, row, line.indexOf(index));
+    if (pos > info.end) return null;
+    return { row, col: line.indexOf(index) };
+  }
+  const values = plan.table.rows[row];
+  let start = plan.starts[index];
+  for (const [col, value] of values.entries()) {
+    const end = start + plan.rule.literals[col].length + value.length;
+    if (pos <= end) return { row, col };
+    start = end;
+  }
+  return null;
 }

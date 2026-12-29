@@ -110,6 +110,29 @@ try {
     await p.fill("#intakeRaw", raw);
   }
   await p.waitForSelector("#intakeNext:enabled");
+  // Row 10 has the same city as its neighbours. A table arrow should
+  // cross the page and select its exact second line, not another Seoul.
+  await value(p, 8, 1).focus();
+  await p.keyboard.press("ArrowDown");
+  assert.equal(await p.innerText("#intakeLine"), "Source · line 47");
+  await p.click("#intakeOrigin");
+  const cityAt = raw.lastIndexOf("City： 서울") + "City： ".length;
+  assert.deepEqual(
+    await p
+      .locator("#intakeRaw")
+      .evaluate((el) => [el.selectionStart, el.selectionEnd]),
+    [cityAt, cityAt + 2],
+  );
+  // Moving the text caret back into the second (reordered) card should
+  // reveal Queue on the first page, even though Queue comes third there.
+  await p
+    .locator("#intakeRaw")
+    .evaluate(
+      (el, i) => el.setSelectionRange(i, i),
+      raw.indexOf("queue-1-private"),
+    );
+  await p.keyboard.press("ArrowRight");
+  assert.equal(await p.innerText("#intakeGrid .pointed"), "queue-1-private");
   await p.click("#intakeNext");
   await value(p, 9, 1).click();
   await p.fill("#noteValue", "부산, 3층");
