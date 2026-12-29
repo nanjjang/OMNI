@@ -19,3 +19,4 @@ jobs:
       - run: python -m pip install pillow openpyxl
       - run: node verify-media.js
       - run: node extension/verify.js
+      - run: node verify-design.js

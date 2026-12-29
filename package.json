@@ -1,6 +1,6 @@
 {
   "name": "omni",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Compile one example into a local reusable data transformation",
   "main": "engine.js",
   "scripts": {
@@ -21,7 +21,11 @@
   },
   "homepage": "https://github.com/nanjjang/OMNI#readme",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.0",
     "esbuild": "^0.28.2",
+    "lucide": "^1.96.0",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3"
   },

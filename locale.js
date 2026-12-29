@@ -1,5 +1,36 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Editing converts source text to quoted CSV and clears pinned examples. Original files stay unchanged.":
+    "수정하면 표가 CSV로 바뀌고 고정한 예시가 초기화됩니다. 원본 파일은 변경되지 않습니다.",
+  "Apply changes": "변경 적용",
+  Compare: "표 비교",
+  "Compare tables": "표 비교",
+  "Match the original source to a second file using a unique key. Exact text only.":
+    "두 표에서 값이 고유한 열을 하나씩 선택하세요. 문자열이 정확히 일치해야 합니다.",
+  "Source key": "원본 기준 열",
+  "Second key": "두 번째 기준 열",
+  "Preview shows up to 100 changes. The joined workbook keeps every source row and adds matching columns. Right-only rows appear in the differences file.":
+    "변경 사항을 최대 100건 표시합니다. 병합 파일은 원본 행을 모두 유지하고 일치한 열을 추가합니다. 두 번째 표에만 있는 행은 차이 보고서에 표시됩니다.",
+  "Download differences": "차이 보고서 저장",
+  "Download joined Excel": "병합한 Excel 저장",
+  "One example": "예시 한 줄",
+  "Every row.": "모든 행에 적용.",
+  "Paste a table and type the result you want for one row.":
+    "표를 붙여넣고 한 행의 결과를 입력하세요.",
+  "Local workspace": "로컬 작업 공간",
+  Table: "표",
+  "Paste / edit": "붙여넣기",
+  Column: "열 추가",
+  New: "새 표",
+  "Export mini app": "미니 앱 만들기",
+  Recipes: "규칙 모음",
+  Output: "결과",
+  Commands: "명령 검색",
+  "Processed on this device": "이 기기에서 처리합니다",
+  "CSV and TSV guard formula prefixes":
+    "CSV와 TSV는 수식 접두사를 이스케이프합니다",
+  "Start with sample data or apply a recipe to matching fields.":
+    "예시로 시작하거나 현재 표에 맞는 규칙을 적용하세요.",
   Undo: "실행 취소",
   Redo: "다시 실행",
   Inspect: "검사",
@@ -58,7 +89,7 @@ export function initLocale() {
   const button = document.getElementById("lang");
   const nodes = [];
   for (const parent of document.querySelectorAll(
-    "button,label,small,b,h1,p,option",
+    "button,label,small,b,h1,h2,em,p,option,#copyText",
   )) {
     for (const node of parent.childNodes)
       if (node.nodeType === 3 && Object.hasOwn(labels, node.data.trim()))
@@ -76,6 +107,10 @@ export function initLocale() {
     example.placeholder = ko
       ? "현재 행의 값으로 예시를 입력하세요"
       : placeholders[1];
+    document.getElementById("find").placeholder = ko ? "행 검색" : "Find row";
+    document.getElementById("query").placeholder = ko
+      ? "명령 검색"
+      : "Find a command";
     button.textContent = ko ? "EN" : "한국어";
   }
   apply(navigator.language.startsWith("ko"));

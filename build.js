@@ -1,3 +1,4 @@
+import { decorate, fonts } from "./art.js";
 import { build } from "esbuild";
 import { readFileSync as read, writeFileSync, mkdirSync } from "node:fs";
 const server =
@@ -34,8 +35,8 @@ const js = (
 mkdirSync("dist", { recursive: true });
 writeFileSync(
   "dist/index.html",
-  read("index.html", "utf8")
-    .replace("/*STYLE*/", () => read("style.css", "utf8"))
+  decorate(read("index.html", "utf8"))
+    .replace("/*STYLE*/", () => fonts() + read("style.css", "utf8"))
     .replace(
       "/*APP*/",
       () =>

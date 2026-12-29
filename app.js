@@ -1,3 +1,8 @@
+import Papa from "papaparse";
+import { comparison } from "./compare-ui.js";
+import { paintOutput, highlightFields } from "./preview.js";
+import { sheet } from "./grid.js";
+import { studio } from "./studio.js";
 import { inspect } from "./audit.js";
 import { initLocale, tr } from "./locale.js";
 import { convertFiles } from "./batch.js";
@@ -8,6 +13,7 @@ const $ = (id) => document.getElementById(id);
 const original = "<!doctype html>" + document.documentElement.outerHTML;
 const seed = JSON.parse($("seed").textContent);
 initLocale();
+highlightFields();
 const samples = [
   [
     "Name,Team,City,Code\nMaya Chen,Design,Taipei,D-042\nAlex Kim,Research,Seoul,R-018\nNoah Silva,Engineering,Lisbon,E-037\nAiko Mori,Product,Kyoto,P-029\nMina Ali,Operations,Cairo,O-064",
@@ -124,28 +130,42 @@ function draw() {
     const unresolved = spec.flatMap((c) => c.warnings || []);
     if (unresolved.length)
       throw Error(unresolved.join("\n") + " — choose a field in the rule.");
-    const data = project(
-      { keys: table.keys, rows: table.rows.slice(0, 150) },
-      rules(),
-    );
+    const offset = Math.floor(row / 150) * 150;
+    const slice = {
+      keys: table.keys,
+      rows: table.rows.slice(offset, offset + 150),
+    };
+    const data = project(slice, rules());
     result = output(data, $("format").value);
     $("summary").textContent =
       table.rows.length +
       tr(" records · ", "행 · ") +
       data.keys.length +
       tr(data.keys.length === 1 ? " field" : " fields", "열");
-    $("out").textContent =
-      result.length > 16000
-        ? result.slice(0, 16000) + "\n… preview only"
-        : result +
-          (table.rows.length > 150
-            ? "\n… first 150 rows shown. Copy or download for all rows."
-            : "");
+    paintOutput(
+      $("out"),
+      slice,
+      rules(),
+      offset,
+      result,
+      $("format").value,
+      row,
+      table.rows.length,
+    );
   } catch (e) {
     $("out").textContent = e.message;
     $("out").className = "error";
+    $("summary").textContent = tr("Review input", "입력 확인");
   }
-  for (const id of ["copy", "download", "save", "pack", "excel", "inspect"])
+  for (const id of [
+    "copy",
+    "download",
+    "save",
+    "pack",
+    "excel",
+    "inspect",
+    "expand",
+  ])
     $(id).disabled = result === null;
   $("hint").textContent =
     warnings.join(" ") ||
@@ -180,12 +200,15 @@ function sync() {
   }
   draw();
 }
+let previousInput = null;
 function source() {
+  const reuse = previousInput === $("raw").value ? table : null;
   table = null;
   $("fields").replaceChildren();
   $("index").textContent = "";
   try {
-    table = read($("raw").value);
+    table = reuse || read($("raw").value);
+    previousInput = $("raw").value;
     row = Math.min(row, table.rows.length - 1);
     $("count").textContent = table.rows.length + tr(" records", "행");
     $("index").textContent = row + 1 + " / " + table.rows.length;
@@ -206,6 +229,7 @@ function source() {
       });
       let label = document.createElement("small");
       label.textContent = k;
+      b.dataset.field = i;
       b.prepend(label);
       $("fields").append(b);
     });
@@ -215,7 +239,10 @@ function source() {
   $("prev").disabled = !table || !row;
   $("next").disabled = !table || row >= table.rows.length - 1;
   $("all").disabled = !table;
+  $("compare").disabled = !table;
+  $("editRow").disabled = !table;
   $("example").disabled = !table;
+  gridView.paint();
   sync();
 }
 $("prev").onclick = () => {
@@ -291,6 +318,7 @@ $("clear").onclick = () => {
 $("add").onclick = () => {
   remember();
   fresh = false;
+  $("columnSettings").hidden = false;
   active = spec.push({ name: "Field " + (spec.length + 1), template: "" }) - 1;
   sync();
   $("example").focus();
@@ -327,6 +355,7 @@ function sample(i) {
   source();
   $("example").value = example;
   $("example").oninput();
+  gridView.mode(false);
 }
 $("demo").onchange = () => {
   if (
@@ -363,9 +392,9 @@ $("download").onclick = () => download(complete(), "omni." + $("format").value);
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(complete());
-    $("copy").textContent = "Copied ✓";
+    $("copyText").textContent = "Copied ✓";
     setTimeout(
-      () => ($("copy").textContent = tr("Copy result", "결과 복사")),
+      () => ($("copyText").textContent = tr("Copy result", "결과 복사")),
       1500,
     );
   } catch {
@@ -427,6 +456,7 @@ async function openFile(file, isRecipe = false) {
       resetSample();
       row = 0;
       source();
+      gridView.mode(!table);
     }
   } catch (e) {
     alert(e.message);
@@ -461,8 +491,73 @@ $("reset").onclick = () => {
   source();
   $("example").focus();
 };
-if (seed) source();
-else sample(document.documentElement.lang === "ko" ? 2 : 0);
+comparison(() => table, download);
+const gridView = sheet({
+  get: () => ({ table, row, fresh }),
+  select: (i) => {
+    row = i;
+    source();
+  },
+  reset: () => {
+    fresh = true;
+    $("raw").value = "";
+    $("raw").oninput();
+  },
+  preview: () => project(table, rules()),
+});
+studio({
+  button,
+  compatible: (r) => {
+    if (!table || fresh) return false;
+    try {
+      project({ keys: table.keys, rows: [] }, r);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  apply: (demo, id, recipe) => {
+    if (
+      demo &&
+      !fresh &&
+      $("raw").value &&
+      !confirm(
+        tr(
+          "Replace data and rules with this example?",
+          "현재 데이터와 규칙을 예시로 교체할까요?",
+        ),
+      )
+    )
+      return;
+    if (demo) sample(id);
+    else remember();
+    spec = recipe;
+    active = 0;
+    fresh = demo;
+    $("library").close();
+    gridView.mode(false);
+    sync();
+  },
+});
+$("sheet").addEventListener("paste", (e) => {
+  const text = e.clipboardData.getData("text/plain");
+  if (!text) return;
+  if (
+    !fresh &&
+    $("raw").value &&
+    !confirm(tr("Replace source data?", "원본 데이터를 교체할까요?"))
+  )
+    return;
+  e.preventDefault();
+  $("raw").value = text;
+  $("raw").oninput();
+  gridView.mode(!table);
+});
+
+if (seed) {
+  source();
+  gridView.mode(true);
+} else sample(document.documentElement.lang === "ko" ? 2 : 0);
 
 $("excel").onclick = () => {
   try {
@@ -675,3 +770,51 @@ $("inspect").onclick = () => {
   $("audit").showModal();
 };
 $("auditClose").onclick = () => $("audit").close();
+
+function editRecord() {
+  if (!table) return;
+  $("recordTitle").textContent = tr("Edit record ", "행 편집 ") + (row + 1);
+  const list = $("recordFields");
+  list.replaceChildren();
+  const edits = table.keys.map((name, i) => {
+    const label = document.createElement("label");
+    label.textContent = name;
+    const field = document.createElement("textarea");
+    field.rows = 1;
+    field.value = table.rows[row][i];
+    label.append(field);
+    list.append(label);
+    return field;
+  });
+  $("recordSave").onclick = () => {
+    const rows = table.rows.slice();
+    rows[row] = edits.map((el) => el.value);
+    // Quote every cell to preserve delimiters, zero padding and newlines.
+    const next = Papa.unparse([table.keys, ...rows], {
+      quotes: true,
+      newline: "\n",
+    });
+    const checked = read(next);
+    if (checked.rows.length !== rows.length)
+      throw Error("Cannot preserve row count");
+    newSource();
+    fresh = false;
+    for (const c of spec) delete c.examples;
+    $("raw").value = next;
+    $("record").close();
+    source();
+  };
+  $("record").showModal();
+}
+$("editRow").onclick = editRecord;
+$("record").onclose = () => {
+  $("recordFields").replaceChildren();
+  $("recordSave").onclick = null;
+};
+for (const target of ["source", "editor", "result"]) {
+  $("go-" + target).onclick = () => {
+    const el = document.querySelector("." + target);
+    el.scrollIntoView({ block: "start" });
+    el.querySelector("h2").focus({ preventScroll: true });
+  };
+}

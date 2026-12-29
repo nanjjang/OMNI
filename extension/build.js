@@ -17,7 +17,7 @@ const page = html
   )
   .replace(
     "</style>",
-    "body{width:780px}.extension{display:flex;align-items:center;justify-content:space-between;padding:4px 20px}.intro>div:first-child,#pack,footer,header a{display:none}.intro{margin:4px 0}header{height:44px}.grid{gap:8px}article{padding:9px}button,select{padding:5px 7px}#raw{height:105px}textarea{height:50px}#out{max-height:130px}</style>",
+    "body{width:780px}#nodeTool,.jump,.flow,.introcopy,.utility,.actions,#pack,footer{display:none!important}.nav{min-height:42px}.sourcebody{padding:6px}.top{padding:6px}.grid{grid-template-columns:1fr 1fr}.intro{display:none}.editbody{gap:4px;padding:6px}.extension{display:flex;align-items:center;justify-content:space-between;padding:4px 20px}.intro>div:first-child,#pack,footer,header a{display:none}.intro{margin:4px 0}header{height:44px}.grid{gap:8px}article{padding:9px}button,select{padding:5px 7px}#raw{height:105px}textarea{height:50px}#out{max-height:130px}</style>",
   );
 write(root + "popup.html", page);
 await build({

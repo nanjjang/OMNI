@@ -29,8 +29,12 @@ const video = p.video();
 const hold = (ms) => p.waitForTimeout(ms);
 try {
   await p.goto(pathToFileURL("dist/index.html").href);
+  await p.click("#rawView");
   await p.fill("#raw", [keys, ...rows].map((r) => r.join(",")).join("\n"));
+  await p.click("#tableView");
+  await p.click("#settings");
   await p.fill("#name", "배송지");
+  await p.click("#settings");
   await hold(900);
   await p.fill("#example", "KR001 → 서울");
   assert.ok(await p.isDisabled("#download"));

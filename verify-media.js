@@ -24,6 +24,7 @@ try {
     document.getElementById("book").textContent.includes("Catalog"),
   );
   await p.fill("#rule", "{{ID}} — {{City}}");
+  await p.click("#settings");
   await p.click("#all");
   await p.selectOption("#format", "json");
   assert.equal(JSON.parse(await p.innerText("#out"))[1].Result, "004 — 서울");
@@ -35,9 +36,21 @@ try {
   await save("#excel", "work/export.xlsx");
   await p.click("#image");
   await p.fill("#limit", "95");
-  await p.setInputFiles("#pick", "docs/preview.png");
+  await p.setInputFiles("#pick", "test/compression-source.png");
   await save("#getPhoto", "work/out.webp");
   await p.click("#close");
+  await p.click("#compare");
+  await p.setInputFiles("#rightFile", {
+    name: "other.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("ID,City,Zone\n004,서울,B\n001,Oslo,A"),
+  });
+  await p
+    .getByText("2 matched · 1 changed · 0 left only · 0 right only")
+    .waitFor();
+  await save("#mergeBook", "work/joined.xlsx");
+  await p.keyboard.press("Escape");
+
   await p.click("#batchOpen");
   await p.setInputFiles("#batchFiles", [
     "work/source.xlsx",

@@ -11,6 +11,7 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(process.argv[2] || pathToFileURL("dist/index.html").href);
+  await p.click("#rawView");
   await p.fill(
     "#raw",
     "Name,ID,Notes\nJane Park,003,PRIVATE-INPUT-712\nLisa Lee,012,private",
@@ -68,6 +69,9 @@ try {
   });
   await p.getByText("10001 records", { exact: true }).waitFor();
   await p.fill("#rule", "{{city|upper}}");
+  await p.fill("#find", "City 10000");
+  await p.press("#find", "Enter");
+  assert.match(await p.innerText("#out"), /CITY 10000/);
   await p.click("#inspect");
   assert.match(
     await p.innerText("#auditNote"),

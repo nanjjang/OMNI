@@ -14,11 +14,17 @@ const video = page.video();
 const pause = (ms) => page.waitForTimeout(ms);
 try {
   await page.goto(pathToFileURL("dist/index.html").href);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: "docs/preview.png" });
+  await page.click("#rawView");
   await page.fill(
     "#raw",
     "Product,SKU,Stock\nCedar Lamp,LT302,41\nCloud Chair,CH217,37\nWave Desk,DK201,89\nSunset Rug,RG402,12",
   );
+  await page.click("#tableView");
+  await page.click("#settings");
   await page.fill("#name", "Link");
+  await page.click("#settings");
   await page.focus("#example");
   await pause(900);
   await page
@@ -26,7 +32,9 @@ try {
     .pressSequentially("shop.example/cedar-lamp/LT302", { delay: 98 });
   assert.match(await page.innerText("#out"), /cloud-chair\/CH217/);
   await pause(1900);
-  await page.screenshot({ path: "docs/preview.png" });
+  await page.locator("#example").blur();
+  await page.locator("#out .token").first().hover();
+  await pause(1200);
   await page.click("#pack");
   await pause(1700);
   const d = page.waitForEvent("download");

@@ -4,11 +4,19 @@
 
 [Open OMNI](https://nanjjang.github.io/OMNI/) · [Download releases](https://github.com/nanjjang/OMNI/releases) · MIT
 
-![Example to URL transformation](docs/preview.png)
+[![Type a product link once, inspect the resulting field references and reuse the exported tool](docs/walkthrough.gif)](https://nanjjang.github.io/OMNI/)
 
-[Watch the 14-second walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.2.0/OMNI.mp4)
+[Static preview](docs/preview.png) · [Watch the walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.5.0/OMNI-Studio.mp4)
 
 [한국어 설명](README.ko.md) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip)
+
+## Work with real tables
+
+Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search across cells and use the pencil to edit one record. Hover over a value in the text preview to trace it to the original column. Use **Ctrl+K** or **⌘K** to find actions. Choose **Recipes** for examples, or switch the workspace to Korean and try the shipping labels.
+
+**Compare** matches the original source to a second file by exact text. Blank or duplicate keys stop the operation. Leading zeros matter. Download field changes as CSV, or a joined XLSX that retains all original rows and adds matching columns from the second table. Only the differences file lists right-only records.
+
+**Undo and redo** remember up to twenty recipe changes in memory. Replacing the source or editing a record resets that history and unpins examples. Source files are never edited in place.
 
 ## From example to API
 
@@ -46,7 +54,9 @@ Drop multiple table files into the app. Choose a format, enable **Apply current 
 
 ## From screenshots to a spreadsheet
 
-On Windows x64, extract the release ZIP and open **OMNI-Lens.exe**. Copy a cropped table screenshot and press **Ctrl + Alt + O** while Lens is open. Windows OCR uses installed language packs. Review the editable result against the image, tune Gap if whitespace separates columns, then **Copy + OMNI** and paste into Source. Download Excel or teach a transformation. Lens never registers a startup item. The binary is unsigned.
+On Windows x64, extract the release ZIP and open **OMNI-Lens.exe**. Copy a cropped table screenshot and press **Ctrl + Alt + O** while Lens is open. Windows OCR uses installed language packs. Review the editable grid against the image. Select a cell to highlight its position, tune Gap if whitespace separates columns, then **Copy + OMNI** and paste into Source. Save TSV exports the edited grid directly.
+
+![Windows Lens highlights the selected OCR cell](docs/lens.png) Download Excel or teach a transformation. Lens never registers a startup item. The binary is unsigned.
 
 Columns are estimated from whitespace. Overlapping text, grid lines, unusual fonts and merged cells can defeat extraction. Multiple OCR passes can also add false words. Check every important value.
 
@@ -54,11 +64,11 @@ Columns are estimated from whitespace. Overlapping text, grid lines, unusual fon
 
 - Drop **XLSX** to import the first visible sheet. Raw values only, including serial dates. Formulas and error cells are rejected. Download Excel writes literal strings, preserving IDs. No workbook styling is round-tripped.
 - **Image fit** accepts a pasted or dropped PNG, JPEG or WebP. Enter a KiB limit. OMNI tries quality settings, then reduces dimensions if needed. Output is still WebP or JPEG. Animation and metadata are discarded.
-- Use **Reset rules** to return to the input columns. The live preview is capped at 150 rows or 16,000 characters. Download and copy use all records.
+- Use **Reset rules** to return to the input columns. The live preview covers a window of 150 rows or 16,000 characters. Download and copy use all records.
 
 ## Try it
 
-Paste this table into Source.
+Select **Paste / edit** in Source and paste this table.
 
 ```csv
 Name,ID
@@ -102,7 +112,7 @@ Save a recipe from the app and run `node cli.js recipe.json json < data.csv` in 
 
 For Excel and image verification, install Pillow and openpyxl, then run `node verify-media.js`. Build the Windows companion with .NET 10 using `dotnet publish windows/Omni.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`. Put omni.html from the web build beside the EXE. With Korean OCR installed, use `python windows/verify.py path/to/OMNI-Lens.exe` to compare all cells of a synthetic table.
 
-Contributions welcome. Include an example input, expected output and one case where your rule should decline to infer. Use synthetic data in reports.
+See [contribution notes](CONTRIBUTING.md) and [data handling](SECURITY.md). Contributions welcome. Include an example input, expected output and one case where your rule should decline to infer. Use synthetic data in reports.
 
-MIT © nanjjang and OMNI contributors. Papa Parse and fflate are distributed under their MIT notices in NOTICE.
+MIT © nanjjang and OMNI contributors. See NOTICE for Papa Parse, fflate, Lucide, Manrope and JetBrains Mono terms.
 

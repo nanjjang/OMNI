@@ -57,7 +57,7 @@ internal static class Lens
     }
 
     // Group words by baseline, then merge overlapping horizontal spans across rows.
-    internal static string Arrange(List<Word> words, double gap, bool table)
+    internal static string Arrange(List<Word> words, double gap, bool table, Dictionary<(int, int), List<Word>>? locations = null)
     {
         if (words.Count == 0) return "";
         double height = words.Select(w => w.H).Order().ElementAt(words.Count / 2);
@@ -75,12 +75,13 @@ internal static class Lens
             if (word.X > edge + height * gap) starts.Add(word.X);
             edge = Math.Max(edge, word.X + word.W);
         }
-        return string.Join(Environment.NewLine, lines.Select(line =>
+        return string.Join(Environment.NewLine, lines.Select((line, lineIndex) =>
         {
             string[] cells = new string[table ? starts.Count : 1];
             foreach (var word in line.OrderBy(w => w.X))
             {
                 int index = table ? starts.FindLastIndex(x => x <= word.X) : 0;
+                if (locations != null) { var key = (lineIndex, index); if (!locations.ContainsKey(key)) locations[key] = []; locations[key].Add(word); }
                 cells[index] = string.IsNullOrEmpty(cells[index]) ? word.Text : cells[index] + " " + word.Text;
             }
             return string.Join("\t", cells);
@@ -93,7 +94,82 @@ internal class Window : Form
     static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint key);
     [DllImport("user32.dll")]
     static extern bool UnregisterHotKey(IntPtr hWnd, int id);
-    readonly TextBox result = new() { Multiline = true, AcceptsTab = true, ScrollBars = ScrollBars.Both, WordWrap = false, Dock = DockStyle.Fill, Font = new Font("Consolas", 13) };
+    readonly DataGridView cells = new()
+    {
+        Dock = DockStyle.Fill,
+        BackgroundColor = Color.White,
+        BorderStyle = BorderStyle.None,
+        GridColor = Color.FromArgb(226, 230, 243),
+        EnableHeadersVisualStyles = false,
+        AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+        AllowUserToAddRows = false,
+        AllowUserToDeleteRows = false,
+        AllowUserToResizeRows = false,
+        MultiSelect = false,
+        RowHeadersWidth = 55,
+        ColumnHeadersHeight = 36,
+        SelectionMode = DataGridViewSelectionMode.CellSelect,
+        AccessibleName = "Editable OCR results"
+    };
+    readonly Dictionary<(int row, int column), List<Word>> locations = [];
+    static readonly Color Ink = Color.FromArgb(24, 32, 58), Accent = Color.FromArgb(74, 68, 222), Tint = Color.FromArgb(236, 238, 255);
+    readonly Label heading = new() { AutoSize = true, Font = new Font("Segoe UI", 19, FontStyle.Bold), Text = "OMNI   /   Lens", ForeColor = Ink, Margin = new Padding(2, 0, 4, 12) };
+    readonly Label summary = new() { AutoSize = true, Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Accent, Margin = new Padding(2, 12, 0, 8), Text = "RECOGNIZED CELLS" };
+    void ConfigureGrid()
+    {
+        cells.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle { BackColor = Tint, ForeColor = Ink, Font = new Font("Segoe UI", 10, FontStyle.Bold), Padding = new Padding(10, 0, 0, 0) };
+        cells.RowHeadersDefaultCellStyle = new DataGridViewCellStyle { BackColor = Tint, ForeColor = Ink, SelectionBackColor = Tint, SelectionForeColor = Ink };
+        cells.DefaultCellStyle = new DataGridViewCellStyle { BackColor = Color.White, ForeColor = Ink, SelectionBackColor = Accent, SelectionForeColor = Color.White, Padding = new Padding(10, 0, 0, 0) };
+        cells.RowTemplate.Height = 38;
+        cells.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 255);
+        cells.CurrentCellChanged += (_, _) => preview.Invalidate();
+        preview.Paint += (_, e) =>
+        {
+            if (preview.Image is not Image image)
+            {
+                TextRenderer.DrawText(e.Graphics, "Drop an image here   /   Ctrl + Alt + O", heading.Font, preview.ClientRectangle, Accent, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                return;
+            }
+            if (cells.CurrentCell is not DataGridViewCell cell || !locations.TryGetValue((cell.RowIndex, cell.ColumnIndex), out var region)) return;
+            float scale = Math.Min((float)preview.Width / image.Width, (float)preview.Height / image.Height);
+            float x = (preview.Width - scale * image.Width) / 2, y = (preview.Height - scale * image.Height) / 2;
+            using var border = new Pen(Accent, 2);
+            using var fill = new SolidBrush(Color.FromArgb(32, Accent));
+            foreach (var word in region)
+            {
+                var rect = new RectangleF(x + (float)word.X * scale - 4, y + (float)(word.Y - word.H / 2) * scale - 4, (float)word.W * scale + 8, (float)word.H * scale + 8);
+                e.Graphics.FillRectangle(fill, rect);
+                e.Graphics.DrawRectangle(border, rect.X, rect.Y, rect.Width, rect.Height);
+            }
+        };
+    }
+    string ToTsv()
+    {
+        cells.EndEdit();
+        if (cells.Rows.Count == 0) throw new InvalidOperationException("No text to export.");
+        var lines = cells.Rows.Cast<DataGridViewRow>().Select(row => string.Join("\t", row.Cells.Cast<DataGridViewCell>().Select(cell =>
+        {
+            var value = (cell.Value?.ToString() ?? "").Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ');
+            return Regex.IsMatch(value, @"^\s*[=+@-]") ? "'" + value : value;
+        })));
+        return string.Join(Environment.NewLine, lines);
+    }
+    void SaveTsv()
+    {
+        var data = ToTsv();
+        using var dialog = new SaveFileDialog() { Filter = "Tab-separated text|*.tsv", FileName = "omni-table.tsv" };
+        if (dialog.ShowDialog() == DialogResult.OK) { File.WriteAllText(dialog.FileName, data, new System.Text.UTF8Encoding(true)); status.Text = "Saved " + Path.GetFileName(dialog.FileName); }
+    }
+    internal void PreviewLayout(Bitmap image, List<Word> recognized, string file)
+    {
+        preview.Image = new Bitmap(image);
+        words = recognized; Arrange();
+        void Prepare(Control element) { _ = element.Handle; element.PerformLayout(); foreach (Control child in element.Controls) Prepare(child); }
+        Prepare(this); if (cells.Rows.Count > 1 && cells.ColumnCount > 1) cells.CurrentCell = cells[1, 1];
+        using var screen = new Bitmap(Width, Height);
+        DrawToBitmap(screen, new Rectangle(0, 0, Width, Height));
+        screen.Save(file, ImageFormat.Png);
+    }
     readonly PictureBox preview = new() { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White };
     readonly ComboBox lang = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 80 };
     readonly CheckBox table = new() { Text = "Table", Checked = true, AutoSize = true };
@@ -104,22 +180,22 @@ internal class Window : Form
     bool busy;
     public Window()
     {
-        Text = "OMNI Lens   /   Screenshot to table"; Width = 1050; Height = 730; MinimumSize = new Size(680, 520);
-        Font = new Font("Segoe UI", 11); Padding = new Padding(16); BackColor = Color.FromArgb(244, 245, 239);
-        var layout = new TableLayoutPanel() { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
+        Text = "OMNI Lens   /   Screenshot to table"; Width = 1120; Height = 820; MinimumSize = new Size(680, 520);
+        Font = new Font("Segoe UI", 11); Padding = new Padding(24); BackColor = Color.FromArgb(244, 246, 251); ForeColor = Ink; ConfigureGrid(); toolbar.Padding = new Padding(0, 0, 0, 12); status.Margin = new Padding(2, 12, 0, 0); lang.AccessibleName = "OCR language"; gap.AccessibleName = "Column separation";
+        var layout = new TableLayoutPanel() { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); layout.RowStyles.Add(new RowStyle(SizeType.Percent, 52)); layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        Controls.Add(layout); layout.Controls.Add(toolbar); layout.Controls.Add(preview); layout.Controls.Add(result); layout.Controls.Add(status);
+        Controls.Add(layout); layout.Controls.Add(heading); layout.Controls.Add(toolbar); layout.Controls.Add(preview); layout.Controls.Add(summary); layout.Controls.Add(cells); layout.Controls.Add(status);
         foreach (var language in OcrEngine.AvailableRecognizerLanguages) lang.Items.Add(language.LanguageTag);
         if (lang.Items.Count > 0) lang.SelectedIndex = 0;
         Add("Open image", () => { using var dialog = new OpenFileDialog() { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp" }; if (dialog.ShowDialog() == DialogResult.OK) Open(dialog.FileName); });
         Add("Paste screenshot", Paste);
         toolbar.Controls.Add(lang); toolbar.Controls.Add(table);
         toolbar.Controls.Add(new Label() { Text = "Gap", AutoSize = true }); toolbar.Controls.Add(gap);
-        Add("Copy", Copy);
+        Add("Save TSV", SaveTsv); Add("Copy", Copy);
         Add("Copy + OMNI", () =>
         {
             var file = Path.Combine(AppContext.BaseDirectory, "omni.html");
@@ -140,14 +216,13 @@ internal class Window : Form
     }
     void Add(string name, Action run)
     {
-        Button b = new() { Text = name, AutoSize = true, BackColor = Color.FromArgb(22, 62, 50), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-        b.Click += (_, _) => { try { run(); } catch (Exception e) { status.Text = e.Message; } };
+        Button b = new() { Text = name, AutoSize = true, BackColor = name == "Copy + OMNI" ? Accent : Color.White, ForeColor = name == "Copy + OMNI" ? Color.White : Ink, Padding = new Padding(6, 3, 6, 3), FlatStyle = FlatStyle.Flat };
+        b.FlatAppearance.BorderSize = 0; b.Click += (_, _) => { try { run(); } catch (Exception e) { status.Text = e.Message; } };
         toolbar.Controls.Add(b);
     }
     void Copy()
     {
-        if (string.IsNullOrWhiteSpace(result.Text)) throw new InvalidOperationException("No text to copy.");
-        Clipboard.SetText(Regex.Replace(result.Text, @"(^|[\t\n])(?= *[=+@-])", "$1'"));
+        Clipboard.SetText(ToTsv());
         status.Text = "Copied. Paste into a spreadsheet or OMNI Source. Formula prefixes escaped.";
     }
     void Open(string path)
@@ -161,7 +236,7 @@ internal class Window : Form
     async Task Recognize(Bitmap image)
     {
         if (busy) { image.Dispose(); return; }
-        busy = true; toolbar.Enabled = false; words.Clear(); result.Clear();
+        busy = true; toolbar.Enabled = false; words.Clear(); cells.Columns.Clear(); locations.Clear();
         preview.Image?.Dispose(); preview.Image = image; status.Text = "Reading locally…";
         try
         {
@@ -175,8 +250,26 @@ internal class Window : Form
     }
     void Arrange()
     {
-        result.Text = Lens.Arrange(words, (double)gap.Value, table.Checked);
-        status.Text = words.Count == 0 ? "No text found. Try a larger crop." : "Review OCR and edit below the image. Changing Gap replaces manual edits.";
+        locations.Clear(); cells.Columns.Clear();
+        var text = Lens.Arrange(words, (double)gap.Value, table.Checked, locations);
+        if (text.Length > 0)
+        {
+            var records = text.Split(Environment.NewLine);
+            var count = records[0].Split('\t').Length; if (count > 128 || records.Length * count > 100000) { status.Text = "Too many cells. Increase Gap or crop a smaller table."; return; }
+            for (int i = 0; i < count; i++)
+            {
+                var c = new DataGridViewTextBoxColumn() { Name = "Column" + i, HeaderText = "Column " + (i + 1), MinimumWidth = 96, SortMode = DataGridViewColumnSortMode.NotSortable };
+                cells.Columns.Add(c);
+            }
+            foreach (var record in records)
+            {
+                int line = cells.Rows.Add(record.Split('\t').Cast<object>().ToArray());
+                cells.Rows[line].HeaderCell.Value = (line + 1).ToString();
+            }
+        }
+        summary.Text = $"RECOGNIZED CELLS    /    {cells.RowCount} rows    ·    {cells.ColumnCount} columns";
+        preview.Invalidate();
+        status.Text = words.Count == 0 ? "No text found. Try a larger crop." : "Select a cell to locate it in the image. Double-click to edit. Gap or language changes reset edits.";
     }
 }
 internal static class Program
@@ -185,18 +278,16 @@ internal static class Program
     static int Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        if (args.Length == 3 && args[0] == "--ocr")
+        if (args.Length == 3 && (args[0] == "--ocr" || args[0] == "--preview"))
         {
             using var image = new Bitmap(args[1]);
             var language = OcrEngine.AvailableRecognizerLanguages.First().LanguageTag;
             var words = Task.Run(() => Lens.Read(image, language)).GetAwaiter().GetResult();
+            if (args[0] == "--preview") { using var window = new Window(); window.PreviewLayout(image, words, args[2]); return 0; }
             File.WriteAllText(args[2], Lens.Arrange(words, 1.25, true)); return 0;
         }
         Application.Run(new Window()); return 0;
     }
 }
-
-
-
 
 

@@ -1,0 +1,27 @@
+# Contributing to OMNI
+
+Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/index.html`. Production HTML contains the scripts, typefaces and third-party notices. Edit the source and rebuild. Update the published copy in docs/index.html when preparing a release.
+
+## Where to work
+
+| User need | Entry points |
+| --- | --- |
+| Interpret an input or learn a rule | engine.js, audit.js |
+| Add a table or image conversion | graph.js, batch.js, xlsx.js, image.js |
+| Review and reconcile files | compare.js, compare-ui.js |
+| Change the workspace | index.html, style.css, app.js, grid.js, preview.js, locale.js |
+| Run rules in another application | runtime.js, standalone.js, service.js |
+| Extend selection tools | extension/selection.js, windows/Lens.cs |
+
+Use synthetic examples. Describe the defect or user task first. Include a failing case and the expected transformation. Keep source columns in order, preserve text identifiers, expose ambiguity and describe lossy steps. Keep third-party processing opt-in. Do not add analytics, blanket site permissions or a background clipboard reader.
+
+## Verify behavior
+
+- Run `npm test` for table integrity, conversion routes, local HTTP and CLI behavior.
+- Install Chromium with `npx playwright install chromium`. Run `node verify.js` for offline replay, recipe exports and large tables.
+- Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.
+- With Pillow and openpyxl installed, run `node verify-media.js` to open generated spreadsheets, inspect ZIP outputs and measure the encoded image.
+- Run `node extension/verify.js` in a disposable profile. Its temporary manifest can access a loopback test page because programmatically opening a popup does not simulate a toolbar gesture. The release manifest contains no host permissions.
+- On Windows with .NET 10, build using `windows/package.ps1`. Run the Korean OCR fixture only with the corresponding language pack. Manually verify your actual screenshot separately.
+
+A change is ready when the affected real workflow works, including an input that ought to be rejected. Explain remaining limitations in the pull request.
