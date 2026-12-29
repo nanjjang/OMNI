@@ -36,6 +36,9 @@ writeFileSync(
   "dist/index.html",
   decorate(
     text("index.html")
+      .replace("<!--ENTRY-->", () => text("entry.html"))
+      .replace("<!--MAKER-->", () => text("entry-maker.html"))
+      .replace("<!--ENTRYSHARE-->", () => text("entry-share.html"))
       .replace("<!--LOOKUP-->", () => text("lookup.html"))
       .replace("<!--RESULTS-->", () => text("results.html"))
       .replace("<!--VALUE-->", () => text("value.html")),
@@ -58,7 +61,8 @@ writeFileSync(
         text("workbook.css") +
         text("visual.css") +
         text("lookup.css") +
-        text("results.css"),
+        text("results.css") +
+        text("entry.css"),
     )
     .replace(
       "/*APP*/",

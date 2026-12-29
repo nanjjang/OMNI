@@ -87,6 +87,13 @@ const starters = [
     "주문표에 창구별 수령 시간을 연결해요.",
   ],
   [
+    "checkin",
+    "Event check-in",
+    "행사 체크인",
+    "Fill a form to issue a numbered QR badge.",
+    "양식을 채우면 번호가 붙은 QR 명찰이 나와요.",
+  ],
+  [
     "origin",
     "Trace a value",
     "값의 출처 찾기",
@@ -281,6 +288,7 @@ export function gallery({
           fields +
             " → " +
             tool.format.toUpperCase() +
+            (tool.form ? tr(" + form", " + 입력 양식") : "") +
             (tool.layout ? tr(" + labels", " + 라벨") : ""),
         );
         const links = document.createElement("div");

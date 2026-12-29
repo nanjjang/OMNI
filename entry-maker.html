@@ -1,0 +1,24 @@
+<dialog id="formMaker" aria-labelledby="formMakerTitle">
+ <div class="bar makerTitle">
+   <h2 id="formMakerTitle">@icon(ListPlus)Set up fields</h2>
+   <button data-close="formMaker" aria-label="Close">@icon(X)</button>
+ </div>
+ <div class="makerWrap">
+   <div class="fieldPanel">
+     <p>Choose what to ask for. Lists and starting codes will travel with the tool.</p>
+     <div id="fieldPlan"></div>
+     <div id="fieldSettings"></div>
+     <p id="makerError" role="alert"></p>
+   </div>
+   <div class="makerPreview">
+    <div class="bar"><b>Try the form</b><button id="clearTrial">@icon(Eraser)Clear</button></div>
+    <div id="fieldTrial"></div>
+    <div id="trialResult"></div>
+    <small>Values typed here will be discarded.</small>
+   </div>
+ </div>
+ <div class="bar makerButtons">
+  <button data-close="formMaker">Cancel</button>
+  <button id="keepFields" class="dark">@icon(Check)Use these fields</button>
+ </div>
+</dialog>

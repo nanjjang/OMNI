@@ -48,3 +48,4 @@ jobs:
           python -m pip install pypdf zxing-cpp
           node verify-labels.js
           node verify-card.js
+          node verify-entry.js

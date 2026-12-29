@@ -21,6 +21,7 @@ export function studio({ button }) {
   function palette() {
     const ids = [
       "open",
+      "showEntry",
       "extract",
       "liveEdit",
       "teachOpen",
@@ -93,6 +94,7 @@ export function studio({ button }) {
     document.querySelector("kbd").textContent = "Ctrl K";
   document.addEventListener("keydown", (e) => {
     if (
+      !document.body.classList.contains("filling") &&
       (e.metaKey || e.ctrlKey) &&
       e.key.toLowerCase() === "k" &&
       !document.querySelector("dialog[open]")
@@ -103,6 +105,7 @@ export function studio({ button }) {
   });
   document.addEventListener("dragenter", (e) => {
     if (
+      !document.body.classList.contains("filling") &&
       e.dataTransfer.types.includes("Files") &&
       !document.querySelector("dialog[open]")
     )

@@ -1,3 +1,6 @@
+import { formMaker } from "./entry-builder.js";
+import { entryDesk } from "./entry-ui.js";
+import { formKeys, checkedForm } from "./entry-model.js";
 import { resultView } from "./results-ui.js";
 import { valueViewer } from "./value-ui.js";
 import { linkedStudio, lookupIssue } from "./lookup-ui.js";
@@ -59,6 +62,17 @@ if (
   $("format").value = savedFormat;
 const seed = stored ? decodeRecipe(stored) : null;
 let input = seed?.input || null;
+let seededForm;
+if (seed && $("seed").dataset.form) {
+  try {
+    seededForm = checkedForm(
+      JSON.parse(decodeURIComponent($("seed").dataset.form)),
+      formKeys(seed),
+    );
+  } catch {
+    $("linkError").hidden = false;
+  }
+}
 initLocale();
 highlightFields();
 const samples = [
@@ -780,6 +794,16 @@ function sample(i) {
   gridView.mode(false);
 }
 const sampleLaunchers = {
+  checkin: () => {
+    if (JSON.parse($("seed").textContent))
+      window.open(
+        "https://nanjjang.github.io/OMNI/#checkin",
+        "_blank",
+        "noopener",
+      );
+    else if (location.hash === "#checkin") reopen();
+    else location.hash = "checkin";
+  },
   shifts: shiftsDemo,
   origin: () => dispatchDemo("origin"),
   pickup: () => dispatchDemo(true),
@@ -844,7 +868,7 @@ function checkDemo() {
 }
 function launchSample(id) {
   if (
-    !["messages", "gallery"].includes(id) &&
+    !["messages", "gallery", "checkin"].includes(id) &&
     !fresh &&
     $("raw").value &&
     !confirm(
@@ -959,20 +983,31 @@ $("copy").onclick = async () => {
   }
 };
 const printStudio = labelStudio({
-  get: () => ({ table, columns: rules(), row }),
+  get: () => ({ table, columns: table ? rules() : spec, row }),
   download,
 });
 const sharedLayout = () =>
   $("includeLayout").checked ? printStudio.layout() : null;
+const maker = formMaker({
+  initial: seededForm,
+  get: () => ({ columns: rules(), input, lookup }),
+  onChange: reviewShare,
+});
 function reviewShare() {
-  const layout = sharedLayout();
-  $("review").textContent = layout
-    ? JSON.stringify(
-        { recipe: encodeRecipe(rules(), input, lookup), layout },
-        null,
-        2,
-      )
-    : recipe();
+  const layout = sharedLayout(),
+    form = maker.value();
+  $("review").textContent =
+    layout || form
+      ? JSON.stringify(
+          {
+            recipe: encodeRecipe(rules(), input, lookup),
+            layout: layout || undefined,
+            form,
+          },
+          null,
+          2,
+        )
+      : recipe();
 }
 $("includeLayout").onchange = reviewShare;
 const currentTool = () => ({
@@ -980,15 +1015,18 @@ const currentTool = () => ({
   format: $("format").value,
   recipe: encodeRecipe(rules(), input, lookup),
   layout: sharedLayout(),
+  form: maker.value(),
 });
 wireLink(currentTool);
-$("pack").onclick = () => {
+function shareTool(asForm = false) {
   $("layoutAttach").hidden = !printStudio.layout();
-  $("includeLayout").checked = false;
-  reviewShare();
+  $("includeLayout").checked = !!seededForm && !!printStudio.layout();
+  maker.reset();
+  if (asForm) $("openForm").click();
   $("share").showModal();
   $("toolTitle").focus();
-};
+}
+$("pack").onclick = () => shareTool();
 $("nodeTool").onclick = () =>
   download(
     strFromU8(
@@ -998,7 +1036,7 @@ $("nodeTool").onclick = () =>
     ).replace('"__OMNI_EMBEDDED_RECIPE__"', () => JSON.stringify(recipe())),
     "omni-tool.mjs",
   );
-function toolHTML({ title, recipe, format, layout }) {
+function toolHTML({ title, recipe, format, layout, form }) {
   return original.replace(
     /(<script type="application\/json" id="seed")[^>]*>[\s\S]*?(<\/script>)/,
     (_, a, b) =>
@@ -1007,6 +1045,7 @@ function toolHTML({ title, recipe, format, layout }) {
       format +
       '" data-title="' +
       encodedTitle(title) +
+      (form ? '" data-form="' + encodeURIComponent(JSON.stringify(form)) : "") +
       (layout
         ? '" data-layout="' + encodeURIComponent(JSON.stringify(layout))
         : "") +
@@ -1128,6 +1167,13 @@ document.ondragover = (e) => {
 document.ondrop = (e) => {
   if (e.dataTransfer.files.length) {
     e.preventDefault();
+    if (document.body.classList.contains("filling")) {
+      $("entryAlert").textContent = tr(
+        "Use Table view to open a different data file.",
+        "다른 파일은 표 보기에서 열 수 있어요.",
+      );
+      return;
+    }
     if ($("cardReader").open) return cardMaker.open(e.dataTransfer.files[0]);
     if (document.querySelector("dialog[open]") && !$("batch").open) return;
     if (e.dataTransfer.files.length > 1 || $("batch").open)
@@ -1627,6 +1673,31 @@ $("toCSV").onclick = () => {
   gridView.mode(!table);
 };
 
+const desk = entryDesk({
+  form: seededForm,
+  get: () => ({
+    table,
+    columns: spec,
+    input,
+    lookup,
+    raw: $("raw").value,
+    workbook: !!sourceBook(),
+    format: $("format").value,
+    layout: printStudio.layout(),
+    title: $("toolName").textContent,
+  }),
+  commit: (csv, index) => {
+    newSource();
+    forgetExamples();
+    $("raw").value = csv;
+    row = index;
+    source();
+    gridView.mode(!table);
+  },
+  download,
+  openLabels: () => printStudio.open(),
+  share: () => shareTool(true),
+});
 refreshTool = mountTool({
   seed,
   columns: () => spec,
@@ -1635,6 +1706,7 @@ refreshTool = mountTool({
   onChange: () => {
     patternBadge();
     draw();
+    desk?.sync();
   },
 });
 
@@ -1916,12 +1988,28 @@ if (
 // running the previous tool or discard an existing draft.
 document.querySelector(".skip").onclick = (event) => {
   event.preventDefault();
-  const heading = document.querySelector(".source h2");
+  const heading = document.body.classList.contains("filling")
+    ? $("entryActionTitle")
+    : document.querySelector(".source h2");
   heading.focus();
   heading.scrollIntoView({ block: "center" });
 };
+const initial = location.href;
+function reopen() {
+  if (
+    (!desk?.pending() && (fresh || !$("raw").value)) ||
+    confirm(
+      tr(
+        "Replace this workspace with the linked tool?",
+        "현재 작업 공간을 링크의 도구로 교체할까요?",
+      ),
+    )
+  ) {
+    desk?.leave();
+    location.reload();
+  } else history.replaceState(null, "", initial);
+}
 if (!JSON.parse($("seed").textContent)) {
-  const initial = location.href;
   window.addEventListener("hashchange", () => {
     if (
       location.hash === "#offline" &&
@@ -1936,17 +2024,6 @@ if (!JSON.parse($("seed").textContent)) {
       !Object.hasOwn(sampleLaunchers, location.hash.slice(1))
     )
       return;
-    if (
-      fresh ||
-      !$("raw").value ||
-      confirm(
-        tr(
-          "Replace this workspace with the linked tool?",
-          "현재 작업 공간을 링크의 도구로 교체할까요?",
-        ),
-      )
-    )
-      location.reload();
-    else history.replaceState(null, "", initial);
+    reopen();
   });
 }

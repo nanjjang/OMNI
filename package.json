@@ -1,6 +1,6 @@
 {
   "name": "omni",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "Compile one example into a local reusable data transformation",
   "main": "dist/omni-engine.mjs",
   "scripts": {

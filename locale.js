@@ -1,5 +1,26 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Event check-in": "행사 체크인",
+  "Only in this tab. Save your list before closing.":
+    "이 탭에서만 유지돼요. 닫기 전에 명단을 저장하세요.",
+  "Share form": "양식 공유",
+  "Table view": "표 보기",
+  Reset: "초기화",
+  Entries: "명단",
+  "Open inputs": "명단 열기",
+  "Save inputs": "명단 저장",
+  "Search entries": "명단 찾기",
+  "Open with": "시작 화면",
+  "Entry form": "입력 양식",
+  "Entries stay in the recipient’s tab.":
+    "입력한 값은 받는 사람의 탭에만 남아요.",
+  "Set up fields": "항목 설정",
+  "Choose what to ask for. Lists and starting codes will travel with the tool.":
+    "각 항목의 입력 방식을 고르세요. 선택지와 시작 번호는 도구에 포함됩니다.",
+  "Try the form": "양식 미리 보기",
+  Clear: "지우기",
+  "Values typed here will be discarded.": "여기서 입력한 값은 저장되지 않아요.",
+  "Use these fields": "이 항목으로 적용",
   Rows: "행",
   "Visible fields": "표시할 열",
   "Find in results": "결과에서 찾기",

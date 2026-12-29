@@ -1,0 +1,45 @@
+<section id="entryBoard" hidden aria-labelledby="entryTitle">
+ <div class="entryHead">
+    <div><h1 id="entryTitle" dir="auto"></h1><p id="entryPrivacy">@icon(ShieldCheck)Only in this tab. Save your list before closing.</p></div>
+    <div class="bar entryViews"><button id="shareForm">@icon(Share2)Share form</button><button id="openGrid">@icon(Table2)Table view</button></div>
+ </div>
+ <div class="entryWorkspace">
+  <article class="entryPaper">
+   <div class="entrySub"><h2 id="entryActionTitle" tabindex="-1">@icon(SquarePen)<span id="entryAction"></span></h2><button id="entryClear">@icon(RotateCcw)Reset</button></div>
+   <form id="entryForm" autocomplete="off" novalidate>
+    <div id="entryFields"></div>
+    <p id="entryIssue" role="alert"></p>
+    <div class="bar">
+      <button type="button" id="entryCancel" hidden>Cancel</button>
+      <button type="submit" id="entrySave" class="dark">@icon(Check)<span id="entryButton"></span></button>
+    </div>
+   </form>
+  </article>
+  <div class="entryAside">
+   <div class="entryPreview">
+    <div class="bar previewLabel"><span></span><b id="entryPreviewTitle"></b><small id="entryOrder"></small></div>
+    <div id="entryOutput"></div>
+    <p id="entryPrompt"></p>
+   </div>
+   <div id="entryFeedback" role="status"></div>
+  </div>
+ </div>
+ <article class="entryLog">
+   <div class="entrySub">
+    <div class="bar"><h2>@icon(Rows3)Entries</h2><span id="entryCount"></span></div>
+    <div class="bar entryFiles">
+     <input hidden type="file" id="entryWorkbook" accept=".xlsx"><button id="entryResume">@icon(FolderOpen)Open inputs</button>
+     <button id="entryPrint">@icon(IdCard)Labels</button>
+     <button id="entryExport">@icon(Download)<span id="entryFileType"></span></button>
+     <button id="entrySource">@icon(FileSpreadsheet)Save inputs</button>
+    </div>
+   </div>
+   <input type="search" id="entrySearch" autocomplete="off" aria-label="Search entries"><div id="entryAlert" role="alert"></div><div id="entryHistory"></div>
+   <div class="bar entryFoot">
+    <small id="entryRange"></small>
+    <button id="entryBack" aria-label="Previous page">@icon(ChevronLeft)</button>
+    <button id="entryForward" aria-label="Next page">@icon(ChevronRight)</button>
+   </div>
+ </article>
+ <details id="entryRules"><summary>Review shared rules</summary><pre id="entryData" tabindex="0"></pre></details>
+</section>

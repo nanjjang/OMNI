@@ -30,7 +30,7 @@ function checked({ title, format, recipe, layout, form }) {
     tool.form = checkedForm(form, formKeys({ columns, input, lookup }));
   return tool;
 }
-// Only an explicit, whitelisted recipe goes into the URL. No rows, examples,
+// Only an explicit, whitelisted tool goes into the URL. No rows, examples,
 // cached previews, file names or errors. Fragments are readable by recipients.
 export function makeLink(tool, base) {
   const json = JSON.stringify(checked(tool));

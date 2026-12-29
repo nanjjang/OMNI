@@ -6,12 +6,21 @@ import { tr } from "./locale.js";
 // remembered input or unexpected property belongs in a reusable tool.
 const types = new Set(["text", "note", "choice", "serial"]);
 const series = /^([^\r\n]*?\D)?([0-9]{1,12})$/u;
+const unsafeCell = (text) =>
+  text.isWellFormed?.() === false ||
+  /[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/.test(text);
 export function formKeys({ columns, input, lookup }) {
   if (input || lookup) return [];
   const keys = referencedFields(columns);
   if (
     keys.length > 24 ||
-    keys.some((k) => k.length > 120 || !k.trim() || /[{}|\r\n\u0000]/.test(k))
+    keys.some(
+      (k) =>
+        unsafeCell(k) ||
+        k.length > 120 ||
+        !k.trim() ||
+        /[{}|\r\n\u0000]/.test(k),
+    )
   )
     return [];
   return keys;
@@ -46,6 +55,7 @@ export function checkedForm(value, keys) {
         first.trim() !== first ||
         first.length > 48 ||
         !series.test(first) ||
+        unsafeCell(first) ||
         /[\u0000-\u001f]/.test(first)
       )
         throw Error(
@@ -70,6 +80,7 @@ export function checkedForm(value, keys) {
           (x) =>
             typeof x !== "string" ||
             x.length > 100 ||
+            unsafeCell(x) ||
             !x.trim() ||
             x !== x.trim() ||
             /[\r\n\u0000]/.test(x),
@@ -91,7 +102,7 @@ export function checkedForm(value, keys) {
 
 // A code is monotonic within a tab's current list, even when a record is
 // removed. Observe imported/reordered rows without converting IDs to numbers.
-export function nextCode(field, rows, index, reserved) {
+export function nextCode(field, rows, index, reserved, remember) {
   const [, prefix = "", digits] = field.first.match(series);
   let n = BigInt(digits);
   const observe = (value) => {
@@ -103,6 +114,8 @@ export function nextCode(field, rows, index, reserved) {
   };
   observe(reserved);
   for (const row of rows) observe(row[index]);
+  if (n > BigInt(digits))
+    remember?.(prefix + (n - 1n).toString().padStart(digits.length, "0"));
   if (n > 999999999999n)
     throw Error(
       tr(
@@ -134,7 +147,7 @@ export function validatedRow(form, keys, record) {
     };
     if (missing && (field.required || field.type === "serial"))
       fail(tr("Fill in ", "입력해 주세요 · ") + field.key);
-    if (typeof raw !== "string" || raw.length > 8192 || /\u0000/.test(raw))
+    if (typeof raw !== "string" || raw.length > 8192 || unsafeCell(raw))
       fail(
         tr(
           "Check the length and characters in ",
