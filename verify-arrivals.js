@@ -159,8 +159,38 @@ try {
     (await right.locator("#rollChanges b").allTextContents()).slice(0, 2),
     ["1", "1"],
   );
+  // The times under review must be the two original values and the exact
+  // earlier one that will be written after approval. The header must fit.
+  const secondTime = await right
+    .locator(".guestRow.isHere")
+    .filter({ hasText: "Maya Chen" })
+    .locator("time")
+    .getAttribute("datetime");
+  const proposed = await right
+    .locator(".visitPreview li")
+    .filter({ hasText: "Maya Chen" })
+    .locator("time")
+    .evaluateAll((rows) => rows.map((t) => t.dateTime));
+  assert.deepEqual(proposed, [secondTime, at, [secondTime, at].sort()[0]]);
+  assert.ok(
+    await right
+      .locator(".reviewRollActions")
+      .evaluate((x) =>
+        Array.from(x.querySelectorAll("button")).every(
+          (n) => n.scrollWidth <= n.clientWidth + 1,
+        ),
+      ),
+  );
   await audit(right);
   await right.keyboard.press("Escape");
+  assert.equal(
+    await right
+      .locator(".guestRow.isHere")
+      .filter({ hasText: "Maya Chen" })
+      .locator("time")
+      .getAttribute("datetime"),
+    secondTime,
+  );
   assert.equal(await n(right), "2");
   await upload(right, "#mergeRoll", first);
   await right.click("#acceptRoll");
@@ -175,6 +205,23 @@ try {
   await right.waitForSelector("#rollReview[open]");
   assert.ok(await right.isDisabled("#acceptRoll"));
   await right.keyboard.press("Escape");
+  // The public example link must retain its earliest value and open the
+  // filtered list even on a narrow display, without starting a camera.
+  const instant = await open(base + "#twodesks", 390, "ko-KR");
+  await instant.waitForSelector("#rollReview[open]");
+  await instant.click("#acceptRoll");
+  const visitors = instant.locator(".guestRow");
+  assert.deepEqual(await visitors.locator(".guestCode").allTextContents(), [
+    "A-001",
+    "A-003",
+    "A-007",
+  ]);
+  assert.match(
+    await visitors.filter({ hasText: "김하늘" }).innerText(),
+    /09:15:00/,
+  );
+  assert.deepEqual(await instant.evaluate(() => testCamera.calls), []);
+  await instant.context().close();
   // A Korean roster with the same numbers but different names must not be blended.
   const other = await open(base + "#arrivals", 390, "ko-KR");
   await other.click("#testArrival");

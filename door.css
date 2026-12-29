@@ -528,6 +528,10 @@
 .reviewRollActions {
   justify-content: end;
 }
+.reviewRollActions button {
+  min-width: 82px;
+  min-height: 42px;
+}
 #entryRoll {
   background: var(--tint);
   color: var(--accent);
@@ -773,5 +777,231 @@
   }
   .rollTitle {
     flex-wrap: wrap;
+  }
+}
+
+#tryTwoDesks {
+  margin-top: 14px;
+  line-height: 1.5;
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--stroke);
+  color: var(--accent);
+  background: var(--paper);
+  font-weight: 720;
+  justify-content: space-between;
+}
+#tryTwoDesks:not(:disabled):hover {
+  background: var(--tint);
+}
+#rollReview:has(#compareArrivals:not(:empty)) {
+  width: min(628px, 95vw);
+  padding: 21px 25px;
+}
+#compareArrivals:empty {
+  display: none;
+}
+#rollReview:has(#compareArrivals:not(:empty)) #rollChanges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+  font-size: 0.8rem;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  margin: 12px auto 10px;
+}
+#rollReview:has(#compareArrivals:not(:empty)) #rollChanges div {
+  gap: 6px;
+  padding: 0 0 2px;
+}
+#rollReview:has(#compareArrivals:not(:empty)) #rollChanges b {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+#reviewRollText {
+  font-size: 0.94rem;
+  line-height: 1.56;
+}
+#reviewRollNote {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.52;
+}
+.deskTotals,
+.visitTimes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+}
+.deskTotals {
+  border-radius: 13px;
+  background: var(--soft);
+  padding: 6px;
+  gap: 7px;
+}
+.deskTotals div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  line-height: 1.4;
+  font-size: 0.83rem;
+  font-weight: 700;
+  border-radius: 9px;
+  padding: 7px 12px;
+}
+.deskTotals strong {
+  font:
+    740 1.4rem manrope,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.deskTotals div:nth-child(3) {
+  background: #11574e;
+  color: #f5fffa;
+}
+.deskTotals div:nth-child(3) strong {
+  color: #94ffdd;
+}
+.compareGuest {
+  width: 100%;
+  font-size: 0.9rem;
+  min-width: 0;
+  margin: 10px 0 0;
+}
+.visitPreview {
+  list-style: none;
+  padding: 0;
+  margin: 3px 2px 0;
+}
+.visitPreview li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  gap: 8px;
+  padding: 10px 0;
+}
+.visitWho {
+  display: grid;
+  gap: 1px;
+  overflow-wrap: anywhere;
+  font-size: 0.91rem;
+  font-weight: 730;
+}
+.visitWho bdi:last-child {
+  font: 520 0.78rem/1.44 var(--mono);
+  color: var(--muted);
+}
+.visitTimes div {
+  display: grid;
+  text-align: center;
+  gap: 3px;
+  align-content: center;
+  color: var(--ink);
+  font: 560 0.83rem/1.4 var(--mono);
+  overflow-wrap: anywhere;
+  padding: 5px 1px;
+}
+.visitTimes div small {
+  font:
+    630 0.76rem/1.2 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  color: var(--muted);
+}
+.visitTimes div:last-child {
+  font-weight: 690;
+  color: #076355;
+  background: #dbfff1;
+  border-radius: 8px;
+}
+.visitTimes div:last-child small {
+  color: #076355;
+}
+.visitPreview .exactVisit {
+  grid-template-columns: 1fr;
+}
+.exactVisit .visitWho {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.exactVisit .visitTimes {
+  grid-template-columns: 1fr;
+  gap: 3px;
+}
+.exactVisit .visitTimes div {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 6px;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.visitPreview li.noVisits {
+  display: block;
+  color: var(--muted);
+  text-align: center;
+}
+.compareTurn {
+  margin: 8px 0;
+  justify-content: end;
+}
+.compareTurn small {
+  margin-right: auto;
+}
+@media (max-width: 560px) {
+  #rollReview:has(#compareArrivals:not(:empty)) {
+    padding: 15px;
+  }
+  .deskTotals div {
+    padding: 7px 3px;
+    flex-direction: column;
+    gap: 0;
+  }
+  .deskTotals div span {
+    font-size: 0.77rem;
+  }
+  #reviewRollTitle {
+    font-size: 1.05rem;
+  }
+  #reviewRollText {
+    font-size: 0.87rem;
+  }
+  .compareGuest {
+    font-size: 1rem;
+  }
+  .visitPreview li {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .visitWho {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .visitTimes div {
+    font-size: 0.8rem;
+  }
+  .visitTimes div small {
+    font-size: 0.73rem;
+  }
+  #rollReview:has(#compareArrivals:not(:empty)) #rollChanges {
+    gap: 4px 10px;
+  }
+  .reviewRollActions button {
+    flex: 1;
+  }
+  .reviewRollActions {
+    position: sticky;
+    bottom: -15px;
+    background: var(--paper);
+    padding: 10px 0;
+    box-shadow: 0 -1px 0 var(--line);
+    margin-bottom: -10px;
   }
 }

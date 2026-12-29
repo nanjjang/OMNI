@@ -83,10 +83,9 @@ export function parseLink(hash) {
 }
 export function incoming() {
   try {
-    const tool =
-      location.hash === "#checkin" || location.hash === "#arrivals"
-        ? checked(checkinExample(navigator.language.startsWith("ko")))
-        : parseLink(location.hash);
+    const tool = ["#checkin", "#arrivals", "#twodesks"].includes(location.hash)
+      ? checked(checkinExample(navigator.language.startsWith("ko")))
+      : parseLink(location.hash);
     if (tool) {
       $("seed").dataset.format = tool.format;
       $("seed").dataset.title = encodeURIComponent(tool.title);

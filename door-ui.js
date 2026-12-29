@@ -1,3 +1,4 @@
+import { compareArrivals } from "./door-review.js";
 import {
   guestList,
   readRoll,
@@ -79,7 +80,16 @@ export function doorStudio({ download }) {
       );
     }
   }
+  let sampleFile = null;
   function status() {
+    $("tryTwoDesks").hidden = !(
+      example &&
+      (!roll.arrived || (sampleFile && !dirty))
+    );
+    $("tryTwoDesks").querySelector("span").textContent = tr(
+      "Try merging two desks",
+      "접수대 두 곳 합쳐 보기",
+    );
     const n = roll.people.length,
       a = roll.arrived;
     $("arrivedCount").textContent = a.toLocaleString();
@@ -228,6 +238,7 @@ export function doorStudio({ download }) {
     } else {
       const first = outcome === "new";
       if (first) {
+        sampleFile = null;
         dirty = true;
         refresh();
       }
@@ -332,11 +343,34 @@ export function doorStudio({ download }) {
     if (value == null) issue(fileError(new Error("unreadable")));
     else accept(value);
   };
-  function previewImport(kind, next, delta) {
+  $("tryTwoDesks").onclick = () => {
+    if (!example || !active()) return;
+    revision++;
+    camera.stop();
+    if (!roll.arrived) {
+      feedback.replaceChildren();
+      delete feedback.dataset.type;
+      issue("");
+      sampleFile = readRoll(rollTable(roll));
+      const at = (m) => new Date(2026, 3, 15, 9, m, 0);
+      recordVisit(sampleFile, "A-003", at(15));
+      recordVisit(sampleFile, "A-007", at(17));
+      recordVisit(roll, "A-003", at(16));
+      recordVisit(roll, "A-001", at(19));
+      refresh(true);
+      filter = 2;
+      drawRows();
+    }
+    if (!sampleFile) return;
+    const delta = combineRolls(roll, sampleFile);
+    previewImport("merge", delta.roll, delta, sampleFile, true);
+  };
+  function previewImport(kind, next, delta, other, demo = false) {
     camera.stop();
     const merge = kind === "merge";
     const changed = merge ? delta.added + delta.earlier : 0;
-    proposed = { kind, next };
+    proposed = { kind, next, demo };
+    $("compareArrivals").replaceChildren();
     $("reviewRollTitle").textContent = merge
       ? tr("Merge attendance", "출석 기록 병합")
       : tr("Open attendance", "출석부 열기");
@@ -368,6 +402,17 @@ export function doorStudio({ download }) {
       }),
     );
     if (merge) {
+      compareArrivals($("compareArrivals"), roll, other, next, demo);
+      if (demo) {
+        $("reviewRollTitle").textContent = tr(
+          "Two desks · Demo",
+          "두 접수대 병합 예시",
+        );
+        $("reviewRollText").textContent = tr(
+          "Two guests at each desk. Maya checked in twice. OMNI keeps her first visit.",
+          "두 곳에서 두 명씩 출석했어요. 김하늘 님은 두 곳을 방문해 첫 시각만 남겨요.",
+        );
+      }
       $("reviewRollNote").textContent = changed
         ? tr(
             "Check the desk clocks before combining. The files on disk stay unchanged.",
@@ -402,6 +447,7 @@ export function doorStudio({ download }) {
     revision++;
     camera.stop();
     proposed = { kind: "clear" };
+    $("compareArrivals").replaceChildren();
     $("reviewRollTitle").textContent = tr(
       "Clear check-in times?",
       "출석 기록을 초기화할까요?",
@@ -429,7 +475,7 @@ export function doorStudio({ download }) {
   };
   $("acceptRoll").onclick = () => {
     if (!proposed) return;
-    const { kind, next } = proposed;
+    const { kind, next, demo } = proposed;
     proposed = null;
     review.close();
     if (kind === "clear") {
@@ -461,8 +507,13 @@ export function doorStudio({ download }) {
     roll = next;
     revision++;
     dirty = kind === "merge";
-    example = false;
+    example = demo;
+    sampleFile = null;
     open();
+    if (dirty) {
+      filter = 2;
+      drawRows();
+    }
     signal(
       "neutral",
       dirty
@@ -471,11 +522,14 @@ export function doorStudio({ download }) {
       null,
       roll.arrived + " / " + roll.people.length,
     );
+    if (dirty && innerWidth <= 760)
+      $("doorGuests").scrollIntoView({ block: "start" });
   };
   review.onclose = () => {
     if (!review.open) {
       proposed = null;
       $("reviewRollNote").textContent = "";
+      $("compareArrivals").replaceChildren();
     }
   };
   $("saveRoll").onclick = async () => {
@@ -526,7 +580,7 @@ export function doorStudio({ download }) {
       const other = readRoll(read(book.select().csv));
       if (kind === "merge") {
         const delta = combineRolls(roll, other);
-        previewImport(kind, delta.roll, delta);
+        previewImport(kind, delta.roll, delta, other);
       } else previewImport(kind, other);
     } catch (e) {
       if (version !== revision) return;
@@ -565,6 +619,7 @@ export function doorStudio({ download }) {
     }
     roll = updated;
     example = demo;
+    sampleFile = null;
     open();
   }
   function stop() {

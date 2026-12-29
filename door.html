@@ -25,6 +25,7 @@
     <label for="gateCode">Type the QR value</label>
     <div class="bar"><input id="gateCode" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" required><button class="dark" type="submit">@icon(Check)Check in</button></div>
    </form>
+   <button hidden id="tryTwoDesks">@icon(GitMerge)<span></span>@icon(ChevronRight)</button>
    <div id="gateFeedback" role="status" aria-live="polite" aria-atomic="true"></div>
    <p id="doorIssue" role="alert"></p>
   </section>
@@ -64,6 +65,7 @@
  <div class="bar"><h2 id="reviewRollTitle"></h2><button data-close="rollReview" aria-label="Close">@icon(X)</button></div>
  <p id="reviewRollText"></p>
  <div id="rollChanges"></div>
+ <div id="compareArrivals"></div>
  <p id="reviewRollNote"></p>
  <div class="bar reviewRollActions"><button data-close="rollReview">Cancel</button><button id="acceptRoll" class="dark"></button></div>
 </dialog>

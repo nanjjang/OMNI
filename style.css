@@ -172,7 +172,7 @@ button:has(> .icon:first-child) {
 #expand,
 #night,
 #findNext,
-[data-close] {
+[data-close]:where([aria-label]) {
   padding: 0;
   width: 36px;
   flex: none;

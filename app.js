@@ -808,6 +808,7 @@ function launchForm(route) {
 const sampleLaunchers = {
   checkin: () => launchForm("checkin"),
   arrivals: () => launchForm("arrivals"),
+  twodesks: () => launchForm("twodesks"),
   shifts: shiftsDemo,
   origin: () => dispatchDemo("origin"),
   pickup: () => dispatchDemo(true),
@@ -872,7 +873,7 @@ function checkDemo() {
 }
 function launchSample(id) {
   if (
-    !["messages", "gallery", "checkin", "arrivals"].includes(id) &&
+    !["messages", "gallery", "checkin", "arrivals", "twodesks"].includes(id) &&
     !fresh &&
     $("raw").value &&
     !confirm(
@@ -1988,8 +1989,14 @@ function teachDemo() {
   ]);
 }
 const sampleHash = location.hash.slice(1);
-if (sampleHash === "arrivals" && desk && !JSON.parse($("seed").textContent))
+if (
+  ["arrivals", "twodesks"].includes(sampleHash) &&
+  desk &&
+  !JSON.parse($("seed").textContent)
+) {
   desk.demo();
+  if (sampleHash === "twodesks") $("tryTwoDesks").click();
+}
 if (
   !seed &&
   sampleHash !== "routes" &&
