@@ -1,5 +1,25 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Current table": "현재 표",
+  "Choose file": "파일 선택",
+  "Additional source key": "원본 보조 기준 열",
+  "Additional second key": "두 번째 표 보조 기준 열",
+  "Filter differences": "변경 항목 필터",
+  "Find a difference": "변경 항목 검색",
+  Differences: "변경 항목",
+  All: "전체",
+  Edits: "변경",
+  "Source only": "원본만",
+  Incoming: "추가",
+  Selected: "선택",
+  "Select page": "이 페이지 선택",
+  "Clear selection": "선택 해제",
+  "Previous differences": "이전 변경 항목",
+  "Next differences": "다음 변경 항목",
+  "Save reviewed Excel": "선택 반영 후 Excel 저장",
+  "All differences · CSV": "전체 차이 · CSV",
+  "Side by side · Excel": "나란히 병합 · Excel",
+  "Both ignore selections": "선택과 무관하게 전체 내보내기",
   "Choose text encoding": "문자 인코딩 선택",
   "Change text encoding": "문자 인코딩 변경",
   "Try the same encoding on later files that fail UTF-8":
@@ -88,10 +108,6 @@ const labels = {
     "두 표에서 값이 고유한 열을 하나씩 선택하세요. 문자열이 정확히 일치해야 합니다.",
   "Source key": "원본 기준 열",
   "Second key": "두 번째 기준 열",
-  "Preview shows up to 100 changes. The joined workbook keeps every source row and adds matching columns. Right-only rows appear in the differences file.":
-    "변경 사항을 최대 100건 표시합니다. 병합 파일은 원본 행을 모두 유지하고 일치한 열을 추가합니다. 두 번째 표에만 있는 행은 차이 보고서에 표시됩니다.",
-  "Download differences": "차이 보고서 저장",
-  "Download joined Excel": "병합한 Excel 저장",
   "One example": "예시 한 줄",
   "Every row.": "모든 행에 적용.",
   "Paste a table and type the result you want for one row.":

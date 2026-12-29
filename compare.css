@@ -1,0 +1,657 @@
+#compareDialog {
+  width: min(976px, 96vw);
+  max-height: 94dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+  scroll-padding-top: 68px;
+  --plus: #08715c;
+  --plusSoft: #e3f8f0;
+  --minus: #ad3d27;
+  --minusSoft: #ffebe5;
+}
+[data-theme="night"] #compareDialog {
+  --plus: #6be6c8;
+  --plusSoft: #113b3a;
+  --minus: #ffad98;
+  --minusSoft: #492d30;
+}
+.diffHead {
+  margin: 0;
+  padding: 14px 23px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+.diffHead h2 {
+  margin-right: auto;
+  font-size: 1.13rem;
+}
+#compareDialog #compareClose,
+#compareDialog .diffPager button:has(.icon) {
+  width: 34px;
+  padding: 0;
+  min-height: 34px;
+}
+.diffBody {
+  margin-top: 0;
+  padding: 18px 24px;
+}
+.diffPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.bridgeIcon,
+.diffFileArt {
+  display: grid;
+  place-items: center;
+}
+.bridgeIcon {
+  color: var(--muted);
+}
+.diffFile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 13px;
+}
+.diffFile > div:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.diffFile small,
+.diffFile b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.diffFile small {
+  font-size: 0.72rem;
+}
+.diffFileArt {
+  width: 39px;
+  height: 39px;
+  border-radius: 11px;
+  background: var(--tint);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.diffFileArt .icon {
+  width: 21px;
+  height: 21px;
+}
+.otherFile .diffFileArt {
+  color: var(--plus);
+  background: var(--plusSoft);
+}
+#chooseCompare {
+  margin-left: auto;
+  flex: none;
+  font-size: 0.78rem;
+}
+#pairControls {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  align-items: end;
+}
+.diffKeyRow {
+  display: contents;
+}
+.diffKeyRow label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.78rem;
+  min-width: 0;
+  font-weight: 720;
+  color: var(--muted);
+}
+.diffKeyRow select {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+#pairControls:not([hidden]) {
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr) auto;
+}
+.keyEqual {
+  font: 600 1rem var(--mono);
+  color: var(--muted);
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+#togglePair {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: transparent;
+}
+#togglePair.paired .icon {
+  transform: rotate(45deg);
+}
+#metrics {
+  font-size: 0.83rem;
+  margin: 14px 0 0;
+  line-height: 1.6;
+}
+#compareDialog #metrics.failed {
+  color: var(--err);
+  background: var(--minusSoft);
+  padding: 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.diffFilters {
+  margin: 12px 0;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.diffFilters .seg {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.diffFilters .seg button {
+  font-size: 0.78rem;
+  min-height: 31px;
+  padding-inline: 12px;
+}
+.diffFilters .seg button small {
+  font: inherit;
+  color: inherit;
+}
+#compareDialog .searchColumns {
+  display: flex;
+  margin: 0;
+}
+#diffQuery {
+  width: 222px;
+  max-width: 100%;
+  padding: 8px 10px 8px 36px;
+  font-size: 0.83rem;
+  min-height: 39px;
+  min-width: 0;
+}
+#changes {
+  max-height: min(35dvh, 340px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  scroll-padding-top: 38px;
+}
+#changes table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.833rem;
+  table-layout: fixed;
+}
+#changes th,
+#changes td {
+  line-height: 1.5;
+  padding: 10px 13px;
+  overflow-wrap: anywhere;
+}
+#changes td {
+  white-space: pre-wrap;
+}
+#changes th {
+  padding-block: 8px;
+  font-size: 0.74rem;
+}
+#changes th:first-child {
+  width: 18%;
+}
+#changes th:nth-child(2) {
+  width: 121px;
+}
+#changes th:nth-child(3) {
+  width: 16%;
+}
+#changes th:last-child {
+  width: 124px;
+  text-align: right;
+}
+#changes tbody tr:last-child td {
+  border: 0;
+}
+#changes tbody tr[data-selected="true"] {
+  background: color-mix(in srgb, var(--tint) 58%, var(--paper));
+}
+#changes tbody tr[data-selected="true"] td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+#changes p {
+  margin: 0;
+  text-align: center;
+  padding: 28px 14px;
+  color: var(--muted);
+}
+#changes .diffID {
+  font: 600 0.785rem/1.55 var(--mono);
+  letter-spacing: -0.02em;
+}
+#changes .diffDecision {
+  text-align: right;
+}
+.diffBefore {
+  color: var(--muted);
+}
+.diffAfter {
+  font-weight: 750;
+}
+.diffAfter > span {
+  border-radius: 4px;
+  background: var(--plusSoft);
+  color: var(--plus);
+  padding: 2px 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+#changes .emptyValue {
+  font-style: italic;
+  color: var(--muted);
+  background: transparent;
+  font-weight: 550;
+}
+#changes .diffStatus > span {
+  display: inline-block;
+  font-size: 0.715rem;
+  line-height: 1.4;
+  font-weight: 760;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--accent);
+}
+#changes [data-kind="drop"] .diffStatus > span {
+  color: var(--minus);
+  background: var(--minusSoft);
+}
+#changes [data-kind="add"] .diffStatus > span {
+  color: var(--plus);
+  background: var(--plusSoft);
+}
+#changes .diffDecision button {
+  font-size: 0.77rem;
+  font-weight: 730;
+  min-width: 88px;
+  white-space: nowrap;
+  margin: 0 0 0 auto;
+  min-height: 32px;
+  gap: 6px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 6px 8px;
+}
+#changes .diffDecision button:hover {
+  background: var(--soft);
+  border-color: var(--stroke);
+}
+.diffDecision button::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1.5px solid currentColor;
+}
+#changes .diffDecision button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--stroke);
+}
+#changes tr[data-kind="drop"] button[aria-pressed="true"] {
+  color: var(--minus);
+  background: var(--minusSoft);
+  border-color: currentColor;
+}
+#changes .diffDecision button[aria-pressed="true"]::before {
+  width: 10px;
+  height: 6px;
+  border-width: 0 0 2px 2px;
+  border-radius: 0;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.diffRecord summary {
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.diffRecord details div {
+  display: grid;
+  grid-template-columns: minmax(64px, 1fr) 2fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.diffRecord details b {
+  font-weight: 690;
+  color: var(--muted);
+}
+.diffPager {
+  margin: 8px 0 12px;
+  gap: 6px;
+}
+#diffRange {
+  margin-left: auto;
+  font-size: 0.74rem;
+}
+.diffPager button,
+.diffExports button {
+  font-size: 0.76rem;
+  padding: 6px 10px;
+  min-height: 34px;
+}
+#clearReview {
+  border-color: transparent;
+  color: var(--muted);
+}
+#columnNote,
+#reviewNote {
+  font-size: 0.8rem;
+  margin: 4px 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#columnNote:not(:empty) {
+  margin: 8px 0 12px;
+}
+.reviewStrip {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: var(--tint);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#reviewCount {
+  font-size: 0.92rem;
+  font-weight: 780;
+  letter-spacing: -0.015em;
+}
+#reviewNote {
+  margin-bottom: 0;
+}
+.diffExports {
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.diffExports small {
+  font-size: 0.7rem;
+  margin-left: auto;
+}
+@media (max-width: 790px) {
+  .diffBody {
+    padding: 14px;
+  }
+  .diffHead {
+    padding: 10px 16px;
+  }
+  .diffPair {
+    gap: 6px;
+  }
+  .diffFile {
+    padding: 10px;
+    gap: 8px;
+  }
+  .diffFileArt {
+    width: 32px;
+    height: 36px;
+  }
+  #chooseCompare .icon {
+    display: none;
+  }
+  #pairControls:not([hidden]) {
+    gap: 8px;
+  }
+  #diffQuery {
+    width: 160px;
+  }
+  #changes th,
+  #changes td {
+    padding-inline: 8px;
+  }
+  #changes th:nth-child(2) {
+    width: 101px;
+  }
+  #changes th:last-child {
+    width: 105px;
+  }
+  #changes .diffStatus > span {
+    font-size: 0.69rem;
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 660px) {
+  .diffPair {
+    grid-template-columns: 100%;
+  }
+  .bridgeIcon {
+    display: none;
+  }
+  .diffFileArt {
+    width: 30px;
+    height: 30px;
+  }
+  .diffFileArt .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .diffFile > div:nth-child(2) {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .diffFile {
+    padding: 8px 10px;
+  }
+  .diffFile small {
+    font-size: 0.68rem;
+  }
+  .diffFile b {
+    font-size: 0.79rem;
+  }
+  .diffFile.otherFile > div:nth-child(2) {
+    display: grid;
+  }
+  #pairControls:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10px minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  #togglePair {
+    grid-column: 1/-1;
+    min-height: 29px;
+    justify-self: start;
+    padding: 5px 8px;
+  }
+  .diffKeyRow label {
+    font-size: 0.72rem;
+  }
+  .diffKeyRow select {
+    font-size: 0.8rem;
+  }
+  #compareDialog .diffFilters .seg {
+    width: 100%;
+    display: flex;
+    gap: 3px;
+  }
+  .diffFilters .seg button {
+    flex: auto;
+    padding: 6px 7px;
+    font-size: 0.745rem;
+  }
+  #compareDialog .searchColumns,
+  #diffQuery {
+    width: 100%;
+  }
+  #changes {
+    max-height: none;
+    overscroll-behavior: auto;
+    scroll-padding-top: 4px;
+  }
+  #changes table,
+  #changes tbody {
+    display: block;
+  }
+  #changes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #changes tr {
+    display: grid;
+    gap: 6px;
+    align-items: center;
+    grid-template-columns: 1fr auto auto;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  #changes tr:last-child {
+    border-bottom: 0;
+  }
+  #changes td {
+    border: 0;
+    display: block;
+    padding: 0;
+    font-size: 0.8rem;
+    max-width: none;
+    min-width: 0;
+  }
+  #changes tbody tr[data-selected="true"] td:first-child {
+    box-shadow: none;
+  }
+  #changes .diffDecision {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  #changes .diffDecision button {
+    min-width: 72px;
+  }
+  #changes .diffRecord,
+  #changes .diffField,
+  #changes .diffBefore,
+  #changes .diffAfter {
+    grid-column: 1/-1;
+  }
+  #changes .diffBefore::before,
+  #changes .diffAfter::before,
+  #changes .diffField::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 64px;
+    color: var(--muted);
+    font-weight: 670;
+    font-size: 0.77rem;
+  }
+  .diffPager {
+    flex-wrap: wrap;
+  }
+  #diffRange {
+    order: 3;
+    flex: 1 0 100%;
+    text-align: center;
+  }
+  #diffPrev {
+    margin-left: auto;
+  }
+  .diffPager button,
+  .diffExports button {
+    padding-inline: 7px;
+    font-size: 0.745rem;
+  }
+  #reviewBook {
+    width: 100%;
+  }
+  .diffExports small {
+    margin-left: 0;
+  }
+  #columnNote,
+  #reviewNote {
+    font-size: 0.77rem;
+  }
+  #metrics {
+    font-size: 0.77rem;
+  }
+  .reviewStrip {
+    padding: 12px;
+  }
+}
+@media (max-width: 370px) {
+  #compareDialog .diffBody {
+    padding: 12px;
+  }
+  #compareDialog .diffPager button:has(.icon) {
+    width: 30px;
+  }
+  .diffPager button {
+    padding-inline: 5px;
+    font-size: 0.7rem;
+  }
+  .diffPager {
+    gap: 3px;
+  }
+  #changes tr {
+    padding: 9px;
+  }
+  .diffFileArt {
+    display: none;
+  }
+}
+
+@media (height < 827px) and (min-width: 791px) {
+  .diffHead {
+    padding-block: 10px;
+  }
+  .diffBody {
+    padding-block: 12px;
+  }
+  .diffFile {
+    padding-block: 8px;
+  }
+  .diffFilters {
+    margin-block: 8px;
+  }
+  #metrics,
+  #pairControls,
+  .diffExports {
+    margin-top: 9px;
+  }
+  #changes td {
+    padding-block: 6px;
+  }
+  #changes {
+    max-height: min(37dvh, 300px);
+  }
+  .diffPager {
+    margin-block: 6px 8px;
+  }
+  .reviewStrip {
+    padding-block: 10px;
+  }
+}
+@media (max-width: 790px) {
+  #changes th:last-child {
+    width: 112px;
+  }
+  #changes .diffDecision button {
+    min-width: 78px;
+    padding-inline: 6px;
+  }
+}

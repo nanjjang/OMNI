@@ -348,3 +348,60 @@
     font-size: 0.71rem;
   }
 }
+
+#starters button[data-starter="review"] {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(110deg, var(--paper), var(--soft));
+}
+#starters button[data-starter="review"] .tileArt {
+  width: calc((100% - 30px) / 3);
+  flex: none;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+}
+#starters button[data-starter="review"] .tileArt svg {
+  max-height: 100px;
+}
+@media (min-width: 720px) {
+  #starters button[data-starter="review"]::after {
+    content: "→";
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--tint);
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    line-height: 36px;
+    text-align: center;
+    margin: 0 22px 0 auto;
+    flex: none;
+  }
+}
+#starters button[data-starter="review"] .tileCopy b {
+  font-size: 1.03rem;
+}
+#starters button[data-starter="review"] .tileCopy small {
+  font-size: 0.84rem;
+}
+@media (max-width: 590px) {
+  #starters button[data-starter="review"] {
+    gap: 0;
+  }
+  #starters button[data-starter="review"] .tileArt {
+    width: 36%;
+    align-self: stretch;
+    display: flex;
+  }
+  #starters button[data-starter="review"] .tileCopy b {
+    font-size: 0.85rem;
+  }
+  #starters button[data-starter="review"] .tileCopy small {
+    font-size: 0.73rem;
+  }
+}

@@ -541,6 +541,7 @@ function sample(i) {
   gridView.mode(false);
 }
 const sampleLaunchers = {
+  review: reviewDemo,
   badges: badgeDemo,
   pieces: piecesDemo,
   match: matchDemo,
@@ -549,6 +550,37 @@ const sampleLaunchers = {
   duplicates: checkDemo,
   gallery: () => $("recipes").click(),
 };
+function reviewDemo() {
+  newSource();
+  input = null;
+  fresh = false;
+  row = active = 0;
+  const sampleText = tr(
+    "Order,Item,City,Quantity\n0007,Desk lamp,Porto,2\n0102,Day bag,Berlin,1\n0314,Pencil set,Paris,3\n0026,Oak shelf,Kyoto,4\n0081,Travel case,Taipei,1",
+    "주문번호,상품명,배송지,수량\n0007,똠얌 수프,대구,2\n0102,캔버스 가방,부산,1\n0314,연필 세트,서울,3\n0026,나무 선반,대전,4\n0081,여행용 파우치,인천,1",
+  );
+  const after = tr(
+    "Order,Item,City,Quantity\n0081,Travel case,Taipei,1\n0314,Pencil set,Paris,8\n0102,Day bag,Vienna,1\n0007,Desk lamp,Porto,2\n0148,Cloud chair,Helsinki,1",
+    "주문번호,상품명,배송지,수량\n0081,여행용 파우치,인천,1\n0314,연필 세트,서울,8\n0102,캔버스 가방,수원,1\n0007,똠얌 수프,대구,2\n0148,패브릭 의자,제주,1",
+  );
+  $("raw").value = sampleText;
+  spec = [
+    {
+      name: tr("Delivery", "배송"),
+      template: tr(
+        "{{Order}}  /  {{Item}} → {{City}}",
+        "{{주문번호}}  /  {{상품명}} → {{배송지}}",
+      ),
+    },
+  ];
+  $("format").value = "txt";
+  source();
+  gridView.mode(false);
+  compareSample(
+    readSource(after, null),
+    tr("Revised orders.csv", "수정 주문서.csv"),
+  );
+}
 function checkDemo() {
   newSource();
   fresh = false;
@@ -839,7 +871,7 @@ $("reset").onclick = () => {
   source();
   $("example").focus();
 };
-comparison(() => table, download);
+const compareSample = comparison(() => table, download);
 const gridView = sheet({
   get: () => ({ table, row, fresh }),
   select: (i) => {

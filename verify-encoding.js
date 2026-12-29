@@ -85,13 +85,10 @@ try {
   await p.setInputFiles("#rightFile", csv(revision));
   await choose(p, "cp949");
   await p.waitForSelector("#changes td");
-  assert.deepEqual(await p.locator("#changes td").allTextContents(), [
-    "0102",
-    "changed",
-    "도시",
-    "부산",
-    "수원",
-  ]);
+  assert.deepEqual(
+    await p.locator("#changes td:not(.diffDecision)").allTextContents(),
+    ["0102", "변경", "도시", "부산", "수원"],
+  );
   await p.keyboard.press("Escape");
   const save = async (id, path) => {
     const event = p.waitForEvent("download");

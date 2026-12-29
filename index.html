@@ -15,7 +15,7 @@
 <header><div class="nav"><strong class="brand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40"><path fill="#4d52f4" d="M2 18Q2 12 8 9L21 2Q26 0 30 4L36 10 17 21Q11 24 10 31Z"/><path fill="#17beac" d="M38 22Q38 28 32 31L19 38Q14 40 10 36L4 30 23 19Q29 16 30 9Z"/><path fill="#191a44" d="M4 30 17 21 30 9Q34 15 29 20L14 33Q8 37 4 30Z"/></svg>OMNI</strong>
 <nav aria-label="Tools"><button id="extract">@icon(TextSelect)Extract</button><button id="batchOpen">@icon(Layers)Batch</button><button id="image">@icon(Image)Image fit</button><button id="recipes">@icon(LayoutGrid)Gallery</button></nav>
 <button id="toggleTool" hidden>@icon(SlidersHorizontal)<span id="toggleText"></span></button><div class="utility"><button id="palette" aria-label="Commands" title="Commands (Ctrl / Cmd + K)">@icon(Search)<kbd>⌘ K</kbd></button><button id="lang">한국어</button><button hidden id="offlineOpen" title="Use offline" aria-label="Use offline">@icon(CloudDownload)</button><button id="night" title="Theme" aria-label="Switch color theme">@icon(Moon)@icon(Sun)</button><a href="https://github.com/nanjjang/OMNI" rel="noopener" target="_blank">GitHub @icon(ArrowUpRight)</a></div></div></header>
-<main><p role="alert" id="linkError" hidden>This tool link is incomplete or unsupported. The sample workspace is open.</p><section id="toolHero" hidden><div class="toolmeta"><div class="eyebrow"><span class="online"></span><small id="offlineLabel">Offline tool</small><small id="sharedLabel" hidden>Shared tool</small></div><h1 id="toolName"></h1><p id="toolHint"></p><details hidden id="sharedInfo"><summary>Review shared rules</summary><pre id="sharedRecipe"></pre></details><div class="bar toolFields"><div id="schema"></div><button id="copyHeaders">@icon(Copy)<span id="headersText">Copy CSV header</span></button><button id="toolMatch" hidden>@icon(Columns2)Match columns</button><button id="restoreNames" hidden>@icon(Undo2)Original rules</button></div></div><div class="toolArt" aria-hidden="true"></div></section><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.13</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
+<main><p role="alert" id="linkError" hidden>This tool link is incomplete or unsupported. The sample workspace is open.</p><section id="toolHero" hidden><div class="toolmeta"><div class="eyebrow"><span class="online"></span><small id="offlineLabel">Offline tool</small><small id="sharedLabel" hidden>Shared tool</small></div><h1 id="toolName"></h1><p id="toolHint"></p><details hidden id="sharedInfo"><summary>Review shared rules</summary><pre id="sharedRecipe"></pre></details><div class="bar toolFields"><div id="schema"></div><button id="copyHeaders">@icon(Copy)<span id="headersText">Copy CSV header</span></button><button id="toolMatch" hidden>@icon(Columns2)Match columns</button><button id="restoreNames" hidden>@icon(Undo2)Original rules</button></div></div><div class="toolArt" aria-hidden="true"></div></section><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.14</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
 <div class="flow" aria-hidden="true">@wave</div>
 <div class="actions"><button id="load">@icon(FolderOpen)Open recipe</button><button id="save">@icon(Bookmark)Save recipe</button><button class="dark" id="pack">@icon(Box)Export mini app</button></div></section>
 <nav class="jump" aria-label="Jump to"><button id="go-source">@icon(Table2)Source</button><button id="go-editor">@icon(WandSparkles)Transform</button><button id="go-result">@icon(Braces)Output</button></nav><div id="workspace" class="grid"><article class="source">
@@ -99,13 +99,64 @@
 <div id="problemLines"></div><div class="bar extractAction"><small id="lineStatus" role="status"></small><button class="dark" id="useRows">Use table</button></div></dialog>
 
 <dialog id="sheets" aria-labelledby="sheetsTitle"><div class="bar"><h2 id="sheetsTitle">@icon(FileSpreadsheet)Choose a worksheet</h2><button data-close="sheets" aria-label="Close">@icon(X)</button></div><strong id="sheetName"></strong><p>Only visible worksheets are listed. Dates may appear as serial numbers.</p><div id="worksheetList"></div><p id="sheetProblem" role="alert"></p></dialog>
-<dialog id="compareDialog" aria-labelledby="compareTitle"><div class="bar"><h2 id="compareTitle">Compare tables</h2><button data-close="compareDialog" aria-label="Close">@icon(X)</button></div>
-<p>Match the original source to a second file using a unique key. Exact text only.</p>
-<input type="file" id="rightFile" aria-label="Second file" accept=".csv,.tsv,.json,.jsonl,.md,.xlsx">
-<div class="bar"><label>Source key<select id="leftKey"></select></label><label>Second key<select id="rightKey"></select></label></div>
-<p id="metrics" role="status"></p><div id="changes"></div>
-<p>Preview shows up to 100 changes. The joined workbook keeps every source row and adds matching columns. Right-only rows appear in the differences file.</p>
-<div class="bar"><button id="diffBook">Download differences</button><button class="dark" id="mergeBook">Download joined Excel</button></div></dialog>
+<dialog id="compareDialog" aria-labelledby="compareTitle">
+ <div class="bar diffHead"><h2 id="compareTitle">@icon(Columns2)Compare tables</h2><button id="compareClose" aria-label="Close">@icon(X)</button></div>
+ <div class="diffBody">
+  <div class="diffPair">
+   <div class="diffFile">
+    <div class="diffFileArt">@icon(Table2)</div><div><b>Current table</b><small id="compareCount"></small></div>
+   </div>
+   <span class="bridgeIcon">@icon(ArrowRightLeft)</span>
+   <div class="diffFile otherFile">
+    <div class="diffFileArt">@icon(FileSpreadsheet)</div><div><b id="rightName"></b><small id="rightCount"></small></div>
+    <button id="chooseCompare">@icon(FolderOpen)Choose file</button>
+    <input hidden type="file" id="rightFile" aria-label="Second file" accept=".csv,.tsv,.txt,.json,.jsonl,.md,.xlsx">
+   </div>
+  </div>
+  <div id="pairControls" hidden>
+   <div class="bar diffKeyRow">
+    <label>Source key<select id="leftKey"></select></label><span class="keyEqual">=</span>
+    <label>Second key<select id="rightKey"></select></label>
+    <button id="togglePair">@icon(Plus)<b id="pairLabel"></b></button>
+   </div>
+   <div class="bar diffKeyRow" id="pairExtra" hidden>
+    <label>Additional source key<select id="leftKey2"></select></label><span class="keyEqual">=</span>
+    <label>Additional second key<select id="rightKey2"></select></label>
+   </div>
+  </div>
+  <p id="metrics" role="status"></p>
+  <div id="diffView" hidden>
+   <div class="bar diffFilters">
+    <div class="seg" role="group" aria-label="Filter differences">
+     <button data-diff="all">All</button>
+     <button data-diff="changed">Edits</button>
+     <button data-diff="left only">Source only</button>
+     <button data-diff="right only">Incoming</button>
+     <button data-diff="selected">Selected</button>
+    </div>
+    <label class="searchColumns">@icon(Search)<input id="diffQuery" type="search" autocomplete="off" aria-label="Find a difference"></label>
+   </div>
+   <div id="changes" role="region" aria-label="Differences" tabindex="0"></div>
+   <div class="bar diffPager">
+    <button id="selectPage">Select page</button>
+    <button id="clearReview">Clear selection</button>
+    <small id="diffRange" role="status"></small>
+    <button id="diffPrev" aria-label="Previous differences">@icon(ChevronLeft)</button>
+    <button id="diffNext" aria-label="Next differences">@icon(ChevronRight)</button>
+   </div>
+   <p id="columnNote"></p>
+   <div class="bar reviewStrip">
+    <div><b id="reviewCount"></b><p id="reviewNote"></p></div>
+    <button class="dark" id="reviewBook">@icon(Download)Save reviewed Excel</button>
+   </div>
+   <div class="bar diffExports">
+    <button id="diffBook">@icon(FileText)All differences · CSV</button>
+    <button id="mergeBook">@icon(Columns2)Side by side · Excel</button>
+    <small>Both ignore selections</small>
+   </div>
+  </div>
+ </div>
+</dialog>
 <dialog id="record" aria-labelledby="recordTitle"><div class="bar"><h2 id="recordTitle"></h2><button data-close="record" aria-label="Close">@icon(X)</button></div><p id="recordText" hidden>Editing updates the original text in memory. Use one line per record. Pinned examples will be cleared.</p><p id="recordCSV">Editing converts source text to quoted CSV and clears pinned examples. Original files stay unchanged.</p><div id="recordFields"></div><small id="recordError" role="alert"></small><button class="dark" id="recordSave">Apply changes</button></dialog><dialog id="commands"><div class="bar"><h2>Commands</h2><button data-close="commands" aria-label="Close">@icon(X)</button></div><input id="query" type="search" placeholder="Find a command" aria-label="Search commands"><div id="matches"></div></dialog>
 <dialog id="library" aria-labelledby="libraryTitle">
  <div class="libraryBar">

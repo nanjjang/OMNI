@@ -66,6 +66,13 @@ const recipes = [
 
 const starters = [
   [
+    "review",
+    "Review two spreadsheets",
+    "두 표의 변경 사항 검토",
+    "Find changes and save only the ones you choose.",
+    "바뀐 내용을 확인하고 선택한 항목만 새 파일에 반영해요.",
+  ],
+  [
     "badges",
     "Print QR badges",
     "QR 명찰 만들기",

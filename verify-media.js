@@ -46,7 +46,7 @@ try {
     buffer: Buffer.from("ID,City,Zone\n004,서울,B\n001,Oslo,A"),
   });
   await p
-    .getByText("2 matched · 1 changed · 0 left only · 0 right only")
+    .getByText("2 matched · 1 changed · 0 source only · 0 incoming")
     .waitFor();
   await save("#mergeBook", "work/joined.xlsx");
   await p.keyboard.press("Escape");
@@ -99,7 +99,7 @@ try {
     .filter({ hasText: "배송 12월" })
     .click();
   await p
-    .getByText("2 matched · 0 changed · 0 left only · 0 right only")
+    .getByText("2 matched · 0 changed · 0 source only · 0 incoming")
     .waitFor();
   await p.keyboard.press("Escape");
   await p.click("#batchOpen");
