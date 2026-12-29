@@ -2,6 +2,7 @@
 
 The browser app runs locally after loading. It does not upload source files or request network conversions. Opening GitHub Pages still contacts GitHub to fetch the page. Clipboard writes are explicit. The app keeps rule history in memory. Browser history, clipboard managers and downloads are controlled by your system.
 
+- Saving a tool to the gallery is optional. It stores the tool definition, including its name, literal text and any attached layout, in localStorage for this browser profile and origin. Pages sharing this origin may read it. Use Saved tools to delete a saved copy. Browser storage can be cleared or unavailable. Local file behavior varies by browser.
 - Use trusted workbooks and images. File limits reduce accidental overload but do not provide a secure sandbox for hostile files.
 - Shared links encode the tool name, format and recipe in the URL fragment. This is readable text. It can appear in history, clipboard managers and messages. Review the complete recipe before sharing.
 - A tool card has the public tool link in its visible QR code. The built-in reader accepts OMNI tool data, rebuilds a local HTML app with the embedded runtime, and does not visit the scanned address. Using another QR scanner can open the public website. Check the rules and any label header before sharing.

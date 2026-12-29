@@ -19,6 +19,7 @@ import Papa from "papaparse";
 import { comparison } from "./compare-ui.js";
 import { paintOutput, highlightFields } from "./preview.js";
 import { sheet } from "./grid.js";
+import { gallery } from "./gallery.js";
 import { studio } from "./studio.js";
 import { inspector } from "./inspector.js";
 import { textSteps } from "./steps.js";
@@ -59,7 +60,7 @@ const samples = [
     "배송",
     "[0021] 김하늘 님 | 서울 · 무선 키보드",
   ],
-  [
+  () => [
     tr(
       "Order,From,To\n0001,Seoul,Seoul\n0002,Kyoto,Kyoto\n0003,Berlin,Paris\n0004,Lima,Taipei",
       "주문번호,출발지,도착지\n0001,서울,서울\n0002,수원,수원\n0003,제주,부산\n0004,울산,대구",
@@ -523,7 +524,8 @@ function sample(i) {
   newSource();
   $("book").textContent = "";
   fresh = true;
-  const [raw, name, example] = samples[i];
+  const [raw, name, example] =
+    typeof samples[i] === "function" ? samples[i]() : samples[i];
   $("raw").value = raw;
   row = active = 0;
   spec = [{ name, template: "" }];
@@ -532,25 +534,57 @@ function sample(i) {
   $("example").oninput();
   gridView.mode(false);
 }
-$("demo").onchange = () => {
-  if (
-    $("demo").selectedIndex &&
-    (fresh ||
-      !$("raw").value ||
-      confirm(
-        tr(
-          "Replace current data and rules with this example?",
-          "현재 데이터와 규칙을 예시로 교체할까요?",
-        ),
-      ))
-  ) {
-    if ($("demo").value === "badges") badgeDemo();
-    else if ($("demo").value === "pieces") piecesDemo();
-    else if ($("demo").value === "match") matchDemo();
-    else sample($("demo").selectedIndex - 1);
-  }
-  $("demo").selectedIndex = 0;
+const sampleLaunchers = {
+  badges: badgeDemo,
+  pieces: piecesDemo,
+  match: matchDemo,
+  routes: () => sample(3),
+  messages: () => $("extract").click(),
+  duplicates: checkDemo,
+  gallery: () => $("recipes").click(),
 };
+function checkDemo() {
+  newSource();
+  fresh = false;
+  input = null;
+  row = active = 0;
+  $("book").textContent = "";
+  $("raw").value =
+    "Ticket,Name\nA-017,Alma\nM-042,Hana\nC-199,Charlie\nM-042,Noah\n,Robin\n=1+1,Jay";
+  spec = [{ name: tr("Badge ID", "명찰 번호"), template: "{{Ticket}}" }];
+  $("format").value = "txt";
+  source();
+  gridView.mode(false);
+  $("inspect").click();
+}
+function launchSample(id) {
+  if (
+    !["messages", "gallery"].includes(id) &&
+    !fresh &&
+    $("raw").value &&
+    !confirm(
+      tr(
+        "Replace current data and rules with this example?",
+        "현재 데이터와 규칙을 예시로 교체할까요?",
+      ),
+    )
+  )
+    return;
+  if ($("library").open) $("library").close();
+  if (typeof id === "number") sample(id);
+  else sampleLaunchers[id]();
+}
+$("demo").onchange = () => {
+  const selector = $("demo");
+  if (selector.selectedIndex)
+    launchSample(
+      Object.hasOwn(sampleLaunchers, selector.value)
+        ? selector.value
+        : selector.selectedIndex - 1,
+    );
+  selector.selectedIndex = 0;
+};
+
 function download(content, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -812,8 +846,12 @@ const gridView = sheet({
     }
   },
 });
-studio({
+studio({ button });
+gallery({
+  currentTool,
+  toolHTML,
   button,
+  launch: launchSample,
   compatible: (r) => {
     if (!table || fresh) return false;
     try {
@@ -1300,7 +1338,7 @@ function matchDemo() {
   gridView.mode(false);
   matcher.open();
 }
-if (!seed && location.hash === "#match") matchDemo();
+
 function piecesDemo() {
   newSource();
   fresh = false;
@@ -1315,7 +1353,7 @@ function piecesDemo() {
   gridView.mode(false);
   pieceStudio.open({ column: 0, from: 3, to: 7 });
 }
-if (!seed && location.hash === "#pieces") piecesDemo();
+
 function badgeDemo() {
   sample(0);
   $("raw").value +=
@@ -1338,7 +1376,13 @@ function badgeDemo() {
     qr: "Pass",
   });
 }
-if (!seed && location.hash === "#badges") badgeDemo();
+const sampleHash = location.hash.slice(1);
+if (
+  !seed &&
+  sampleHash !== "routes" &&
+  Object.hasOwn(sampleLaunchers, sampleHash)
+)
+  sampleLaunchers[sampleHash]();
 // In-page links share a document. A pasted tool URL must not silently keep
 // running the previous tool or discard an existing draft.
 document.querySelector(".skip").onclick = (event) => {
@@ -1352,10 +1396,7 @@ if (!JSON.parse($("seed").textContent)) {
   window.addEventListener("hashchange", () => {
     if (
       !location.hash.startsWith("#tool=") &&
-      location.hash !== "#routes" &&
-      location.hash !== "#match" &&
-      location.hash !== "#pieces" &&
-      location.hash !== "#badges"
+      !Object.hasOwn(sampleLaunchers, location.hash.slice(1))
     )
       return;
     if (

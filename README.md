@@ -8,6 +8,14 @@
 
 [19-second walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.7.0/OMNI-Share.mp4) · [Static preview](docs/preview.png) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip) · [All releases](https://github.com/nanjjang/OMNI/releases)
 
+## Start with a real task
+
+[![The gallery offers six interactive tasks and reusable rules](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
+
+[Make badges](https://nanjjang.github.io/OMNI/#badges) · [Pick an ID](https://nanjjang.github.io/OMNI/#pieces) · [Split text](https://nanjjang.github.io/OMNI/#messages) · [Choose a city](https://nanjjang.github.io/OMNI/#routes) · [Match columns](https://nanjjang.github.io/OMNI/#match) · [Find duplicates](https://nanjjang.github.io/OMNI/#duplicates)
+
+Open **Gallery → Recipes** to see templates that fit your table. Matching templates are listed first. **Export mini app → Save to gallery** saves the same reviewed definition as a share link in this browser profile. A saved copy opens in a new tab with a blank input. Remove it under **Saved tools**. Download HTML for a portable copy, especially when using private browsing or opening OMNI as a local file.
+
 ## Choose the right field
 
 Suppose a parcel starts and ends in Seoul. Typing `0001 → Seoul` leaves two plausible rules. OMNI looks for a record where the columns disagree and shows what each choice would produce. [Open the example](https://nanjjang.github.io/OMNI/#routes) and choose **To**. The third label should read **0003 → Paris** in the English example.
@@ -76,7 +84,7 @@ OMNI suggests exact names and unique variants with different case, spacing, dots
 
 ## Work with real tables
 
-Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search across cells and use the pencil to edit one record. Hover over a value in the text preview to trace it to the original column. Use **Ctrl+K** or **⌘K** to find actions. Choose **Recipes** for examples, or switch the workspace to Korean and try the shipping labels.
+Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search across cells and use the pencil to edit one record. Hover over a value in the text preview to trace it to the original column. Use **Ctrl+K** or **⌘K** to find actions. Choose **Gallery** for examples, or switch the workspace to Korean and try the shipping labels.
 
 **Compare** matches the original source to a second file by exact text. Blank or duplicate keys stop the operation. Leading zeros matter. Download field changes as CSV, or a joined XLSX that retains all original rows and adds matching columns from the second table. Only the differences file lists right-only records.
 
@@ -90,7 +98,7 @@ Use **Export mini app → Copy link**. The tool name, format and rules are store
 
 Choose **Export mini app → QR card → Save PNG**. Scan the image with a phone to open the public web app with your rule. The visible code carries the entire link, including the name, fixed text, field names and any included label layout. Anyone with the image can read it. Long recipes may require HTML instead.
 
-**Offline** · Drop a `.omni.png` file onto Studio. For a screenshot or renamed image, choose **Recipes → Read a tool card**. OMNI decodes the pixels on the device. Inspect the rules, then open the tool in a new tab or download a self-contained HTML file. Your current table stays in place. The reader does not follow web addresses. If a code is blurry, use the original image or crop to one QR code.
+**Offline** · Drop a `.omni.png` file onto Studio. For a screenshot or renamed image, choose **Gallery → Read a tool card**. OMNI decodes the pixels on the device. Inspect the rules, then open the tool in a new tab or download a self-contained HTML file. Your current table stays in place. The reader does not follow web addresses. If a code is blurry, use the original image or crop to one QR code.
 
 ## From example to API
 

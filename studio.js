@@ -1,65 +1,6 @@
 import { tr } from "./locale.js";
 const $ = (id) => document.getElementById(id);
-const recipes = [
-  [
-    "Product links",
-    "상품 링크",
-    1,
-    [
-      {
-        name: "URL",
-        template: "https://example.org/{{Product|slug}}?sku={{SKU}}",
-      },
-    ],
-  ],
-  [
-    "Shipping labels",
-    "배송 라벨",
-    2,
-    [
-      {
-        name: "배송",
-        template: "[{{번호}}] {{이름}} 님 | {{도시}} · {{상품}}",
-      },
-    ],
-  ],
-  [
-    "Event badges",
-    "참가 명찰",
-    0,
-    [{ name: "Badge", template: "{{Code}} / {{Name}} · {{Team|upper}}" }],
-  ],
-  [
-    "First & last names",
-    "이름 분리",
-    0,
-    [
-      { name: "First", template: "{{Name|first}}" },
-      { name: "Last", template: "{{Name|last}}" },
-    ],
-  ],
-  [
-    "Map search links",
-    "지도 검색 링크",
-    0,
-    [
-      {
-        name: "Map",
-        template: "https://www.openstreetmap.org/search?query={{City|url}}",
-      },
-    ],
-  ],
-  [
-    "Product catalog",
-    "상품 카탈로그",
-    1,
-    [
-      { name: "Item", template: "{{SKU}} / {{Product}}" },
-      { name: "USD", template: "$ {{Price}}" },
-    ],
-  ],
-];
-export function studio({ button, compatible, apply }) {
+export function studio({ button }) {
   $("settings").onclick = () => {
     $("columnSettings").hidden = !$("columnSettings").hidden;
     $("settings").setAttribute(
@@ -77,26 +18,6 @@ export function studio({ button, compatible, apply }) {
     theme(document.documentElement.dataset.theme !== "night");
   for (const b of document.querySelectorAll("[data-close]"))
     b.onclick = () => $(b.dataset.close).close();
-  $("recipes").onclick = () => {
-    const cards = $("cards");
-    cards.replaceChildren();
-    for (const [en, ko, id, recipe] of recipes) {
-      const demo = !compatible(recipe);
-      const card = button(tr(en, ko), () =>
-        apply(demo, id, structuredClone(recipe)),
-      );
-      const caption = document.createElement("small");
-      caption.textContent =
-        (demo
-          ? tr("Try sample", "예시로 열기")
-          : tr("Apply here", "현재 표에 적용")) +
-        " · " +
-        recipe.map((c) => c.template).join(" ");
-      card.append(caption);
-      cards.append(card);
-    }
-    $("library").showModal();
-  };
   function palette() {
     const ids = [
       "open",

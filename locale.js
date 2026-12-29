@@ -95,6 +95,10 @@ const labels = {
   Undo: "실행 취소",
   Redo: "다시 실행",
   Inspect: "검사",
+  Gallery: "갤러리",
+  "Search gallery": "갤러리 검색",
+  "Saved tools": "저장한 도구",
+  "Save to gallery": "갤러리에 저장",
   "QR tool card": "도구 QR 카드",
   "QR card": "QR 카드",
   "Scan to open on the web, or drop the PNG into OMNI offline. Anyone who sees the card can read the rules.":
@@ -105,6 +109,7 @@ const labels = {
   "Choose a card image": "카드 이미지 선택",
   "PNG, JPEG or WebP": "PNG, JPEG 또는 WebP",
   "Open in new tab": "새 탭에서 열기",
+  "Duplicate labels": "중복 라벨",
   "Different headers": "다른 열 이름",
   "Match columns": "열 연결",
   "Choose a source column for each field. This updates the rules and clears pinned examples. The table stays unchanged.":

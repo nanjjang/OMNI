@@ -16,7 +16,7 @@ function svg(name, attrs) {
 }
 // Encode the literal text with a four-module quiet zone. Restrict density
 // so a compact printed card does not contain a miniature high-version code.
-function qr(value) {
+export function qr(value) {
   const { size, data } = encode(value, { border: 4, ecc: "M", maxVersion: 8 });
   const code = svg("svg", {
     class: "printQR",

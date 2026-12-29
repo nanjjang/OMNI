@@ -26,6 +26,7 @@ jobs:
       - run: node verify-inspector.js
       - run: node verify-pieces.js
       - run: node verify-match.js
+      - run: node verify-gallery.js
       - run: node verify-large.js
       - name: Check print layout and decode the rendered QR codes
         run: |

@@ -1,0 +1,355 @@
+import { tr } from "./locale.js";
+import { illustration } from "./gallery-art.js";
+import { saveHere, removeTool, recall } from "./shelf.js";
+import { referencedFields } from "./headers.js";
+import { decodeRecipe } from "./recipe.js";
+const $ = (id) => document.getElementById(id);
+const recipes = [
+  [
+    "Product links",
+    "상품 링크",
+    1,
+    [
+      {
+        name: "URL",
+        template: "https://example.org/{{Product|slug}}?sku={{SKU}}",
+      },
+    ],
+  ],
+  [
+    "Shipping labels",
+    "배송 라벨",
+    2,
+    [
+      {
+        name: "배송",
+        template: "[{{번호}}] {{이름}} 님 | {{도시}} · {{상품}}",
+      },
+    ],
+  ],
+  [
+    "Event badges",
+    "참가 명찰",
+    0,
+    [{ name: "Badge", template: "{{Code}} / {{Name}} · {{Team|upper}}" }],
+  ],
+  [
+    "First & last names",
+    "이름 분리",
+    0,
+    [
+      { name: "First", template: "{{Name|first}}" },
+      { name: "Last", template: "{{Name|last}}" },
+    ],
+  ],
+  [
+    "Map search links",
+    "지도 검색 링크",
+    0,
+    [
+      {
+        name: "Map",
+        template: "https://www.openstreetmap.org/search?query={{City|url}}",
+      },
+    ],
+  ],
+  [
+    "Product catalog",
+    "상품 카탈로그",
+    1,
+    [
+      { name: "Item", template: "{{SKU}} / {{Product}}" },
+      { name: "USD", template: "$ {{Price}}" },
+    ],
+  ],
+];
+
+const starters = [
+  [
+    "badges",
+    "Print QR badges",
+    "QR 명찰 만들기",
+    "Turn a guest list into print sheets.",
+    "명단을 인쇄용 명찰로 바꿔요.",
+  ],
+  [
+    "pieces",
+    "Extract a product code",
+    "상품 번호 추출",
+    "Keep the right digits as lengths change.",
+    "길이가 다른 번호도 골라요.",
+  ],
+  [
+    "messages",
+    "Messages to columns",
+    "주문 메시지 정리",
+    "Split repeating text into a table.",
+    "반복되는 문장을 표로 정리해요.",
+  ],
+  [
+    "routes",
+    "Choose the right city",
+    "도시 구분하기",
+    "Resolve two fields with identical values.",
+    "다른 행의 값으로 구분해요.",
+  ],
+  [
+    "match",
+    "Match column names",
+    "열 이름 연결",
+    "Fit a tool to different headers.",
+    "내 표에 맞게 연결해요.",
+  ],
+  [
+    "duplicates",
+    "Find duplicate labels",
+    "중복 라벨 찾기",
+    "Catch mistakes before you export.",
+    "중복 값과 빈칸을 확인해요.",
+  ],
+];
+function text(tag, str) {
+  const el = document.createElement(tag);
+  el.textContent = str;
+  return el;
+}
+function unavailable() {
+  return tr(
+    "Browser storage is unavailable. Use Download HTML to keep a tool.",
+    "브라우저 저장 공간을 쓸 수 없어요. HTML 저장을 사용하세요.",
+  );
+}
+export function gallery({
+  button,
+  compatible,
+  apply,
+  launch,
+  currentTool,
+  toolHTML,
+}) {
+  const modal = $("library"),
+    query = $("browseFilter"),
+    shelf = $("shelf");
+  const tabs = modal.querySelectorAll("[data-view]");
+  let view = "explore";
+  const filter = (...terms) =>
+    terms.join(" ").toLowerCase().includes(query.value.trim().toLowerCase());
+  function drawExamples() {
+    const host = $("starters");
+    host.replaceChildren();
+    for (const [id, en, ko, concept, desc] of starters) {
+      if (!filter(en, ko, concept, desc, id)) continue;
+      const el = button("", () => launch(id));
+      el.dataset.starter = id;
+      const detail = document.createElement("span");
+      detail.className = "tileCopy";
+      detail.append(text("b", tr(en, ko)), text("small", tr(concept, desc)));
+      el.append(illustration(id), detail);
+      host.append(el);
+    }
+    return host.children.length;
+  }
+  function drawRecipes() {
+    const host = $("cards");
+    host.replaceChildren();
+    const entries = recipes.map(([en, ko, id, recipe]) => ({
+      en,
+      ko,
+      id,
+      recipe,
+      demo: !compatible(recipe),
+    }));
+    entries.sort((a, b) => Number(a.demo) - Number(b.demo));
+    for (const { en, ko, id, recipe, demo } of entries) {
+      const source = referencedFields(recipe).join(" · ");
+      const rule = recipe.map((c) => c.template).join("   ");
+      if (!filter(en, ko, source, rule)) continue;
+      const b = button("", () => apply(demo, id, structuredClone(recipe)));
+      const summary = document.createElement("span");
+      summary.className = "bar";
+      const status = text(
+        "small",
+        demo
+          ? tr("Try sample", "예시로 열기")
+          : tr("Apply here", "현재 표에 적용"),
+      );
+      status.classList.toggle("usable", !demo);
+      summary.append(text("b", tr(en, ko)), status);
+      b.append(summary, text("code", rule));
+      host.append(b);
+    }
+    return host.children.length;
+  }
+  function drawSaved() {
+    shelf.replaceChildren();
+    let saved;
+    try {
+      saved = recall();
+    } catch {
+      $("browseState").textContent = unavailable();
+      return -1;
+    }
+    if (!saved.length) {
+      $("browseState").textContent = tr(
+        "Use Export mini app → Save to gallery to keep a tool here.",
+        "미니 앱 만들기에서 갤러리에 저장을 누르면 여기에 도구가 생겨요.",
+      );
+      return -1;
+    }
+    for (const { key, tool } of saved) {
+      const title = tool?.title || tr("Unreadable tool", "읽을 수 없는 도구");
+      if (!filter(title, tool?.format, JSON.stringify(tool?.recipe))) continue;
+      const record = document.createElement("div");
+      const top = document.createElement("div");
+      top.className = "bar";
+      const remove = button(tr("Delete", "삭제"), () => {
+        if (
+          !confirm(
+            tr("Delete this saved copy? ", "이 저장본을 삭제할까요? ") + title,
+          )
+        )
+          return;
+        try {
+          removeTool(key);
+          draw();
+        } catch {
+          $("browseState").textContent = unavailable();
+        }
+      });
+      remove.setAttribute("aria-label", remove.textContent + " · " + title);
+      top.append(text("b", title), remove);
+      record.append(top);
+      if (tool) {
+        const { columns, input } = decodeRecipe(tool.recipe);
+        const fields = input
+          ? tr("Text lines", "텍스트 줄")
+          : referencedFields(columns).join(", ");
+        const summary = text(
+          "small",
+          fields +
+            " → " +
+            tool.format.toUpperCase() +
+            (tool.layout ? tr(" + labels", " + 라벨") : ""),
+        );
+        const links = document.createElement("div");
+        links.className = "bar";
+        for (const download of [false, true]) {
+          const a = text(
+            "a",
+            download
+              ? tr("Download HTML", "HTML 저장")
+              : tr("Open tool ↗", "도구 열기 ↗"),
+          );
+          a.href = "#";
+          if (download) a.download = "omni-tool.html";
+          else {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          a.onclick = () => {
+            const url = URL.createObjectURL(
+              new Blob([toolHTML(tool)], { type: "text/html;charset=utf-8" }),
+            );
+            a.href = url;
+            setTimeout(() => {
+              URL.revokeObjectURL(url);
+              if (a.href === url) a.href = "#";
+            }, 30000);
+          };
+          links.append(a);
+        }
+        const details = document.createElement("details");
+        details.append(
+          text("summary", tr("Review rules", "규칙 확인")),
+          text("pre", JSON.stringify(tool, null, 2)),
+        );
+        record.append(summary, details, links);
+      }
+      shelf.append(record);
+    }
+    return shelf.children.length;
+  }
+  function draw() {
+    for (const el of tabs)
+      el.setAttribute("aria-pressed", String(el.dataset.view === view));
+    $("starters").hidden = view !== "explore";
+    $("cards").hidden = view !== "recipes";
+    shelf.hidden = view !== "saved";
+    $("browseState").textContent = "";
+    $("browseHint").textContent =
+      view === "explore"
+        ? tr(
+            "Try a task with sample data.",
+            "예시 데이터로 원하는 작업을 시작하세요.",
+          )
+        : view === "recipes"
+          ? tr(
+              "Matching recipes use the current table. Other recipes open sample data.",
+              "맞는 규칙은 현재 표에 적용하고, 나머지는 예시로 열어요.",
+            )
+          : tr(
+              "Stored in this browser profile. Download HTML to keep a separate copy.",
+              "현재 브라우저 프로필에 저장됩니다. HTML 파일로 따로 보관할 수 있어요.",
+            );
+    const count =
+      view === "explore"
+        ? drawExamples()
+        : view === "recipes"
+          ? drawRecipes()
+          : drawSaved();
+    if (count === 0)
+      $("browseState").textContent = tr(
+        "No results. Try another name or field.",
+        "결과가 없습니다. 다른 이름이나 열을 검색해 보세요.",
+      );
+    modal.scrollTop = 0;
+  }
+  function choose(next) {
+    view = next;
+    query.value = "";
+    query.placeholder = tr("Search gallery", "갤러리 검색");
+    draw();
+  }
+  tabs.forEach((tab) => (tab.onclick = () => choose(tab.dataset.view)));
+  query.oninput = draw;
+  query.onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      const items = modal.querySelectorAll(
+        "#starters:not([hidden]) button,#cards:not([hidden]) button,#shelf:not([hidden]) a[target]",
+      );
+      if (items.length === 1) items[0].click();
+      else items[0]?.focus();
+    }
+  };
+  $("recipes").onclick = () => {
+    choose("explore");
+    modal.showModal();
+  };
+  modal.onclose = () => {
+    if (modal.open) return;
+    query.value = "";
+    shelf.replaceChildren();
+  };
+  $("keepTool").onclick = () => {
+    const status = $("linkStatus");
+    try {
+      const result = saveHere(currentTool());
+      status.textContent =
+        result === null
+          ? ""
+          : result
+            ? tr(
+                "Saved in Gallery → Saved tools.",
+                "갤러리의 저장한 도구에서 열 수 있어요.",
+              )
+            : tr("Already in your gallery.", "이미 저장된 도구입니다.");
+    } catch (error) {
+      status.textContent =
+        error instanceof DOMException ? unavailable() : error.message;
+    }
+  };
+  if (globalThis.chrome?.runtime?.id) {
+    modal.querySelector('[data-view="saved"]').hidden = true;
+  }
+}

@@ -1,0 +1,350 @@
+.nameShare {
+  align-items: end;
+}
+.nameTool {
+  flex: 1;
+  min-width: 145px;
+}
+#keepTool {
+  height: 40px;
+  color: var(--accent);
+  background: var(--tint);
+}
+#library {
+  width: min(946px, 95vw);
+  padding: 0;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  scroll-padding-top: 151px;
+}
+#library > * {
+  margin: 0;
+}
+.libraryBar {
+  padding: 18px 24px;
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  z-index: 1;
+}
+.libraryBar h2 {
+  margin-right: auto;
+  font-size: 1.2rem;
+}
+.libraryBar h2 .icon {
+  width: 21px;
+  height: 21px;
+}
+#readCard {
+  font-size: 0.81rem;
+}
+.browseTools {
+  justify-content: space-between;
+  margin-top: 14px;
+}
+.browseTools .seg button {
+  font-size: 0.845rem;
+  min-height: 34px;
+  padding: 6px 14px;
+}
+#library label.searchColumns {
+  display: flex;
+  margin: 0;
+}
+#browseFilter {
+  margin: 0;
+  min-width: 0;
+  width: 224px;
+  font-weight: 550;
+  min-height: 40px;
+  padding: 9px 12px 9px 38px;
+  font-size: 0.85rem;
+}
+.libraryContent {
+  padding: 18px 24px 24px;
+}
+.libraryContent p {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+#starters,
+#library #cards,
+#shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+#starters button {
+  min-width: 0;
+  display: block;
+  text-align: left;
+  line-height: 1.4;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 2px 7px #171a4106;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s,
+    border-color 0.2s;
+}
+#starters button:hover {
+  border-color: var(--stroke);
+  box-shadow: 0 6px 23px #3026921a;
+  background: var(--paper);
+}
+#starters button:focus-visible {
+  outline-offset: 2px;
+}
+.tileArt {
+  display: block;
+  overflow: hidden;
+}
+.tileArt svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tileArt svg text {
+  font-family: manrope, sans-serif;
+  font-weight: 800;
+}
+.tileArt svg .artMono,
+.tileArt svg .artMono text {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.tileCopy {
+  display: flex;
+  flex-direction: column;
+  padding: 13px 15px 15px;
+  gap: 5px;
+  min-height: 85px;
+}
+.tileCopy b {
+  word-break: keep-all;
+  font-size: 0.95rem;
+  letter-spacing: -0.025em;
+}
+.tileCopy small {
+  word-break: keep-all;
+  text-wrap: pretty;
+  font:
+    520 0.797rem/1.5 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  color: var(--muted);
+}
+@media (hover: hover) and(prefers-reduced-motion:no-preference) {
+  .tileArt > svg {
+    transition: transform 0.35s cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+  #starters button:hover {
+    transform: translateY(-2px);
+  }
+  #starters button:hover .tileArt > svg {
+    transform: scale(1.045);
+  }
+}
+#library #cards,
+#shelf {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#library #cards button,
+#shelf > div {
+  min-width: 0;
+  padding: 15px;
+  border-radius: 13px;
+  align-content: start;
+  display: grid;
+  gap: 11px;
+  justify-content: stretch;
+}
+#cards b,
+#shelf b {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+#library #cards small,
+#shelf > div > small {
+  color: var(--muted);
+  font: 560 0.765rem/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+#cards small {
+  margin-left: auto;
+}
+#library #cards small.usable {
+  color: var(--accent);
+  font-weight: 700;
+}
+#cards code {
+  overflow-wrap: anywhere;
+  font: 500 0.8rem/1.5 var(--mono);
+  color: var(--accent);
+}
+#shelf > div {
+  border: 1px solid var(--line);
+}
+#shelf button {
+  margin-left: auto;
+  font-size: 0.75rem;
+  min-height: 32px;
+  padding: 6px 9px;
+  color: var(--err);
+}
+#shelf a {
+  font-size: 0.81rem;
+  border-radius: 9px;
+  padding-inline: 12px;
+  color: var(--accent);
+}
+#shelf a:first-child {
+  background: var(--solid);
+  color: #fff;
+}
+#shelf details {
+  min-width: 0;
+}
+#shelf summary {
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+#shelf pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#browseState {
+  padding: 27px 14px;
+  text-align: center;
+  border: 1px dashed var(--stroke);
+  border-radius: 13px;
+  background: var(--soft);
+  margin: 0;
+}
+#browseState:empty {
+  display: none;
+}
+@media (max-width: 835px) {
+  #starters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .browseTools .seg button {
+    padding-inline: 10px;
+  }
+  .tileCopy {
+    min-height: 86px;
+  }
+  .libraryBar,
+  .libraryContent {
+    padding: 13px 18px;
+  }
+}
+@media (max-width: 650px) {
+  .browseTools .seg {
+    width: 100%;
+  }
+  .browseTools .seg button {
+    flex: 1;
+    padding: 7px 5px;
+  }
+  #library label.searchColumns,
+  #browseFilter {
+    width: 100%;
+  }
+  #browseFilter {
+    font-size: 1rem;
+    padding-block: 6px;
+  }
+  #library #cards,
+  #shelf {
+    grid-template-columns: 100%;
+    gap: 10px;
+  }
+  #library {
+    scroll-padding-top: 182px;
+  }
+}
+@media (max-width: 540px) {
+  #library {
+    width: 96vw;
+  }
+  .libraryBar,
+  .libraryContent {
+    padding: 12px;
+  }
+  .libraryBar h2 {
+    font-size: 1rem;
+  }
+  #readCard {
+    padding-inline: 9px;
+    gap: 5px;
+    font-size: 0.755rem;
+  }
+  .browseTools {
+    margin-top: 9px;
+  }
+  #starters {
+    grid-template-columns: 100%;
+    gap: 10px;
+  }
+  #starters button {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
+  }
+  .tileArt {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+  }
+  .tileArt > svg {
+    width: 100%;
+    height: auto;
+    min-height: 67px;
+    max-height: 96px;
+  }
+  .tileCopy {
+    min-height: 76px;
+    padding: 9px 11px;
+    gap: 3px;
+  }
+  .tileCopy b {
+    font-size: 0.86rem;
+  }
+  .tileCopy small {
+    font-size: 0.75rem;
+  }
+  .libraryContent p {
+    margin: 0 0 10px;
+    font-size: 0.795rem;
+  }
+  #keepTool {
+    padding: 8px 10px;
+    font-size: 0.76rem;
+  }
+}
+@media (max-width: 370px) {
+  .nameShare #keepTool {
+    width: 100%;
+  }
+  .libraryBar h2 .icon {
+    display: none;
+  }
+  .browseTools .seg button {
+    font-size: 0.755rem;
+  }
+  #starters button {
+    grid-template-columns: 35% minmax(0, 1fr);
+  }
+  .tileCopy b {
+    font-size: 0.8rem;
+  }
+  .tileCopy small {
+    font-size: 0.71rem;
+  }
+}

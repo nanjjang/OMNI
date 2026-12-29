@@ -46,7 +46,8 @@ writeFileSync(
         text("label-ui.css") +
         text("piece.css") +
         text("match.css") +
-        text("card.css"),
+        text("card.css") +
+        text("gallery.css"),
     )
     .replace(
       "/*APP*/",
