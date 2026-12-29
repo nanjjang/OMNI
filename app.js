@@ -1,3 +1,5 @@
+import { choose } from "./choices.js";
+import { showChoices } from "./choice-ui.js";
 import { mountTool, encodedTitle } from "./tool.js";
 import {
   decodeRecipe,
@@ -97,6 +99,20 @@ function restore(from, to) {
   source();
   historyButtons();
 }
+function forgetExamples() {
+  for (const c of spec) {
+    delete c.examples;
+    if (c.conflicts?.length) {
+      delete c.conflicts;
+      c.warnings = [
+        tr(
+          "Source changed. Re-enter the example or edit the rule.",
+          "원본이 바뀌었습니다. 예시를 다시 입력하거나 규칙을 수정하세요.",
+        ),
+      ];
+    }
+  }
+}
 function newSource() {
   previousInput = null;
   previousPattern = null;
@@ -141,15 +157,31 @@ function rules() {
 function complete() {
   return output(project(table, rules()), $("format").value);
 }
+let suggestion = null;
 function draw() {
   result = null;
+  suggestion = showChoices(table, col(), row, (ref) => {
+    remember();
+    fresh = false;
+    Object.assign(col(), choose(col(), ref));
+    sync();
+    const target = $("choices").querySelector("button") || $("rule");
+    target.focus({ preventScroll: true });
+  });
   $("out").className = "";
   $("summary").textContent = "Result";
   try {
     if (!table) throw Error($("count").textContent);
     const unresolved = spec.flatMap((c) => c.warnings || []);
     if (unresolved.length)
-      throw Error(unresolved.join("\n") + " — choose a field in the rule.");
+      throw Error(
+        col().conflicts?.length
+          ? tr(
+              "Choose a source field to finish the rule.",
+              "원본 열을 선택하면 규칙이 완성됩니다.",
+            )
+          : unresolved.join("\n"),
+      );
     const offset = Math.floor(row / 150) * 150;
     const slice = {
       keys: table.keys,
@@ -192,7 +224,12 @@ function draw() {
   ])
     $(id).disabled = result === null;
   $("hint").textContent =
-    warnings.join(" ") ||
+    (col().conflicts?.length
+      ? tr(
+          "Choose a field above or pin another example.",
+          "위에서 사용할 열을 고르거나 예시를 하나 더 고정하세요.",
+        )
+      : warnings.join(" ")) ||
     (!col().template
       ? tr(
           "Enter an example or export the original fields.",
@@ -314,7 +351,7 @@ $("next").onclick = () => {
 $("raw").oninput = () => {
   newSource();
   $("book").textContent = "";
-  spec.forEach((c) => delete c.examples);
+  forgetExamples();
   resetSample();
   row = 0;
   source();
@@ -328,6 +365,7 @@ $("rule").oninput = () => {
   col().template = $("rule").value;
   delete col().examples;
   delete col().warnings;
+  delete col().conflicts;
   sync();
 };
 $("example").oninput = () => {
@@ -335,6 +373,7 @@ $("example").oninput = () => {
   const points = { ...col().examples, [row]: v };
   Object.assign(
     col(),
+    { conflicts: [] },
     Object.keys(points).length > 1
       ? solve(table, points)
       : learn(table, v, row),
@@ -354,13 +393,16 @@ $("pin").onclick = () => {
   fresh = false;
   const c = col();
   c.examples = { ...c.examples, [row]: $("example").value };
-  for (let i = 1; i < table.rows.length; i++) {
-    const next = (row + i) % table.rows.length;
-    if (!Object.hasOwn(c.examples, next)) {
-      row = next;
-      break;
+  if (suggestion != null && !Object.hasOwn(c.examples, suggestion))
+    row = suggestion;
+  else
+    for (let i = 1; i < table.rows.length; i++) {
+      const next = (row + i) % table.rows.length;
+      if (!Object.hasOwn(c.examples, next)) {
+        row = next;
+        break;
+      }
     }
-  }
   source();
   $("example").focus();
   $("example").select();
@@ -532,7 +574,7 @@ async function openFile(file, isRecipe = false) {
       source();
       if (!table) gridView.mode(true);
     } else {
-      spec.forEach((c) => delete c.examples);
+      forgetExamples();
       newSource();
       $("raw").value = text;
       resetSample();
@@ -910,7 +952,7 @@ function editRecord() {
         throw Error("Cannot preserve row count");
       newSource();
       fresh = false;
-      for (const c of spec) delete c.examples;
+      forgetExamples();
       $("raw").value = next;
       $("record").close();
       source();

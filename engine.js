@@ -93,7 +93,7 @@ export function learn({ keys, rows }, example, index = 0) {
     }
   });
   let template = "",
-    warnings = new Set();
+    conflicts = [];
   const values = [...choices.keys()].sort((a, b) => b.length - a.length);
   for (let i = 0; i < example.length;) {
     const v = values.find((v) => example.startsWith(v, i));
@@ -103,12 +103,17 @@ export function learn({ keys, rows }, example, index = 0) {
     }
     const refs = [...choices.get(v).values()];
     if (refs.length > 1) {
-      warnings.add("Ambiguous “" + v + "” → " + refs.join(" or "));
+      conflicts.push({
+        value: v,
+        start: template.length,
+        refs,
+        warning: "Ambiguous “" + v + "” → " + refs.join(" or "),
+      });
       template += v;
     } else template += refs[0];
     i += v.length;
   }
-  return { template, warnings: [...warnings] };
+  return { template, warnings: conflicts.map((c) => c.warning), conflicts };
 }
 export function render({ keys, rows }, template) {
   const pattern = /\{\{([^{}]+)\}\}/g;

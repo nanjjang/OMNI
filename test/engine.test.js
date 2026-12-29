@@ -59,3 +59,16 @@ test("audit finds two source rows collapsed to a single label and flags hazards 
     { record: 203, type: "formula", field: "name" },
   ]);
 });
+
+import { choose } from "../choices.js";
+test("identical tokens can refer to different columns within one output", () => {
+  const source = read("from,to\n서울,서울\n제주,부산");
+  const guess = learn(source, "서울 → 서울");
+  const origin = choose(guess, "{{from}}");
+  assert.ok(origin.warnings.length, "Second occurrence is still ambiguous");
+  const route = choose(origin, "{{to}}");
+  assert.deepEqual(render(source, route.template), [
+    "서울 → 서울",
+    "제주 → 부산",
+  ]);
+});

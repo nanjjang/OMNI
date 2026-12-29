@@ -49,12 +49,23 @@ try {
   await p.click("#undo");
   assert.equal(await p.innerText("#out"), "007 / MEL KIM");
   await p.click("#redo");
-  await p.fill("#raw", "from,to\nNY,NY\nLA,TX\nPDX,SF");
+  await p.fill("#raw", "from,to\nNY,NY\nFL,FL\nLA,TX\nPDX,SF");
   await p.fill("#example", "To NY");
   assert.equal(await p.isDisabled("#download"), true);
+  const to = p.locator('#choices [data-key="to"]');
+  assert.match(await to.innerText(), /TX/);
+  await to.click();
+  assert.equal(await p.innerText("#out"), "To NY\nTo FL\nTo TX\nTo SF");
+  await p.click("#undo");
+  assert.ok(await p.isDisabled("#download"));
   await p.click("#pin");
+  assert.equal(
+    await p.innerText("#index"),
+    "3 / 4",
+    "Pin should skip the indistinguishable row.",
+  );
   await p.fill("#example", "To TX");
-  assert.equal(await p.innerText("#out"), "To NY\nTo TX\nTo SF");
+  assert.equal(await p.innerText("#out"), "To NY\nTo FL\nTo TX\nTo SF");
   await p.click("#reset");
   const selection = p.waitForEvent("filechooser");
   await p.click("#open");

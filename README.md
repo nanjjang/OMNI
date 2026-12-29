@@ -100,7 +100,7 @@ Type **Hello Jane (003)** into Example output. OMNI proposes `Hello {{Name|first
 
 ### Teach with two rows
 
-If both origin and destination are NY, type **To NY**, click **Pin example + next**, then enter **To TX** for a row with LA and TX. OMNI compares both outputs to resolve the destination. Inspect the editable rule before exporting. Up to ten short examples are supported. Values identical across all examples may become literal text.
+If both origin and destination are NY, type **To NY**. OMNI looks for a row where the fields disagree. Choose the destination in the comparison, or click **Pin example + next** and enter **To TX** for a row with LA and TX. OMNI compares both outputs to resolve the destination. Inspect the editable rule before exporting. Up to ten short examples are supported. Values identical across all examples may become literal text.
 
 ## Boundaries
 
