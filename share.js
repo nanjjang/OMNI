@@ -1,3 +1,4 @@
+import { checkedForm, formKeys, checkinExample } from "./entry-model.js";
 import { referencedFields } from "./headers.js";
 import { checkedLayout } from "./label-layout.js";
 import { decodeRecipe, encodeRecipe } from "./recipe.js";
@@ -7,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const hashPrefix = "#tool=1.";
 const maxLength = 6000;
 const formats = new Set(["txt", "tsv", "csv", "md", "html", "json", "jsonl"]);
-function checked({ title, format, recipe, layout }) {
+function checked({ title, format, recipe, layout, form }) {
   if (
     typeof title !== "string" ||
     !title.trim() ||
@@ -25,6 +26,8 @@ function checked({ title, format, recipe, layout }) {
       layout,
       columns.map((c) => c.name),
     );
+  if (form != null)
+    tool.form = checkedForm(form, formKeys({ columns, input, lookup }));
   return tool;
 }
 // Only an explicit, whitelisted recipe goes into the URL. No rows, examples,
@@ -58,7 +61,10 @@ export function parseLink(hash) {
 }
 export function incoming() {
   try {
-    const tool = parseLink(location.hash);
+    const tool =
+      location.hash === "#checkin"
+        ? checked(checkinExample(navigator.language.startsWith("ko")))
+        : parseLink(location.hash);
     if (tool) {
       $("seed").dataset.format = tool.format;
       $("seed").dataset.title = encodeURIComponent(tool.title);
@@ -66,10 +72,12 @@ export function incoming() {
         $("seed").dataset.layout = encodeURIComponent(
           JSON.stringify(tool.layout),
         );
+      if (tool.form)
+        $("seed").dataset.form = encodeURIComponent(JSON.stringify(tool.form));
       $("sharedInfo").hidden = false;
       $("sharedRecipe").textContent = JSON.stringify(
-        tool.layout
-          ? { recipe: tool.recipe, layout: tool.layout }
+        tool.layout || tool.form
+          ? { recipe: tool.recipe, layout: tool.layout, form: tool.form }
           : tool.recipe,
         null,
         2,
@@ -93,6 +101,7 @@ export function wireLink(get) {
     link.value = "";
   }
   $("share").addEventListener("close", reset);
+  $("share").addEventListener("toolchange", reset);
   $("toolTitle").addEventListener("input", reset);
   $("includeLayout").addEventListener("change", reset);
   button.onclick = async () => {
@@ -114,11 +123,13 @@ export function wireLink(get) {
     link.hidden = false;
     try {
       await navigator.clipboard.writeText(url);
+      if (link.value !== url) return;
       status.textContent = tr(
         "Link copied. Anyone with the link can read the rule.",
         "링크를 복사했습니다. 링크를 받은 사람은 규칙 전체를 볼 수 있어요.",
       );
     } catch {
+      if (link.value !== url) return;
       link.select();
       status.textContent = tr(
         "Copy the selected link.",

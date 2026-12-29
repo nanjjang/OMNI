@@ -47,8 +47,8 @@ export function saveHere(tool) {
   if (
     !confirm(
       tr(
-        "Save this tool in this browser profile? The name, rules and any included layout can be read by other people using this profile and scripts on this site. Check the fixed text for private details.",
-        "이 브라우저 프로필에 도구를 저장할까요? 이 프로필을 함께 쓰는 사람과 이 사이트의 스크립트는 이름, 규칙과 포함된 디자인을 읽을 수 있어요. 고정 문구에 개인정보가 있는지 확인하세요.",
+        "Save this tool in this browser profile? The name, rules, form settings and any included layout can be read by other people using this profile and scripts on this site. Check the fixed text for private details.",
+        "이 브라우저 프로필에 도구를 저장할까요? 이 프로필을 함께 쓰는 사람과 이 사이트의 스크립트는 이름, 규칙, 양식 설정과 포함된 디자인을 읽을 수 있어요. 고정 문구에 개인정보가 있는지 확인하세요.",
       ),
     )
   )

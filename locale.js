@@ -394,5 +394,5 @@ export function initLocale() {
   button.onclick = () => apply(document.documentElement.lang !== "ko");
 }
 export function tr(en, ko) {
-  return document.documentElement.lang === "ko" ? ko : en;
+  return globalThis.document?.documentElement?.lang === "ko" ? ko : en;
 }
