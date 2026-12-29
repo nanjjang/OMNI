@@ -1,3 +1,4 @@
+import { zlibSync, unzlibSync } from "fflate";
 import { checkedForm, formKeys, checkinExample } from "./entry-model.js";
 import { referencedFields } from "./headers.js";
 import { checkedLayout } from "./label-layout.js";
@@ -6,6 +7,7 @@ import { project } from "./engine.js";
 import { tr } from "./locale.js";
 const $ = (id) => document.getElementById(id);
 const hashPrefix = "#tool=1.";
+const formPrefix = "#tool=2.";
 const maxLength = 6000;
 const formats = new Set(["txt", "tsv", "csv", "md", "html", "json", "jsonl"]);
 function checked({ title, format, recipe, layout, form }) {
@@ -33,20 +35,25 @@ function checked({ title, format, recipe, layout, form }) {
 // Only an explicit, whitelisted tool goes into the URL. No rows, examples,
 // cached previews, file names or errors. Fragments are readable by recipients.
 export function makeLink(tool, base) {
-  const json = JSON.stringify(checked(tool));
+  const clean = checked(tool);
+  const json = JSON.stringify(clean);
   if (json.length > maxLength) throw Error("Tool too long for a link.");
-  const bytes = new TextEncoder().encode(json);
+  const raw = new TextEncoder().encode(json);
+  // Keep v1 links stable. A form repeats the source keys and its options, so
+  // compress that variant to keep even multilingual QR cards readable.
+  const bytes = clean.form ? zlibSync(raw) : raw;
   const encoded = btoa(String.fromCharCode(...bytes))
     .replaceAll("+", "-")
     .replaceAll("/", "_")
     .replace(/=+$/, "");
   if (encoded.length > maxLength) throw Error("Tool too long for a link.");
-  return base + hashPrefix + encoded;
+  return base + (clean.form ? formPrefix : hashPrefix) + encoded;
 }
 export function parseLink(hash) {
   if (!hash.startsWith("#tool=")) return null;
+  const packed = hash.startsWith(formPrefix);
   if (
-    !hash.startsWith(hashPrefix) ||
+    (!packed && !hash.startsWith(hashPrefix)) ||
     hash.length > maxLength + hashPrefix.length
   )
     throw Error("Unsupported tool link.");
@@ -54,10 +61,25 @@ export function parseLink(hash) {
     .slice(hashPrefix.length)
     .replaceAll("-", "+")
     .replaceAll("_", "/");
-  const value = new TextDecoder("utf-8", { fatal: true }).decode(
-    Uint8Array.from(atob(payload), (c) => c.charCodeAt(0)),
-  );
-  return checked(JSON.parse(value));
+  const bytes = Uint8Array.from(atob(payload), (c) => c.charCodeAt(0));
+  let raw = bytes;
+  if (packed) {
+    // Untrusted fragments may be highly compressible. Limit output even
+    // before decoding UTF-8. A final sentinel byte exposes truncation.
+    const buffer = new Uint8Array(3 * maxLength + 1);
+    raw = unzlibSync(bytes, { out: buffer });
+    if (raw.length >= buffer.length) throw Error("Expanded tool is too long.");
+    // fflate ignores the zlib trailer. Compare the data checksum separately
+    // so a damaged QR cannot silently change a field or a start number.
+    const check = zlibSync(raw, { level: 0 }).subarray(-4);
+    if (!check.every((n, i) => n === bytes[bytes.length - 4 + i]))
+      throw Error("Damaged form link.");
+  }
+  const value = new TextDecoder("utf-8", { fatal: true }).decode(raw);
+  if (value.length > maxLength) throw Error("Tool too long for a link.");
+  const tool = checked(JSON.parse(value));
+  if (packed && !tool.form) throw Error("Form settings missing.");
+  return tool;
 }
 export function incoming() {
   try {

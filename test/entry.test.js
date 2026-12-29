@@ -1,3 +1,5 @@
+import { deflateSync } from "node:zlib";
+import { toolCode } from "../card-code.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { makeLink, parseLink } from "../share.js";
@@ -53,5 +55,24 @@ test("issuing a pass never reuses a reserved number or adopts another series", (
   assert.throws(
     () => nextCode(field, [], 0, "B.2-999999999999"),
     /No more numbers/,
+  );
+});
+
+// A larger Korean tool used to exceed the physical QR budget. Keep the
+// roundtrip interoperable, and reject damage before it can alter a number.
+test("a multilingual check-in fits a tool card and rejects corrupted or oversized links", () => {
+  const tool = checkinExample(true);
+  const card = toolCode(tool);
+  const hash = new URL(card.url).hash;
+  assert.deepEqual(parseLink(hash), tool);
+  const prefix = hash.slice(0, hash.indexOf(".") + 1);
+  const bytes = Buffer.from(hash.slice(prefix.length), "base64url");
+  bytes[bytes.length - 2] ^= 1;
+  assert.throws(() => parseLink(prefix + bytes.toString("base64url")));
+  const oversized = { ...tool, title: "A".repeat(22000) };
+  const body = deflateSync(Buffer.from(JSON.stringify(oversized)));
+  assert.throws(
+    () => parseLink(prefix + body.toString("base64url")),
+    /too long/i,
   );
 });
