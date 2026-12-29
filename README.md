@@ -6,7 +6,13 @@
 
 [![Trace an extra digit to its source, correct one label and use the exported app offline](docs/visual.gif)](https://nanjjang.github.io/OMNI/#trace)
 
-## Try it in 30 seconds
+## One room moved
+
+Two workshop notes say **East studio**. Only the 09:45 session moved. [Open the notes as a table](https://nanjjang.github.io/OMNI/#paste), select the second room and type `Lab 2`. See line 6 change before you save. Export the corrected text, a workbook or a searchable guide for guests.
+
+[28s video](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-en.mp4) · [Offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-Kit.zip) · [Step by step](GUIDE.md#edit-a-single-line-through-a-table)
+
+## Teach a rule in 30 seconds
 
 The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit would add the 2 in A2. Six other labels would still look right.
 

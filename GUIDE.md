@@ -2,6 +2,23 @@
 
 [Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
 
+## Edit a single line through a table
+
+[Try it](https://nanjjang.github.io/OMNI/#paste) · [Watch 28 seconds](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-en.mp4) · [Download the offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-Kit.zip)
+
+Two workshops say **East studio**. Only the 09:45 session has moved. The second note lists the room first.
+
+1. Open the example. Point to **East studio** on the 09:45 row or use Tab. The source strip shows line 6. **Find in text** selects that exact occurrence in the original notes.
+2. Choose that cell and type `Lab 2`. Check the proposed line and choose **Update notes**. The 09:00 workshop stays in East studio. **Undo** restores the last cell edit. Editing the source directly or changing formats clears the undo step.
+3. Choose **TXT** to save the edited notes or **Excel** to get a new workbook with text cells. **Guide** lets you make a searchable programme. Include Time, Session and Room. Keep Code unchecked. Review the actual fields before saving the HTML.
+4. Use **Use in Studio** when you want to work on the table. Save any edits to the original notes first. The Studio table is a separate copy.
+
+[![Only the 09:45 room changed. Line 6 is selected and the first room is intact.](docs/paste.png)](https://nanjjang.github.io/OMNI/#paste)
+
+To try your own data, choose **Paste data** or paste outside the editing fields. Studio handles the paste you initiate. Each card uses one `Label: value` or `Label = value` per line, with a blank line between cards. Use the same labels once per card, in any order. Leave the value empty if a field has no value. For repeated messages, try `Order=007 | Item=Pen | Qty=5` with one order per line. The editor checks that an edit changes only the chosen cell. Line endings in the text box and TXT are LF. The preview and undo are temporary. Save the file before closing.
+
+For copied cells, confirm **First row → Headers** or **Data**. If needed choose the separator under **Read as**. The preview accepts up to 2,000,000 characters, 100,000 rows, 500 fields and 1,000,000 data cells. For large spreadsheets use **Open file**. Excel exports and saved guides never overwrite the table behind the paste dialog.
+
 ## Give visitors a searchable programme
 
 [Browse the programme](https://nanjjang.github.io/OMNI/guide/) · [Edit the original table](https://nanjjang.github.io/OMNI/#guide) · [Download the finished HTML](https://github.com/nanjjang/OMNI/releases/download/v0.22.0/OMNI-Guide.html)

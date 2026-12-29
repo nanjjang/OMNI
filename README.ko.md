@@ -6,7 +6,13 @@
 
 [![잘못 들어간 숫자를 원본에서 찾아 고치고 저장한 앱을 새 표에 적용하는 과정](docs/visual-ko.gif)](https://nanjjang.github.io/OMNI/#trace)
 
-## 30초 안에 따라 하기
+## 한 수업만 장소가 바뀌었어요
+
+두 메모에 **동쪽 작업실**이 적혀 있어요. 09:45 수업만 옮기고 싶다면 [메모를 표로 열고](https://nanjjang.github.io/OMNI/#paste) 두 번째 장소를 눌러 `실험실 2`를 입력해 보세요. 저장 전에 원문 6번째 줄이 어떻게 바뀌는지 보여요. 수정한 메모, 엑셀 파일, 참가자용 안내서 중 필요한 것을 골라 저장하세요.
+
+[한국어 영상 28초](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-ko.mp4) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-Kit.zip) · [따라 하기](GUIDE.ko.md#표에서-메모-한-줄만-고치기)
+
+## 30초 만에 규칙 가르치기
 
 상품코드 `A2-03064-INK`로 만들려는 라벨은 **#03064 · 제주**예요. 숫자를 모두 모으면 앞의 A2에 있는 2까지 들어가요. 다른 여섯 줄은 두 방법 모두 같은 결과가 나옵니다.
 
