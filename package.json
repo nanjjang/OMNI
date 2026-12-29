@@ -1,6 +1,6 @@
 {
   "name": "omni",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Compile one example into a local reusable data transformation",
   "main": "engine.js",
   "scripts": {
@@ -26,6 +26,7 @@
     "prettier": "^3.10.3"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "papaparse": "^5.7.2"
   },
   "bin": {

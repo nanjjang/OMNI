@@ -2,3 +2,5 @@ node_modules/
 work/
 dist/
 *.log
+windows/bin/
+windows/obj/

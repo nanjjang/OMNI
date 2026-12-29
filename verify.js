@@ -29,6 +29,33 @@ try {
   assert.equal(await p.innerText("#out"), "Hello Mel (007)");
   await p.fill("#rule", "{{ID}} / {{Name|upper}}");
   assert.equal(await p.innerText("#out"), "007 / MEL KIM");
+  await p.click("#reset");
+  await p.fill("#raw", "from,to\nNY,NY\nLA,TX\nPDX,SF");
+  await p.fill("#example", "To NY");
+  assert.equal(await p.isDisabled("#download"), true);
+  await p.click("#pin");
+  await p.fill("#example", "To TX");
+  assert.equal(await p.innerText("#out"), "To NY\nTo TX\nTo SF");
+  await p.click("#reset");
+  const selection = p.waitForEvent("filechooser");
+  await p.click("#open");
+  await (
+    await selection
+  ).setFiles({
+    name: "bulk.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "id,city\n" +
+        Array.from({ length: 10001 }, (_, i) => i + ",City " + i).join("\n"),
+    ),
+  });
+  await p.getByText("10001 records", { exact: true }).waitFor();
+  await p.fill("#rule", "{{city|upper}}");
+  const all = p.waitForEvent("download");
+  await p.click("#download");
+  const content = readFileSync(await (await all).path(), "utf8");
+  assert.equal(content.split("\n").length, 10001);
+  assert.ok(content.endsWith("CITY 10000"));
   assert.deepEqual(errors, []);
   console.log(
     "Verified inference, private row exclusion and offline HTML replay with reordered headers.",

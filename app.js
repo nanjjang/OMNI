@@ -1,3 +1,5 @@
+import { workbook, importBook } from "./xlsx.js";
+import { compress } from "./image.js";
 import { solve, read, learn, render, ops, project, output } from "./engine.js";
 const $ = (id) => document.getElementById(id);
 const original = "<!doctype html>" + document.documentElement.outerHTML;
@@ -54,6 +56,15 @@ function tabs() {
   );
   $("remove").disabled = spec.length === 1;
 }
+function identity() {
+  return table.keys.map((name) => ({ name, template: "{{" + name + "}}" }));
+}
+function rules() {
+  return spec.length === 1 && spec[0].template === "" ? identity() : spec;
+}
+function complete() {
+  return output(project(table, rules()), $("format").value);
+}
 function draw() {
   result = null;
   $("out").className = "";
@@ -63,25 +74,34 @@ function draw() {
     const unresolved = spec.flatMap((c) => c.warnings || []);
     if (unresolved.length)
       throw Error(unresolved.join("\n") + " — choose a field in the rule.");
-    const data = project(table, spec);
+    const data = project(
+      { keys: table.keys, rows: table.rows.slice(0, 150) },
+      rules(),
+    );
     result = output(data, $("format").value);
     $("summary").textContent =
-      data.rows.length +
+      table.rows.length +
       " records · " +
       data.keys.length +
       (data.keys.length === 1 ? " field" : " fields");
     $("out").textContent =
       result.length > 16000
         ? result.slice(0, 16000) + "\n… preview only"
-        : result;
+        : result +
+          (table.rows.length > 150
+            ? "\n… first 150 rows shown. Copy or download for all rows."
+            : "");
   } catch (e) {
     $("out").textContent = e.message;
     $("out").className = "error";
   }
-  for (const id of ["copy", "download", "save", "pack"])
+  for (const id of ["copy", "download", "save", "pack", "excel"])
     $(id).disabled = result === null;
   $("hint").textContent =
     warnings.join(" ") ||
+    (!col().template
+      ? "Enter an example or export the original fields."
+      : "") ||
     (!col().template.includes("{{")
       ? "Static text repeats on every row."
       : "Click a source field to insert it. Check each inferred rule.");
@@ -146,6 +166,7 @@ $("next").onclick = () => {
   source();
 };
 $("raw").oninput = () => {
+  $("book").textContent = "";
   spec.forEach((c) => delete c.examples);
   resetSample();
   row = 0;
@@ -207,6 +228,7 @@ $("add").onclick = () => {
   $("example").focus();
 };
 $("all").onclick = () => {
+  if (spec.length === 1 && !col().template) spec = [];
   spec = [
     ...table.keys
       .filter((k) => !spec.some((c) => c.name === k))
@@ -223,6 +245,7 @@ $("remove").onclick = () => {
 };
 $("format").onchange = draw;
 function sample(i) {
+  $("book").textContent = "";
   fresh = true;
   const [raw, name, example] = samples[i];
   $("raw").value = raw;
@@ -247,24 +270,24 @@ function download(content, name) {
 }
 const recipe = () =>
   JSON.stringify(
-    spec.map(({ name, template }) => ({ name, template })),
+    rules().map(({ name, template }) => ({ name, template })),
     null,
     2,
   );
 $("save").onclick = () => download(recipe(), "recipe.json");
-$("download").onclick = () => download(result, "omni." + $("format").value);
+$("download").onclick = () => download(complete(), "omni." + $("format").value);
 $("copy").onclick = async () => {
   try {
-    await navigator.clipboard.writeText(result);
+    await navigator.clipboard.writeText(complete());
     $("copy").textContent = "Copied ✓";
     setTimeout(() => ($("copy").textContent = "Copy result"), 1500);
   } catch {
-    prompt("Copy this result", result);
+    prompt("Copy this result", complete());
   }
 };
 $("pack").onclick = () => {
   $("review").textContent = recipe();
-  document.querySelector("dialog").showModal();
+  $("share").showModal();
 };
 $("confirm").onclick = () =>
   download(
@@ -277,7 +300,19 @@ $("confirm").onclick = () =>
 async function openFile(file, isRecipe = false) {
   if (!file) return;
   try {
-    const text = await file.text();
+    if (!isRecipe && file.type.startsWith("image/")) return showImage(file);
+    const book =
+      !isRecipe && /\.xlsx$/i.test(file.name) ? await importBook(file) : null;
+    const text = book ? book.csv : await file.text();
+    if (!isRecipe)
+      $("book").textContent = book
+        ? "Sheet " +
+          book.name +
+          " · first visible of " +
+          book.count +
+          " · raw values, dates may be serial numbers"
+        : "";
+
     if (isRecipe) {
       const next = JSON.parse(text);
       project(
@@ -317,5 +352,89 @@ document.ondrop = (e) => {
     openFile(e.dataTransfer.files[0]);
   }
 };
+$("raw").addEventListener("paste", (e) => {
+  if (fresh && e.clipboardData.getData("text/plain")) $("raw").select();
+});
+$("reset").onclick = () => {
+  fresh = true;
+  resetSample();
+  source();
+  $("example").focus();
+};
 if (seed) source();
 else sample(0);
+
+$("excel").onclick = () => {
+  try {
+    download(workbook(project(table, rules())), "omni.xlsx");
+  } catch (e) {
+    alert(e.message);
+  }
+};
+let imageFile,
+  encoded,
+  revision = 0;
+function invalidate() {
+  revision++;
+  encoded = null;
+  $("getPhoto").disabled = true;
+  $("canvas").hidden = true;
+  $("stats").textContent = "";
+}
+function showImage(file) {
+  if (!$("photo").open) $("photo").showModal();
+  if (file) {
+    imageFile = file;
+    $("fit").click();
+  }
+}
+$("image").onclick = () => showImage();
+$("close").onclick = () => $("photo").close();
+$("pick").onchange = () => showImage($("pick").files[0]);
+$("limit").oninput = $("mime").onchange = invalidate;
+$("fit").onclick = async () => {
+  invalidate();
+  const run = revision;
+  if (!imageFile) {
+    $("stats").textContent = "Choose or paste an image first.";
+    return;
+  }
+  $("stats").textContent = "Encoding…";
+  try {
+    const canvas = document.createElement("canvas");
+    const blob = await compress(
+      imageFile,
+      Number($("limit").value) * 1024,
+      $("mime").value,
+      canvas,
+    );
+    if (run !== revision) return;
+    canvas.id = "canvas";
+    $("canvas").replaceWith(canvas);
+    encoded = blob;
+    $("getPhoto").disabled = false;
+    $("stats").textContent =
+      imageFile.name +
+      " · " +
+      imageFile.size.toLocaleString() +
+      " → " +
+      blob.size.toLocaleString() +
+      " bytes · " +
+      canvas.width +
+      " × " +
+      canvas.height;
+  } catch (e) {
+    if (run === revision) $("stats").textContent = e.message;
+  }
+};
+$("getPhoto").onclick = () =>
+  download(encoded, encoded.type === "image/webp" ? "omni.webp" : "omni.jpg");
+document.addEventListener("paste", (e) => {
+  const image = Array.from(e.clipboardData.files).find((f) =>
+    f.type.startsWith("image/"),
+  );
+  if (image && !e.clipboardData.getData("text/plain") && !$("share").open) {
+    e.preventDefault();
+    showImage(image);
+  }
+});
