@@ -99,7 +99,7 @@ try {
   await discard(p, ".entryRecord:first-child button:last-child");
   assert.equal(await p.inputValue(number), "A-003");
   await add(p, "PRIVATE-5012");
-  await p.click(".entryRecord:first-child button:first-child");
+  await p.click(".entryRecord:first-child .bar button:first-child");
   assert.equal(await p.inputValue(number), "A-003");
   await p.fill(name, "PRIVATE-7482");
   await p.click("#entrySave");
@@ -176,7 +176,16 @@ try {
   assert.equal(await o.innerText(cards + " .printDetail"), "SOUND");
   await o.locator(cards).screenshot({ path: dir + "phone.png" });
   await check(o);
+  await o.click("#lastPass");
+  await o.locator("#passImage").screenshot({ path: dir + "shown.png" });
+  await download(o, "savePass", "pass.png");
+  await check(o);
+  await o.click("[data-close=mobilePass]");
   await o.click("#entryPrint");
+  await o.click("[data-color=indigo]");
+  await o.click("#viewPass");
+  await download(o, "savePass", "indigo.png");
+  await o.click("[data-close=mobilePass]");
   const proof = await download(o, "saveSheets", "sheet.html");
   const printed = await view(pathToFileURL(proof).href, 1050);
   await printed.locator(".printCard").screenshot({ path: dir + "paper.png" });
@@ -199,6 +208,10 @@ try {
       .length,
     3,
   );
+  await r.click(".entryPass");
+  assert.equal(await r.innerText("#passValue"), "A-003");
+  await download(r, "savePass", "filtered.png");
+  await r.click("[data-close=mobilePass]");
   await check(r);
   // Repackage an ordinary Studio rule as a table-free multiline note tool.
   const author = await view(base, 1200);

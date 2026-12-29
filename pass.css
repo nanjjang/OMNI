@@ -1,0 +1,142 @@
+#mobilePass {
+  width: min(486px, 95vw);
+  padding: 0;
+  max-height: 95dvh;
+}
+#mobilePass > * {
+  margin: 0;
+}
+.passTop,
+.passFoot {
+  padding: 13px 18px;
+  justify-content: space-between;
+}
+.passTop {
+  border-bottom: 1px solid var(--line);
+}
+.passBody {
+  background: var(--base);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+#passIssue {
+  color: var(--err);
+  padding: 14px;
+}
+#passIssue:empty {
+  display: none;
+}
+#passImage {
+  display: block;
+  width: min(100%, 378px, 42dvh);
+  height: auto;
+  box-shadow:
+    0 13px 26px -11px #0a1a3736,
+    0 1px 5px #071f3314;
+  border-radius: 16px;
+  margin: auto;
+}
+#passMeta {
+  text-align: center;
+  color: var(--muted);
+  padding-top: 13px;
+}
+#passMeta p {
+  font-size: 0.86rem;
+  color: var(--ink);
+  margin: 0 0 3px;
+}
+#passMeta small {
+  font: inherit;
+  font-size: 0.81rem;
+}
+#passValue {
+  display: inline;
+  font-family: var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.passFoot {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  position: sticky;
+  bottom: 0;
+}
+.passFoot span {
+  font: 500 0.77rem var(--mono);
+  color: var(--muted);
+}
+.passFoot button {
+  min-height: 42px;
+  min-width: 133px;
+}
+#viewPass {
+  color: var(--accent);
+  background: var(--paper);
+  border-color: var(--stroke);
+}
+#entryHistory .entryPass {
+  justify-content: flex-start;
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--tint);
+  font: 0.8rem/1.25 var(--mono);
+  font-weight: 660;
+  max-width: 145px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding: 7px 10px;
+}
+#entryHistory .entryPass:hover {
+  border-color: var(--stroke);
+}
+#entryBoard #lastPass {
+  border: 1px solid #b8f6df;
+  color: #b8f6df;
+  font-size: 0.77rem;
+  border-radius: 9px;
+  background: transparent;
+  padding: 6px 10px;
+  min-height: 33px;
+}
+#entryBoard #lastPass:hover {
+  background: #113f40;
+  color: white;
+}
+.entryPreview:has(#lastPass:not([hidden])) .previewLabel > small {
+  display: none;
+}
+.entryPreview:has(#lastPass:not([hidden])) .previewLabel b {
+  margin-right: auto;
+}
+@media (max-width: 740px) {
+  #entryHistory .entryPass {
+    grid-column: 1;
+    min-height: 32px;
+    max-width: 100%;
+    width: fit-content;
+    align-self: center;
+  }
+  #viewPass {
+    font-size: 0.8rem;
+  }
+  .passTop,
+  .passFoot {
+    padding: 11px 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .layoutTop:has(#viewPass:not([hidden])) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .layoutTop #layoutClose {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .layoutTop #viewPass {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}

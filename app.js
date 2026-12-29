@@ -1,4 +1,5 @@
 import { formMaker } from "./entry-builder.js";
+import { passViewer } from "./pass.js";
 import { entryDesk } from "./entry-ui.js";
 import { formKeys, checkedForm } from "./entry-model.js";
 import { resultView } from "./results-ui.js";
@@ -982,7 +983,9 @@ $("copy").onclick = async () => {
     prompt(tr("Copy this result", "결과를 복사하세요"), content);
   }
 };
+const showPass = passViewer(download);
 const printStudio = labelStudio({
+  showPass,
   get: () => ({ table, columns: table ? rules() : spec, row }),
   download,
 });
@@ -1674,6 +1677,7 @@ $("toCSV").onclick = () => {
 };
 
 const desk = entryDesk({
+  showPass,
   form: seededForm,
   get: () => ({
     table,

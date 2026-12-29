@@ -183,6 +183,7 @@
 <dialog id="sheets" aria-labelledby="sheetsTitle"><div class="bar"><h2 id="sheetsTitle">@icon(FileSpreadsheet)Choose a worksheet</h2><button data-close="sheets" aria-label="Close">@icon(X)</button></div><strong id="sheetName"></strong><p>Only visible worksheets are listed. Dates may appear as serial numbers.</p><div id="worksheetList"></div><p id="sheetProblem" role="alert"></p></dialog>
 <!--LOOKUP-->
 <!--MAKER-->
+<!--PASS-->
 <!--VALUE-->
 <dialog id="compareDialog" aria-labelledby="compareTitle">
  <div class="bar diffHead"><h2 id="compareTitle">@icon(Columns2)Compare tables</h2><button id="compareClose" aria-label="Close">@icon(X)</button></div>
@@ -317,7 +318,7 @@
   </div>
 </dialog>
 <dialog id="labels" aria-labelledby="labelDialogTitle">
- <div class="bar layoutTop"><h2 id="labelDialogTitle">@icon(Printer)Print studio</h2><button id="layoutClose" data-close="labels" aria-label="Close">@icon(X)</button></div>
+ <div class="bar layoutTop"><h2 id="labelDialogTitle">@icon(Printer)Print studio</h2><button id="viewPass" hidden>@icon(ScanLine)Mobile pass</button><button id="layoutClose" data-close="labels" aria-label="Close">@icon(X)</button></div>
  <div class="layoutWorkspace">
   <section id="previewDesk">
    <div class="bar labelNavigation"><button id="cardPrev" aria-label="Previous record">@icon(ChevronLeft)</button><small id="samplePosition"></small><button id="cardNext" aria-label="Next record">@icon(ChevronRight)</button></div>

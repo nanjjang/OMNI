@@ -29,7 +29,15 @@ const byForm = (table, i) =>
   new Map(table.keys.map((k, j) => [k, table.rows[i][j]]));
 const norm = (s) => s.normalize("NFC").toLowerCase().trim();
 
-export function entryDesk({ form, get, commit, download, openLabels, share }) {
+export function entryDesk({
+  form,
+  get,
+  commit,
+  download,
+  openLabels,
+  share,
+  showPass,
+}) {
   if (!form) return;
   const board = $("entryBoard"),
     history = $("entryHistory"),
@@ -128,6 +136,7 @@ export function entryDesk({ form, get, commit, download, openLabels, share }) {
     const { layout, columns } = get();
     const table = tableOrBlank();
     const previous = saved != null && table.rows[saved];
+    $("lastPass").hidden = !previous || !layout?.qr;
     const position = previous ? saved : (editing ?? table.rows.length);
     const row = previous || table.keys.map((k) => draft.get(k) ?? "");
     const empty = !previous && editing == null && !changes();
@@ -395,7 +404,20 @@ export function entryDesk({ form, get, commit, download, openLabels, share }) {
         historyButton(tr("Remove", "삭제"), label, () => remove(i)),
       );
       if (i === saved) record.classList.add("justSaved");
-      record.append(tag, names, actions);
+      let lead = tag;
+      if (get().layout?.qr) {
+        lead = historyButton(
+          tr("Show pass", "패스 열기"),
+          tag.textContent + " · " + label,
+          () => pass(i),
+        );
+        lead.className = "entryPass";
+        lead.replaceChildren(
+          $("lastPass").firstElementChild.cloneNode(true),
+          tag,
+        );
+      }
+      record.append(lead, names, actions);
       history.append(record);
     }
     const end = Math.min(offset + perPage, n);
@@ -417,8 +439,19 @@ export function entryDesk({ form, get, commit, download, openLabels, share }) {
     offset += perPage;
     paintHistory();
   };
+  function pass(index) {
+    const { layout, table, columns } = get();
+    if (layout?.qr && table?.rows[index])
+      showPass(layout, table, columns, index);
+  }
+  $("lastPass").onclick = () => pass(saved);
   $("entryPrint").onclick = () => openLabels();
-  $("labels").addEventListener("close", () => preview());
+  $("labels").addEventListener("close", () => {
+    if (!board.hidden) {
+      preview();
+      paintHistory();
+    }
+  });
   $("shareForm").onclick = share;
   async function exportList(inputs) {
     const { table, columns, format } = get();

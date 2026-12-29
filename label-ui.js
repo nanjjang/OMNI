@@ -13,7 +13,7 @@ const $ = (id) => document.getElementById(id);
 const controls = (slot) => $("card" + slot[0].toUpperCase() + slot.slice(1));
 const maxCards = 500;
 
-export function labelStudio({ get, download }) {
+export function labelStudio({ get, download, showPass }) {
   const dialog = $("labels"),
     proof = $("sheetProof");
   let preferred = null,
@@ -49,6 +49,7 @@ export function labelStudio({ get, download }) {
     clean();
     $("proofCard").replaceChildren();
     for (const slot of slots) controls(slot).replaceChildren();
+    $("viewPass").onclick = null;
     source = columns = keys = null;
   };
   const tones = {
@@ -243,6 +244,8 @@ export function labelStudio({ get, download }) {
       b.setAttribute("aria-pressed", String(theme === b.dataset.color));
     $("proofCard").replaceChildren();
     $("cardFrame").style.height = "";
+    $("viewPass").hidden = true;
+    $("viewPass").onclick = null;
     $("cardPrev").disabled = $("cardNext").disabled = true;
     $("samplePosition").textContent = "—";
     $("miniPage").parentNode.hidden = true;
@@ -269,6 +272,11 @@ export function labelStudio({ get, download }) {
         if (fit([node]) !== -1) {
           $("proofCard").replaceChildren();
           throw Error(fitError());
+        }
+        if (layout.qr) {
+          $("viewPass").hidden = false;
+          $("viewPass").onclick = () =>
+            showPass(layout, source, columns, current);
         }
         report(
           tr(

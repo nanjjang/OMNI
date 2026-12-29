@@ -1,5 +1,10 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "QR value": "QR 내용",
+  "Anyone with this image can read this value.":
+    "이미지를 받는 사람은 누구나 이 값을 볼 수 있어요.",
+  "Mobile pass": "모바일 패스",
+  "Show pass": "패스 열기",
   "Event check-in": "행사 체크인",
   "Only in this tab. Save your list before closing.":
     "이 탭에서만 유지돼요. 닫기 전에 명단을 저장하세요.",

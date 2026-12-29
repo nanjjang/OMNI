@@ -1,0 +1,18 @@
+<dialog id="mobilePass" aria-labelledby="passTitle">
+ <div class="bar passTop">
+  <h2 id="passTitle">@icon(ScanLine)Mobile pass</h2>
+  <button aria-label="Close" data-close="mobilePass">@icon(X)</button>
+ </div>
+ <div class="passBody">
+  <img hidden id="passImage" alt="">
+  <p id="passIssue" role="alert"></p>
+  <div id="passMeta" hidden>
+   <p><b>QR value</b> <bdi id="passValue"></bdi></p>
+   <small>Anyone with this image can read this value.</small>
+  </div>
+ </div>
+ <div class="bar passFoot">
+    <span>1080 × 1560</span>
+    <button id="savePass" disabled class="dark">@icon(Download)Save PNG</button>
+ </div>
+</dialog>
