@@ -1,3 +1,5 @@
+import { applySteps, isChangeFile, exportDecisions } from "./changes.js";
+import { readTextFile } from "./text-input.js";
 import { openText, encodingName } from "./encoding-ui.js";
 import { reconcileSteps, reviewed } from "./compare.js";
 import { reviewList } from "./compare-list.js";
@@ -15,7 +17,7 @@ function failure(message, error) {
     error?.side === "left"
       ? tr("Source", "원본")
       : tr("Second table", "두 번째 표");
-  let advice = message;
+  let advice = error?.ko ? tr(message, error.ko) : message;
   if (error?.reason === "Duplicate")
     advice = tr(
       region +
@@ -81,7 +83,7 @@ export function comparison(getSource, download) {
       : tr("Add key", "기준 추가");
     $("togglePair").classList.toggle("paired", extra);
   }
-  async function show() {
+  async function show(preselect = false) {
     clear();
     keyMode();
     if (!source || !other) return;
@@ -125,9 +127,9 @@ export function comparison(getSource, download) {
         "행",
     );
     $("diffBook").disabled = !diff.rows.length;
-    list.show(report);
+    list.show(report, preselect);
   }
-  function setFile(table, name, format) {
+  function setFile(table, name, format, patchKeys) {
     other = table;
     $("rightName").textContent = name;
     $("rightCount").textContent =
@@ -143,7 +145,20 @@ export function comparison(getSource, download) {
     if (key) $("leftKey").value = $("rightKey").value = key;
     $("togglePair").hidden = source.keys.length < 2 || other.keys.length < 2;
     secondPair();
-    return show();
+    if (patchKeys) {
+      $("leftKey").value = $("rightKey").value = patchKeys[0];
+      extra = patchKeys.length === 2;
+      if (extra) $("leftKey2").value = $("rightKey2").value = patchKeys[1];
+    }
+    $("pairControls").hidden = !!patchKeys;
+    $("patchHint").hidden = !patchKeys;
+    $("patchHint").textContent = patchKeys
+      ? tr(
+          "Changes file · Verified against this table. Review the selected changes before saving. Keys · ",
+          "변경 파일 · 원본과 대조했습니다. 저장하기 전에 선택 내용을 확인하세요. 기준 열 · ",
+        ) + patchKeys.join(" + ")
+      : "";
+    return show(!!patchKeys);
   }
   function secondPair() {
     const left = $("leftKey").value,
@@ -162,6 +177,7 @@ export function comparison(getSource, download) {
     clear();
     $("rightFile").value = "";
     $("pairControls").hidden = true;
+    $("patchHint").hidden = true;
     $("rightName").textContent = tr("Second table", "두 번째 표");
     $("rightCount").textContent = tr("Drop a file here", "파일을 끌어놓으세요");
     $("compareCount").textContent =
@@ -170,8 +186,8 @@ export function comparison(getSource, download) {
       source.keys.length +
       tr(" columns", "열");
     $("metrics").textContent = tr(
-      "Choose a second file, then match rows by one or two exact keys.",
-      "두 번째 파일을 열고 한두 개의 열을 기준으로 같은 행을 찾으세요.",
+      "Open a second table or a .omni.changes.json file. Use one or two exact keys to match rows.",
+      "두 번째 표나 .omni.changes.json 파일을 여세요. 한두 개의 열을 기준으로 같은 행을 찾아요.",
     );
     dialog.showModal();
   }
@@ -188,6 +204,29 @@ export function comparison(getSource, download) {
         throw Error(
           tr("Select a table below 16 MB.", "16MB 이하 표를 선택하세요."),
         );
+      if (isChangeFile(file.name)) {
+        const { text } = await readTextFile(file, "utf-8");
+        if (run !== revision) return;
+        clear();
+        other = null;
+        $("rightName").textContent = file.name;
+        $("rightCount").textContent = tr("Changes file", "변경 파일");
+        $("pairControls").hidden = $("patchHint").hidden = true;
+        const tested = await runJob(
+          tr("Checking changes", "변경 파일 확인 중"),
+          source.rows.length + 1,
+          applySteps(source, text),
+          failure,
+        );
+        if (run !== revision || !tested) return;
+        await setFile(
+          tested.table,
+          file.name,
+          tr("Changes file", "변경 파일"),
+          tested.keys,
+        );
+        return;
+      }
       const isBook = /\.xlsx$/i.test(file.name);
       const book = isBook
         ? await chooseSheet(file, () => revision === run)
@@ -241,6 +280,27 @@ export function comparison(getSource, download) {
     if (extra) secondPair();
     show();
   };
+  $("saveChanges").onclick = () => {
+    if (!report || !list.selected.size) return;
+    if (
+      !confirm(
+        tr(
+          "This file includes field names, key values, selected old and new values, and entire rows selected for addition or removal. Check for private information before sharing. Save it?",
+          "열 이름, 기준 값, 선택한 셀의 이전 값과 새 값, 추가하거나 삭제할 행의 전체 값이 담깁니다. 공유 전 개인정보를 확인하세요. 저장할까요?",
+        ),
+      )
+    )
+      return;
+    try {
+      download(
+        exportDecisions(report, list.selected),
+        "review.omni.changes.json",
+      );
+      list.saved();
+    } catch (error) {
+      failure(error.message, error);
+    }
+  };
   $("diffBook").onclick = async () => {
     if (!report?.diff.rows.length) return;
     const content = await runJob(
@@ -280,8 +340,14 @@ export function comparison(getSource, download) {
     $("rightName").textContent = $("rightCount").textContent = "";
     for (const key of keys) $(key).replaceChildren();
   };
-  return (table, name) => {
-    open();
-    return setFile(table, name, "");
+  return {
+    demo(table, name) {
+      open();
+      return setFile(table, name, "");
+    },
+    openPatch(file) {
+      open();
+      return load(file);
+    },
   };
 }

@@ -23,6 +23,15 @@ assert worksheet("Reviewed-Orders") == [
     ["0148", "Cloud chair", "Helsinki", "1"],
 ]
 
+assert worksheet("replay-reviewed") == [
+    ["Quantity", "Order", "City", "Item"],
+    ["4", "0026", "Kyoto", "Oak shelf"],
+    ["9", "0102", "Vienna", "Day bag"],
+    ["3", "0314", "Paris", "Pencil set"],
+    ["1", "0081", "Taipei", "Travel case"],
+    ["2", "0007", "Porto", "Desk lamp"],
+    ["1", "0148", "Helsinki", "Cloud chair"],
+]
 expected = [["Order", "Part", "City", "Qty", "Notes"]]
 for i in range(142):
     if i == 29:

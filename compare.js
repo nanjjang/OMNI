@@ -9,7 +9,7 @@ function coordinates(table, names) {
   if (positions.includes(-1)) throw Error("Choose a key column.");
   return positions;
 }
-function* buildIndex(table, names, offset, side) {
+export function* buildIndex(table, names, offset, side) {
   const positions = coordinates(table, names);
   const map = new Map();
   function invalid(reason, key, first, second) {
@@ -122,6 +122,7 @@ export function* reconcileSteps(left, right, keyA, keyB) {
   }
   const aligned = (j) => map.map((p) => (p < 0 ? "" : right.rows[j][p]));
   return {
+    keyNames: aKeys,
     diff: {
       keys: ["Key", "Status", "Field", "Before", "After"],
       rows: changes,

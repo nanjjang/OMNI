@@ -122,7 +122,8 @@ export function reviewList() {
           "Keep at least one source row or add a row.",
           "한 행 이상 남기거나 새 행을 추가하세요.",
         );
-    $("reviewBook").disabled = !selected.size || !result;
+    $("reviewBook").disabled = $("saveChanges").disabled =
+      !selected.size || !result;
     $("clearReview").disabled = !selected.size;
     $("selectPage").disabled = !visible.length;
     $("selectPage").textContent =
@@ -316,9 +317,12 @@ export function reviewList() {
     saved: () => {
       dirty = false;
     },
-    show(data) {
+    show(data, preselect = false) {
       reset();
       report = data;
+      if (preselect)
+        for (let index = 0; index < report.diff.rows.length; index++)
+          selected.add(index);
       pageSize = matchMedia("(max-width:660px)").matches ? 6 : 25;
       $("diffQuery").placeholder = tr(
         "Find key or value",

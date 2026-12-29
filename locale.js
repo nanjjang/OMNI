@@ -1,5 +1,6 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Save changes file": "변경 파일 저장",
   "Current table": "현재 표",
   "Choose file": "파일 선택",
   "Additional source key": "원본 보조 기준 열",

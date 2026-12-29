@@ -124,6 +124,7 @@
     <label>Additional second key<select id="rightKey2"></select></label>
    </div>
   </div>
+  <p id="patchHint" hidden></p>
   <p id="metrics" role="status"></p>
   <div id="diffView" hidden>
    <div class="bar diffFilters">
@@ -147,7 +148,8 @@
    <p id="columnNote"></p>
    <div class="bar reviewStrip">
     <div><b id="reviewCount"></b><p id="reviewNote"></p></div>
-    <button class="dark" id="reviewBook">@icon(Download)Save reviewed Excel</button>
+    <div class="bar reviewActions"><button id="saveChanges">@icon(FileDiff)Save changes file</button>
+    <button class="dark" id="reviewBook">@icon(Download)Save reviewed Excel</button></div>
    </div>
    <div class="bar diffExports">
     <button id="diffBook">@icon(FileText)All differences · CSV</button>

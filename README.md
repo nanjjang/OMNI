@@ -10,9 +10,9 @@
 
 ## Start with a real task
 
-[![The gallery offers six interactive tasks and reusable rules](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
+[![The gallery offers seven interactive tasks and reusable rules](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
 
-[Make badges](https://nanjjang.github.io/OMNI/#badges) · [Pick an ID](https://nanjjang.github.io/OMNI/#pieces) · [Split text](https://nanjjang.github.io/OMNI/#messages) · [Choose a city](https://nanjjang.github.io/OMNI/#routes) · [Match columns](https://nanjjang.github.io/OMNI/#match) · [Find duplicates](https://nanjjang.github.io/OMNI/#duplicates)
+[Review two tables](https://nanjjang.github.io/OMNI/#review) · [Make badges](https://nanjjang.github.io/OMNI/#badges) · [Pick an ID](https://nanjjang.github.io/OMNI/#pieces) · [Split text](https://nanjjang.github.io/OMNI/#messages) · [Choose a city](https://nanjjang.github.io/OMNI/#routes) · [Match columns](https://nanjjang.github.io/OMNI/#match) · [Find duplicates](https://nanjjang.github.io/OMNI/#duplicates)
 
 Open **Gallery → Recipes** to see templates that fit your table. Matching templates are listed first. **Export mini app → Save to gallery** saves the same reviewed definition as a share link in this browser profile. A saved copy opens in a new tab with a blank input. Remove it under **Saved tools**. Download HTML for a portable copy, especially when using private browsing or opening OMNI as a local file.
 
@@ -104,9 +104,37 @@ In the terminal, put the encoding flag first, for example `node omni-cli.mjs --e
 
 Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search across cells and use the pencil to edit one record. Hover over a value in the text preview to trace it to the original column. Use **Ctrl+K** or **⌘K** to find actions. Choose **Gallery** for examples, or switch the workspace to Korean and try the shipping labels.
 
-**Compare** matches the original source to a second file by exact text. Blank or duplicate keys stop the operation. Leading zeros matter. Download field changes as CSV, or a joined XLSX that retains all original rows and adds matching columns from the second table. Only the differences file lists right-only records.
-
 **Undo and redo** remember up to twenty recipe changes in memory. Replacing the source or editing a record resets that history and unpins examples. Source files are never edited in place.
+
+## Review spreadsheets together
+
+[Open the two-file example](https://nanjjang.github.io/OMNI/#review) · [Original CSV](https://github.com/nanjjang/OMNI/releases/download/v0.14.0/Orders-source.csv) · [Selected changes](https://github.com/nanjjang/OMNI/releases/download/v0.14.0/Orders.omni.changes.json) · [Reviewed workbook](https://github.com/nanjjang/OMNI/releases/download/v0.14.0/Reviewed-Orders.xlsx)
+
+[![Review an address change and one new order, leaving the remaining rows alone](docs/review.png)](https://nanjjang.github.io/OMNI/#review)
+
+Choose **Compare** and open the second file. Match rows by a unique key or use **Add key** for a pair such as order number and item code. Keys compare as exact text. Blank or duplicate combinations require correction. Only equally named non-key fields are compared.
+
+Filter and search every difference. Check individual cells to take the new values. Rows unique to one side expand to show the values you would add or remove. Selections persist across pages. **Select page** affects the visible differences only.
+
+| Output | Contents |
+| --- | --- |
+| Save reviewed Excel | The original columns with your selected edits, removals and additions. Retained rows keep their order. New rows follow in second-file order with empty cells for missing fields. |
+| Save changes file | Field names, keys, old and new values for chosen cells, and complete source-shaped rows for chosen additions and removals. Review for private data before sharing. |
+| All differences · CSV | A full log of field changes and unmatched keys, independent of selection. Paired keys appear as JSON arrays. |
+| Side by side · Excel | Every original row with the second table's non-key columns appended where keys match. Unmatched incoming records are excluded. |
+
+### Send a correction, then check it against the recipient's copy
+
+Open the original CSV and drop the `.omni.changes.json` file onto Studio. The reader checks the requested changes against the current data, then opens a review. You can deselect changes before saving. The sample changes order `0102` to Vienna and adds order `0148`.
+
+All original column names must still be present, with no extras. Their order and the row order may change. A cell edit checks its old value, a removal checks every field and an addition requires an unused key. A single conflict stops the whole import. Unrelated edits survive. This check does not verify who authored the file. Review every change, especially removals. The file limit is 16 MB.
+
+```sh
+node omni-cli.mjs check Orders.omni.changes.json Orders-source.csv
+node omni-cli.mjs apply Orders.omni.changes.json Orders-source.csv accepted.xlsx
+```
+
+The general CLI accepts text table input. **check** reports counts without writing data. **apply** writes a new XLSX, JSON, JSONL, CSV or TSV based on the filename. Save to an unused path.
 
 ## Share a working tool as a link
 

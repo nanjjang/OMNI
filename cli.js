@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+import { extname } from "node:path";
+import { applyDecisions } from "./changes.js";
+import { read, output } from "./engine.js";
+import { workbook } from "./xlsx.js";
 import { isMainThread } from "node:worker_threads";
 import { readInput, argumentsFor, encodingHelp } from "./cli-input.js";
 import { writeFileSync } from "node:fs";
@@ -6,7 +10,7 @@ import { transform, formats } from "./runtime.js";
 import { decodeRecipe, encodeRecipe } from "./recipe.js";
 import { service } from "./service.js";
 const usage =
-  "omni <recipe.json|-> [format] [input-file] [output-file]\nomni serve <recipe.json|-> [port]\nFormats: " +
+  "omni <recipe.json|-> [format] [input-file] [output-file]\nomni serve <recipe.json|-> [port]\nomni check <changes.json> <source.csv>\nomni apply <changes.json> <source.csv> <output.xlsx|csv|tsv|json|jsonl>\nFormats: " +
   Object.keys(formats).join(", ") +
   ". Use - to preserve all fields." +
   encodingHelp;
@@ -23,7 +27,32 @@ if (isMainThread)
       args: [action, arg, input, out],
       encoding,
     } = argumentsFor(process.argv.slice(2));
-    if (action === "serve") {
+    if (action === "check" || action === "apply") {
+      if (
+        !arg ||
+        !input ||
+        (action === "apply" ? !out : !!out) ||
+        process.argv.slice(2).length >
+          (encoding ? 2 : 0) + (action === "apply" ? 4 : 3)
+      )
+        throw Error(usage);
+      const patch = readInput(arg, "utf-8");
+      const { summary, table } = applyDecisions(
+        read(readInput(input, encoding)),
+        patch,
+      );
+      if (action === "check") console.log(JSON.stringify(summary));
+      else {
+        const format = extname(out).slice(1).toLowerCase();
+        if (!["xlsx", "json", "jsonl", "csv", "tsv"].includes(format))
+          throw Error("Use xlsx, json, jsonl, csv or tsv for reviewed output.");
+        writeFileSync(
+          out,
+          format === "xlsx" ? workbook(table) : output(table, format),
+          { flag: "wx" },
+        );
+      }
+    } else if (action === "serve") {
       const port = Number(input ?? 7341);
       if (!Number.isInteger(port) || port < 1 || port > 65535)
         throw Error("Invalid port");

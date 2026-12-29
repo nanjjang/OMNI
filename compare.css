@@ -655,3 +655,24 @@
     padding-inline: 6px;
   }
 }
+
+#patchHint {
+  padding: 10px 14px;
+  background: var(--plusSoft);
+  color: var(--plus);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.reviewActions {
+  flex-wrap: wrap;
+}
+@media (max-width: 660px) {
+  .reviewActions {
+    width: 100%;
+  }
+  #saveChanges {
+    width: 100%;
+  }
+}

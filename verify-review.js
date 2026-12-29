@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { read } from "./engine.js";
 
@@ -40,9 +40,39 @@ try {
     issues.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
     [],
   );
+  p.once("dialog", (d) => d.accept());
+  await save(p, "#saveChanges", "Orders.omni.changes.json");
+  const patch = readFileSync("work/Orders.omni.changes.json", "utf8");
+  assert.doesNotMatch(
+    patch,
+    /Desk lamp|0314|Pencil set|Oak shelf|0026|0081|Travel case|Porto/,
+  );
+  assert.match(patch, /Vienna/);
   await save(p, "#reviewBook", "Reviewed-Orders.xlsx");
   await p.click("#compareClose");
   await p.click("#rawView");
+  const original = await p.inputValue("#raw");
+  writeFileSync("work/Orders-source.csv", original + "\n");
+  const reordered =
+    "Quantity,Order,City,Item\n4,0026,Kyoto,Oak shelf\n9,0102,Berlin,Day bag\n3,0314,Paris,Pencil set\n1,0081,Taipei,Travel case\n2,0007,Porto,Desk lamp";
+  await p.fill("#raw", reordered);
+  const pick = p.waitForEvent("filechooser");
+  await p.click("#open");
+  await (await pick).setFiles("work/Orders.omni.changes.json");
+  await p.waitForSelector('#changes [aria-pressed="true"]');
+  assert.equal(await p.locator('#changes [aria-pressed="true"]').count(), 2);
+  await save(p, "#reviewBook", "replay-reviewed.xlsx");
+  await p.click("#compareClose");
+  assert.equal(await p.inputValue("#raw"), reordered);
+  const stale = reordered.replace("Berlin", "Unrelated-private-edit");
+  await p.fill("#raw", stale);
+  await p.click("#compare");
+  await p.setInputFiles("#rightFile", "work/Orders.omni.changes.json");
+  await p.waitForSelector("#metrics.failed");
+  assert.match(await p.innerText("#metrics"), /source row 2, column 3/);
+  assert.equal(await p.isVisible("#reviewBook"), false);
+  await p.click("#compareClose");
+  assert.equal(await p.inputValue("#raw"), stale);
   const values = Array.from({ length: 142 }, (_, i) => [
     String(Math.floor(i / 2)).padStart(5, "0"),
     i % 2 ? "B" : "A",
@@ -100,6 +130,25 @@ try {
   await p.selectOption("#leftKey2", "City");
   assert.equal(await p.inputValue("#leftKey2"), "Part");
   assert.equal(await p.locator(".diffDecision").count(), 3);
+  p.once("dialog", (d) => d.accept());
+  await save(p, "#saveChanges", "Large.omni.changes.json");
+  writeFileSync("work/double.csv", source);
+  const check = execFileSync(
+    process.execPath,
+    [
+      "dist/omni-cli.mjs",
+      "check",
+      "work/Large.omni.changes.json",
+      "work/double.csv",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.deepEqual(JSON.parse(check), {
+    edited: 1,
+    removed: 1,
+    added: 1,
+    rows: 142,
+  });
   await save(p, "#reviewBook", "accepted.xlsx");
   await save(p, "#mergeBook", "comparison-joined.xlsx");
   await save(p, "#diffBook", "comparison-all.csv");

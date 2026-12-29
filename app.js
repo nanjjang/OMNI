@@ -1,3 +1,4 @@
+import { isChangeFile } from "./changes.js";
 import { inflateSync, strFromU8 } from "fflate";
 import { encodingName, openText, batchReader } from "./encoding-ui.js";
 import { offlineStudio } from "./offline-ui.js";
@@ -576,7 +577,7 @@ function reviewDemo() {
   $("format").value = "txt";
   source();
   gridView.mode(false);
-  compareSample(
+  comparisonUI.demo(
     readSource(after, null),
     tr("Revised orders.csv", "수정 주문서.csv"),
   );
@@ -764,6 +765,16 @@ async function openFile(file, isRecipe = false, current) {
       throw Error(
         tr("Choose a file below 50 MB.", "50MB 이하의 파일을 선택해 주세요."),
       );
+    if (!isRecipe && isChangeFile(file.name)) {
+      if (!table || document.body.classList.contains("runner"))
+        throw Error(
+          tr(
+            "Open a source table in Studio first.",
+            "먼저 스튜디오에서 원본 표를 여세요.",
+          ),
+        );
+      return comparisonUI.openPatch(file);
+    }
     if (!isRecipe && file.type.startsWith("image/")) {
       if (canReadCards && /\.omni\.png$/i.test(file.name))
         return cardMaker.open(file);
@@ -871,7 +882,7 @@ $("reset").onclick = () => {
   source();
   $("example").focus();
 };
-const compareSample = comparison(() => table, download);
+const comparisonUI = comparison(() => table, download);
 const gridView = sheet({
   get: () => ({ table, row, fresh }),
   select: (i) => {
