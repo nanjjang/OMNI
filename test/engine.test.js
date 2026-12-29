@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { learn, read, render, output } from "../engine.js";
+import { learn, read, render, output, project } from "../engine.js";
 test("generalizes one URL across quoted records and preserves leading zeros", () => {
   const t = read('id,name\n001,Quiet Lamp\n002,"Big, Green Hat"');
   const { template } = learn(t, "/quiet-lamp/001");
@@ -71,4 +71,14 @@ test("identical tokens can refer to different columns within one output", () => 
     "서울 → 서울",
     "제주 → 부산",
   ]);
+});
+
+test("projected size budget spans columns and counts repeated field references", () => {
+  const source = { keys: ["Notes"], rows: [["x".repeat(1000000)]] };
+  // Small source and tiny recipe, but 34 million output characters.
+  const spec = ["A", "B"].map((name) => ({
+    name,
+    template: "{{Notes}}".repeat(17),
+  }));
+  assert.throws(() => project(source, spec), /Projected text exceeds/);
 });

@@ -109,6 +109,7 @@ If both origin and destination are NY, type **To NY**. OMNI looks for a row wher
 ## Boundaries
 
 - Table input includes UTF-8 CSV, TSV, simple Markdown tables, JSON Lines or JSON objects. Use unique headers without braces or pipes. All values become text. Missing and null values become empty strings. Nested JSON is compacted.
+- Source tables and projected values are limited to two million cells and 32 million characters each. Split large jobs that need more than eight million substitutions. The preview shows a page and exports validate the full output.
 - Inference matches the longest known example value (at least two UTF-16 code units). It tries raw, upper, lower, trim, slug, url, digits, domain, user, first and last. Ties across columns require manual review. The first matching operation wins within a column. Check the preview, especially for coincidental matches and constants.
 - Recipes include literal text and headers. Check the export dialog for private content. Only open HTML files from trusted sources. Data is processed in browser memory. No telemetry.
 - CSV and TSV prefix formula-like values with an apostrophe. Text and Markdown are unescaped for spreadsheet formulas. Review before pasting. Use JSON for exact strings.

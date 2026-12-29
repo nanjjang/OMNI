@@ -145,6 +145,7 @@ export function sheet({ get, select, reset, preview }) {
     const target = $("full"),
       data = preview(),
       size = 100;
+    if (!data) return;
     let offset = 0;
     function page() {
       const controls = document.createElement("div");

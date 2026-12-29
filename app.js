@@ -497,17 +497,31 @@ $("save").onclick = () => {
     return;
   download(recipe(), "recipe.json");
 };
-$("download").onclick = () => download(complete(), "omni." + $("format").value);
-$("copy").onclick = async () => {
+function safely(run) {
   try {
-    await navigator.clipboard.writeText(complete());
+    return run();
+  } catch (e) {
+    $("out").textContent = e.message;
+    $("out").className = "error";
+    $("summary").textContent = tr("Review input", "입력 확인");
+    $("out").focus();
+    return null;
+  }
+}
+$("download").onclick = () =>
+  safely(() => download(complete(), "omni." + $("format").value));
+$("copy").onclick = async () => {
+  const content = safely(complete);
+  if (content === null) return;
+  try {
+    await navigator.clipboard.writeText(content);
     $("copyText").textContent = tr("Copied ✓", "복사 완료 ✓");
     setTimeout(
       () => ($("copyText").textContent = tr("Copy result", "결과 복사")),
       1500,
     );
   } catch {
-    prompt("Copy this result", complete());
+    prompt(tr("Copy this result", "결과를 복사하세요"), content);
   }
 };
 wireLink(() => ({
@@ -547,6 +561,10 @@ async function openFile(file, isRecipe = false) {
   if (!file) return;
   try {
     if (!isRecipe && file.type.startsWith("image/")) return showImage(file);
+    if (file.size > 50_000_000)
+      throw Error(
+        tr("Choose a file below 50 MB.", "50MB 이하의 파일을 선택해 주세요."),
+      );
     if (!isRecipe && input && /\.xlsx$/i.test(file.name))
       throw Error(
         tr(
@@ -635,7 +653,7 @@ const gridView = sheet({
     $("raw").value = "";
     $("raw").oninput();
   },
-  preview: () => project(table, rules()),
+  preview: () => safely(() => project(table, rules())),
 });
 studio({
   button,
@@ -862,7 +880,8 @@ if (globalThis.chrome?.runtime?.id)
   window.omniResult = () => (result === null ? null : complete());
 
 $("inspect").onclick = () => {
-  const report = inspect(table, rules());
+  const report = safely(() => inspect(table, rules()));
+  if (!report) return;
   const ko = document.documentElement.lang === "ko";
   $("auditTitle").textContent = ko ? "결과 검사" : "Inspect output";
   $("auditNote").textContent = ko

@@ -3,6 +3,8 @@ const fail = (m) => {
   throw Error(m);
 };
 export function read(raw) {
+  if (raw.length > 32_000_000)
+    fail("Use up to 32 million characters per table.");
   const s = raw.replace(/^\uFEFF/, "").replace(/[\r\n]+$/, "");
   if (!s.trim()) fail("Paste CSV, TSV or a JSON array to begin.");
   let keys, rows;
@@ -42,6 +44,8 @@ export function read(raw) {
     if (error) fail(error.message);
     [keys, ...rows] = p.data;
   }
+  if (rows.length * keys.length > 2_000_000)
+    fail("Use a table with up to two million cells.");
   if (!rows.length || !keys.length)
     fail("Include a header and at least one record.");
   if (
@@ -81,6 +85,14 @@ export const ops = {
   last: (s) => s.trim().split(/\s+/).at(-1),
 };
 export function learn({ keys, rows }, example, index = 0) {
+  if (example.length > 8192 || keys.length > 500)
+    return {
+      template: "",
+      warnings: [
+        "Use a shorter example and at most 500 fields, or edit the rule.",
+      ],
+      conflicts: [],
+    };
   const choices = new Map();
   rows[index].forEach((s, i) => {
     for (const [op, f] of Object.entries(ops)) {
@@ -115,19 +127,42 @@ export function learn({ keys, rows }, example, index = 0) {
   }
   return { template, warnings: conflicts.map((c) => c.warning), conflicts };
 }
-export function render({ keys, rows }, template) {
+export function render(
+  { keys, rows },
+  template,
+  budget = { remaining: 32_000_000, substitutions: 8_000_000 },
+) {
+  const charge = (n) => {
+    budget.remaining -= n;
+    if (budget.remaining < 0)
+      fail(
+        "Projected text exceeds 32 million characters. Split the file or shorten the rule.",
+      );
+  };
   const pattern = /\{\{([^{}]+)\}\}/g;
-  if (/[{}]{2}/.test(template.replace(pattern, "")))
-    fail("Incomplete field reference.");
+  const staticText = template.replace(pattern, "");
+  charge(staticText.length * rows.length);
+  if (/[{}]{2}/.test(staticText)) fail("Incomplete field reference.");
   const funcs = new Map();
   for (const [token, expr] of template.matchAll(pattern)) {
+    budget.substitutions -= rows.length;
+    if (budget.substitutions < 0)
+      fail(
+        "Rule needs more than eight million field substitutions. Split the table.",
+      );
     const [key, op = "raw", extra] = expr.split("|");
     const i = keys.indexOf(key);
     if (i < 0 || !Object.hasOwn(ops, op) || extra !== undefined)
       fail("Unknown field or operation in " + token);
     funcs.set(token, (r) => ops[op](r[i]));
   }
-  return rows.map((r) => template.replace(pattern, (t) => funcs.get(t)(r)));
+  return rows.map((r) =>
+    template.replace(pattern, (t) => {
+      const s = funcs.get(t)(r);
+      charge(s.length);
+      return s;
+    }),
+  );
 }
 export function project(table, spec) {
   if (
@@ -142,13 +177,23 @@ export function project(table, spec) {
     new Set(spec.map((c) => c.name)).size !== spec.length
   )
     fail("Use one or more unique named columns.");
-  const cols = spec.map((c) => render(table, c.template));
+  if (table.rows.length * spec.length > 2_000_000)
+    fail("Output exceeds two million cells. Split the table.");
+  const budget = { remaining: 32_000_000, substitutions: 8_000_000 };
+  const cols = spec.map((c) => render(table, c.template, budget));
   return {
     keys: spec.map((c) => c.name),
     rows: table.rows.map((_, i) => cols.map((c) => c[i])),
   };
 }
 export function output({ keys, rows }, fmt) {
+  if (
+    (fmt === "jsonl" || fmt === "json") &&
+    keys.reduce((n, k) => n + k.length, 0) * rows.length > 32_000_000
+  )
+    fail(
+      "JSON field names exceed 32 million characters. Shorten the names or split the table.",
+    );
   if (fmt === "jsonl")
     return rows
       .map((r) =>
