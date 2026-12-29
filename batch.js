@@ -4,7 +4,7 @@ import { read, project, output } from "./engine.js";
 import { workbook, importBook } from "./xlsx.js";
 import { compress } from "./image.js";
 import { zipSync, strToU8 } from "fflate";
-export function routes(spec, limit) {
+export function routes(spec, limit, sheetName, reportSheet = () => {}) {
   const recipe = spec ? decodeRecipe(spec) : null;
   const g = new ConversionGraph();
   if (recipe?.input) {
@@ -20,9 +20,18 @@ export function routes(spec, limit) {
       g.add(ext, "rows", async (file) => read(await file.text()), {
         loss: ext.startsWith("json") ? "JSON values become text." : "",
       });
-    g.add("xlsx", "rows", async (file) => read((await importBook(file)).csv), {
-      loss: "First visible sheet, raw values only.",
-    });
+    g.add(
+      "xlsx",
+      "rows",
+      async (file) => {
+        const sheet = await importBook(file, sheetName);
+        reportSheet(sheet.name);
+        return read(sheet.csv);
+      },
+      {
+        loss: "One worksheet. Dates may be serial numbers. Simple zero padding preserved.",
+      },
+    );
   }
   g.add("rows", "projected", (t) => (recipe ? project(t, recipe.columns) : t), {
     loss: spec ? "Only rule outputs retained." : "",
@@ -59,7 +68,7 @@ export function routes(spec, limit) {
 }
 export async function convertFiles(
   files,
-  { spec, format, limit },
+  { spec, format, limit, sheetName },
   progress,
   signal,
 ) {
@@ -69,7 +78,10 @@ export async function convertFiles(
     files.reduce((n, f) => n + f.size, 0) > 50000000
   )
     throw Error("Choose up to 100 files totaling at most 50 MB.");
-  const graph = routes(spec, limit),
+  let selectedSheet;
+  const graph = routes(spec, limit, sheetName, (name) => {
+      selectedSheet = name;
+    }),
     entries = Object.create(null),
     report = [];
   let total = 0;
@@ -82,6 +94,7 @@ export async function convertFiles(
       .slice(0, 80);
     const name = String(i + 1).padStart(3, "0") + "-" + stem + "." + format;
     let converted;
+    selectedSheet = undefined;
     try {
       converted = await graph.run(file, from, "output." + format);
     } catch (e) {
@@ -93,6 +106,7 @@ export async function convertFiles(
     entries[name] = converted.value;
     report.push({
       input: file.name,
+      sheet: selectedSheet,
       output: name,
       bytes: converted.value.byteLength,
       route: converted.route,

@@ -72,6 +72,57 @@ try {
     "output.json",
   ]);
   await p.click("#batchClose");
+  // A cover with formulas and a hidden sheet must not contaminate the
+  // requested worksheet. A missing tab must never fall back to another one.
+  await p.click("#open");
+  await p.setInputFiles("#file", "work/multiple.xlsx");
+  await p.waitForSelector("#sheets[open]");
+  assert.ok(!(await p.innerText("#worksheetList")).includes("Hidden data"));
+  await p
+    .locator("#worksheetList button")
+    .filter({ hasText: "Overview" })
+    .click();
+  assert.match(await p.innerText("#sheetProblem"), /Formula detected/);
+  await p
+    .locator("#worksheetList button")
+    .filter({ hasText: "배송 12월" })
+    .click();
+  await p.waitForFunction(() =>
+    document.querySelector("#book").textContent.includes("배송 12월"),
+  );
+  assert.equal(JSON.parse(await p.innerText("#out"))[0].Result, "00042 — 인천");
+  await save("#excel", "work/named.xlsx");
+  await p.click("#compare");
+  await p.setInputFiles("#rightFile", "work/multiple.xlsx");
+  await p
+    .locator("#worksheetList button")
+    .filter({ hasText: "배송 12월" })
+    .click();
+  await p
+    .getByText("2 matched · 0 changed · 0 left only · 0 right only")
+    .waitFor();
+  await p.keyboard.press("Escape");
+  await p.click("#batchOpen");
+  await p.setInputFiles("#batchFiles", [
+    "work/multiple.xlsx",
+    "work/multiple.xlsx",
+  ]);
+  await p.selectOption("#batchFormat", "json");
+  await p.fill("#batchSheet", "missing");
+  await p.click("#runBatch");
+  await p.getByText(/Visible worksheet not found/).waitFor();
+  await p.fill("#batchSheet", "배송 12월");
+  await save("#runBatch", "work/named.zip");
+  const named = unzipSync(readFileSync("work/named.zip"));
+  assert.equal(
+    JSON.parse(strFromU8(named["002-multiple.json"]))[1].ID,
+    "00074",
+  );
+  assert.deepEqual(
+    JSON.parse(strFromU8(named["report.json"])).map((r) => r.sheet),
+    ["배송 12월", "배송 12월"],
+  );
+  await p.click("#batchClose");
   await p.setViewportSize({ width: 375, height: 800 });
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

@@ -1,5 +1,9 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Choose a worksheet": "시트 선택",
+  "Only visible worksheets are listed. Dates may appear as serial numbers.":
+    "표시된 시트만 선택할 수 있습니다. 날짜는 일련번호일 수 있습니다.",
+  "Worksheet name (optional)": "시트 이름 (선택 사항)",
   "Offline tool": "오프라인 도구",
   "Clear input": "입력 지우기",
   "Tool name": "도구 이름",
@@ -130,6 +134,9 @@ export function initLocale() {
     document.getElementById("toolTitle").placeholder = ko
       ? "내 OMNI 도구"
       : "My OMNI tool";
+    document.getElementById("batchSheet").placeholder = ko
+      ? "첫 번째 표시 시트"
+      : "First visible worksheet";
     raw.placeholder = ko
       ? "CSV, TSV, JSON 붙여넣기 또는 XLSX 끌어놓기"
       : placeholders[0];

@@ -1,6 +1,7 @@
 import { reconcile } from "./compare.js";
 import { output, read } from "./engine.js";
-import { workbook, importBook } from "./xlsx.js";
+import { workbook } from "./xlsx.js";
+import { chooseSheet } from "./sheet-picker.js";
 import { tr } from "./locale.js";
 const $ = (id) => document.getElementById(id);
 export function comparison(getSource, download) {
@@ -89,9 +90,20 @@ export function comparison(getSource, download) {
     if (!file) return;
     try {
       if (file.size > 16000000) throw Error("Select a table below 16 MB.");
-      const text = /\.xlsx$/i.test(file.name)
-        ? (await importBook(file)).csv
-        : await file.text();
+      const isBook = /\.xlsx$/i.test(file.name);
+      const book = isBook
+        ? await chooseSheet(file, () => revision === run)
+        : null;
+      if (revision !== run) return;
+      if (isBook && !book) {
+        $("metrics").textContent = tr(
+          "Choose a second file.",
+          "두 번째 파일을 선택하세요.",
+        );
+        $("rightFile").value = "";
+        return;
+      }
+      const text = book ? book.csv : await file.text();
       if (revision !== run) return;
       other = read(text);
       options("rightKey", other.keys);

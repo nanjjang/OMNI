@@ -18,7 +18,8 @@ import { studio } from "./studio.js";
 import { inspect } from "./audit.js";
 import { initLocale, tr } from "./locale.js";
 import { convertFiles } from "./batch.js";
-import { workbook, importBook } from "./xlsx.js";
+import { workbook } from "./xlsx.js";
+import { chooseSheet } from "./sheet-picker.js";
 import { compress } from "./image.js";
 import { solve, learn, render, ops, project, output } from "./engine.js";
 const $ = (id) => document.getElementById(id);
@@ -114,7 +115,9 @@ function forgetExamples() {
     }
   }
 }
+let fileRevision = 0;
 function newSource() {
+  fileRevision++;
   previousInput = null;
   previousPattern = null;
   past.length = 0;
@@ -559,6 +562,7 @@ $("confirm").onclick = () =>
   );
 async function openFile(file, isRecipe = false) {
   if (!file) return;
+  const run = ++fileRevision;
   try {
     if (!isRecipe && file.type.startsWith("image/")) return showImage(file);
     if (file.size > 50_000_000)
@@ -572,16 +576,25 @@ async function openFile(file, isRecipe = false) {
           "엑셀 파일을 열기 전에 표 모드로 전환하세요.",
         ),
       );
-    const book =
-      !isRecipe && /\.xlsx$/i.test(file.name) ? await importBook(file) : null;
+    const isBook = !isRecipe && /\.xlsx$/i.test(file.name);
+    const book = isBook
+      ? await chooseSheet(file, () => run === fileRevision)
+      : null;
+    if (isBook && !book) return;
     const text = book ? book.csv : await file.text();
+    if (run !== fileRevision) return;
     if (!isRecipe)
       $("book").textContent = book
-        ? "Sheet " +
-          book.name +
-          " · first visible of " +
-          book.count +
-          " · raw values, dates may be serial numbers"
+        ? tr(
+            "Sheet " + book.name + " · dates may be serial numbers",
+            "시트 " + book.name + " · 날짜는 일련번호일 수 있습니다",
+          ) +
+          (book.padded
+            ? tr(
+                " · " + book.padded + " zero-padded codes",
+                " · " + book.padded + "개 코드 앞자리 0 유지",
+              )
+            : "")
         : "";
 
     if (isRecipe) {
@@ -623,6 +636,7 @@ document.ondragover = (e) => {
 document.ondrop = (e) => {
   if (e.dataTransfer.files.length) {
     e.preventDefault();
+    if (document.querySelector("dialog[open]") && !$("batch").open) return;
     if (e.dataTransfer.files.length > 1 || $("batch").open)
       batchStart(Array.from(e.dataTransfer.files));
     else openFile(e.dataTransfer.files[0]);
@@ -799,6 +813,8 @@ function batchStart(files = []) {
   if (controller) return;
   queue = files;
   $("batchFiles").value = "";
+  $("batchSheet").value = "";
+  $("sheetSetting").hidden = !files.some((f) => /\.xlsx$/i.test(f.name));
   $("batchStatus").textContent = queue.length
     ? queue.length + tr(" selected · ", "개 선택 · ") + queue[0].name
     : tr(
@@ -846,6 +862,7 @@ $("runBatch").onclick = async () => {
       {
         spec: $("applyRecipe").checked ? encodeRecipe(rules(), input) : null,
         format: $("batchFormat").value,
+        sheetName: $("batchSheet").value,
         limit: Number($("batchLimit").value) * 1024,
       },
       (step, n) => {

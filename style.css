@@ -1815,3 +1815,40 @@ canvas {
     flex-basis: 100%;
   }
 }
+
+#sheetName {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#worksheetList {
+  display: grid;
+  gap: 8px;
+  max-height: 44vh;
+  overflow: auto;
+  padding: 4px;
+}
+#worksheetList button {
+  justify-content: start;
+  min-height: 46px;
+  gap: 16px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#worksheetList small {
+  color: var(--accent);
+  background: var(--tint);
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+#sheetProblem {
+  font-weight: 650;
+  color: var(--err);
+}
+#sheetProblem:empty {
+  display: none;
+}
+#batchSheet {
+  padding: 9px 12px;
+  margin-top: 5px;
+  width: 100%;
+}

@@ -84,7 +84,7 @@ Columns are estimated from whitespace. Overlapping text, grid lines, unusual fon
 
 ## More local tools
 
-- Drop **XLSX** to import the first visible sheet. Raw values only, including serial dates. Formulas and error cells are rejected. Download Excel writes literal strings, preserving IDs. No workbook styling is round-tripped.
+- Drop **XLSX** to choose a visible worksheet. The same picker works in Compare. Batch takes an exact sheet name or defaults to each workbook’s first visible worksheet. A missing named sheet cancels the archive. Simple integer masks such as `00000` preserve leading zeros. Other cells use raw values, including serial dates. Formulas and error cells on the chosen sheet block import. Excel export uses text cells, frozen headers, filters, alternating row colors and fitted column widths. Original styling is discarded.
 - **Image fit** accepts a pasted or dropped PNG, JPEG or WebP. Enter a KiB limit. OMNI tries quality settings, then reduces dimensions if needed. Output is still WebP or JPEG. Animation and metadata are discarded.
 - Use **Reset rules** to return to the input columns. The live preview covers a window of 150 rows or 16,000 characters. Download and copy use all records.
 
