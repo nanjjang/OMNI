@@ -1,7 +1,5 @@
 import { pattern, extract, suggest } from "./extract.js";
 import { tr } from "./locale.js";
-import Papa from "papaparse";
-import { read } from "./engine.js";
 const $ = (id) => document.getElementById(id);
 export function extraction(apply) {
   let spans = [],
@@ -190,22 +188,7 @@ export function extraction(apply) {
   $("useRows").onclick = () => {
     if (!data || data.issues.length || !data.rows.length) return;
     try {
-      const csv = Papa.unparse([data.keys, ...data.rows], {
-        quotes: true,
-        newline: "\n",
-      });
-      const parsed = read(csv);
-      if (
-        parsed.rows.length !== data.rows.length ||
-        parsed.rows.some((row, i) => row.some((v, j) => v !== data.rows[i][j]))
-      )
-        throw Error(
-          tr(
-            "Empty records cannot be preserved. Check source lines.",
-            "값이 비어 있는 행이 있습니다. 원본을 확인하세요.",
-          ),
-        );
-      if (apply(csv)) $("extractDialog").close();
+      if (apply(text.value, pattern(sample, spans))) $("extractDialog").close();
     } catch (e) {
       $("lineStatus").textContent = e.message;
     }

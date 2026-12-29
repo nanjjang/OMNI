@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from "node:fs";
 import { transform, formats } from "./runtime.js";
+import { decodeRecipe, encodeRecipe } from "./recipe.js";
 import { service } from "./service.js";
 const usage =
   "omni <recipe.json|-> [format] [input-file] [output-file]\nomni serve <recipe.json|-> [port]\nFormats: " +
@@ -10,15 +11,8 @@ const recipe = (path) => {
   if (path === "-") return null;
   if (!path) throw Error(usage);
   const parsed = JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
-  if (
-    !Array.isArray(parsed) ||
-    !parsed.length ||
-    parsed.some(
-      (c) => typeof c?.name !== "string" || typeof c.template !== "string",
-    )
-  )
-    throw Error("Invalid recipe");
-  return parsed;
+  const { columns, input } = decodeRecipe(parsed);
+  return encodeRecipe(columns, input);
 };
 try {
   const [action, arg, input, out] = process.argv.slice(2);

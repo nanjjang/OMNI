@@ -1,3 +1,10 @@
+import {
+  decodeRecipe,
+  encodeRecipe,
+  readSource,
+  editSourceLine,
+  describePattern,
+} from "./recipe.js";
 import { extraction } from "./extract-ui.js";
 import Papa from "papaparse";
 import { comparison } from "./compare-ui.js";
@@ -9,10 +16,18 @@ import { initLocale, tr } from "./locale.js";
 import { convertFiles } from "./batch.js";
 import { workbook, importBook } from "./xlsx.js";
 import { compress } from "./image.js";
-import { solve, read, learn, render, ops, project, output } from "./engine.js";
+import { solve, learn, render, ops, project, output } from "./engine.js";
 const $ = (id) => document.getElementById(id);
 const original = "<!doctype html>" + document.documentElement.outerHTML;
-const seed = JSON.parse($("seed").textContent);
+const stored = JSON.parse($("seed").textContent);
+const savedFormat = $("seed").dataset.format;
+if (
+  savedFormat &&
+  Array.from($("format").options).some((o) => o.value === savedFormat)
+)
+  $("format").value = savedFormat;
+const seed = stored ? decodeRecipe(stored) : null;
+let input = seed?.input || null;
 initLocale();
 highlightFields();
 const samples = [
@@ -40,7 +55,7 @@ function resetSample() {
     fresh = false;
   }
 }
-let spec = seed || [],
+let spec = seed?.columns || [],
   active = 0,
   row = 0,
   table,
@@ -58,7 +73,7 @@ for (const name of Object.keys(ops)) $("op").add(new Option(name, name));
 const past = [],
   future = [];
 function current() {
-  return structuredClone({ spec, active, fresh });
+  return structuredClone({ spec, active, fresh, input });
 }
 function historyButtons() {
   $("undo").disabled = !past.length;
@@ -77,7 +92,8 @@ function restore(from, to) {
   spec = state.spec;
   active = state.active;
   fresh = state.fresh;
-  sync();
+  input = state.input;
+  source();
   historyButtons();
 }
 function newSource() {
@@ -201,14 +217,33 @@ function sync() {
   }
   draw();
 }
-let previousInput = null;
+let previousInput = null,
+  previousPattern = null;
+function patternBadge() {
+  $("inputPattern").hidden = !input;
+  $("patternText").textContent = input ? describePattern(input) : "";
+  $("raw").placeholder = input
+    ? tr(
+        "Paste lines matching the pattern above",
+        "위 형식에 맞는 텍스트를 붙여넣으세요",
+      )
+    : tr(
+        "Paste CSV, TSV or JSON · Drop XLSX",
+        "CSV, TSV, JSON 붙여넣기 또는 XLSX 끌어놓기",
+      );
+}
 function source() {
-  const reuse = previousInput === $("raw").value ? table : null;
+  patternBadge();
+  const reuse =
+    previousPattern === input && previousInput === $("raw").value
+      ? table
+      : null;
   table = null;
   $("fields").replaceChildren();
   $("index").textContent = "";
   try {
-    table = reuse || read($("raw").value);
+    table = reuse || readSource($("raw").value, input);
+    previousPattern = input;
     previousInput = $("raw").value;
     row = Math.min(row, table.rows.length - 1);
     $("count").textContent = table.rows.length + tr(" records", "행");
@@ -235,7 +270,19 @@ function source() {
       $("fields").append(b);
     });
   } catch (e) {
-    $("count").textContent = e.message;
+    $("count").textContent =
+      input && e.issues
+        ? tr(
+            e.message,
+            "추출 형식 확인 · " +
+              e.issues
+                .slice(0, 5)
+                .map((x) => x.line + "행")
+                .join(", "),
+          )
+        : input && !$("raw").value.trim()
+          ? tr("Paste matching lines", "형식에 맞는 텍스트를 붙여넣으세요")
+          : e.message;
   }
   $("prev").disabled = !table || !row;
   $("next").disabled = !table || row >= table.rows.length - 1;
@@ -289,7 +336,7 @@ $("example").oninput = () => {
 function pinStatus() {
   const count = Object.keys(col().examples || {}).length;
   $("pin").disabled = !table || table.rows.length < 2 || count >= 9;
-  $("pins").textContent = count ? count + " pinned" : "";
+  $("pins").textContent = count ? count + tr(" pinned", "개 고정") : "";
   $("clear").hidden = !count;
 }
 $("pin").onclick = () => {
@@ -346,6 +393,7 @@ $("remove").onclick = () => {
 };
 $("format").onchange = draw;
 function sample(i) {
+  input = null;
   newSource();
   $("book").textContent = "";
   fresh = true;
@@ -382,13 +430,20 @@ function download(content, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
-const recipe = () =>
-  JSON.stringify(
-    rules().map(({ name, template }) => ({ name, template })),
-    null,
-    2,
-  );
-$("save").onclick = () => download(recipe(), "recipe.json");
+const recipe = () => JSON.stringify(encodeRecipe(rules(), input), null, 2);
+$("save").onclick = () => {
+  if (
+    input &&
+    !confirm(
+      tr(
+        "The recipe includes all unmarked text from the first line. Check for private text before sharing. Save?",
+        "규칙에 첫 줄에서 선택하지 않은 고정 문구가 포함됩니다. 공유 전 개인정보를 확인하세요. 저장할까요?",
+      ),
+    )
+  )
+    return;
+  download(recipe(), "recipe.json");
+};
 $("download").onclick = () => download(complete(), "omni." + $("format").value);
 $("copy").onclick = async () => {
   try {
@@ -416,8 +471,14 @@ $("nodeTool").onclick = () =>
 $("confirm").onclick = () =>
   download(
     original.replace(
-      /(<script type="application\/json" id="seed">)[\s\S]*?(<\/script>)/,
-      (_, a, b) => a + recipe().replaceAll("<", "\\u003c") + b,
+      /(<script type="application\/json" id="seed")(?: data-format="[^"]*")?>[\s\S]*?(<\/script>)/,
+      (_, a, b) =>
+        a +
+        ' data-format="' +
+        $("format").value +
+        '">' +
+        recipe().replaceAll("<", "\\u003c") +
+        b,
     ),
     "omni-tool.html",
   );
@@ -425,6 +486,13 @@ async function openFile(file, isRecipe = false) {
   if (!file) return;
   try {
     if (!isRecipe && file.type.startsWith("image/")) return showImage(file);
+    if (!isRecipe && input && /\.xlsx$/i.test(file.name))
+      throw Error(
+        tr(
+          "Switch to table input before opening a workbook.",
+          "엑셀 파일을 열기 전에 표 모드로 전환하세요.",
+        ),
+      );
     const book =
       !isRecipe && /\.xlsx$/i.test(file.name) ? await importBook(file) : null;
     const text = book ? book.csv : await file.text();
@@ -438,18 +506,18 @@ async function openFile(file, isRecipe = false) {
         : "";
 
     if (isRecipe) {
-      const next = JSON.parse(text);
-      project(
-        { keys: [], rows: [] },
-        next.map((c) => ({ name: c.name, template: "" })),
-      );
-      if (next.some((c) => typeof c.template !== "string"))
-        throw Error("Invalid recipe");
-      remember();
+      const next = decodeRecipe(JSON.parse(text.replace(/^\uFEFF/, "")));
+      if (next.input && fresh) {
+        newSource();
+        $("raw").value = "";
+        row = 0;
+      } else remember();
       fresh = false;
-      spec = next.map(({ name, template }) => ({ name, template }));
+      input = next.input;
+      spec = next.columns;
       active = 0;
-      sync();
+      source();
+      if (!table) gridView.mode(true);
     } else {
       spec.forEach((c) => delete c.examples);
       newSource();
@@ -499,6 +567,9 @@ const gridView = sheet({
     source();
   },
   reset: () => {
+    $("lines").value = "";
+    $("lines").oninput();
+    input = null;
     fresh = true;
     $("raw").value = "";
     $("raw").oninput();
@@ -634,7 +705,12 @@ document.addEventListener("paste", (e) => {
   }
 });
 
-$("lang").addEventListener("click", draw);
+$("lang").addEventListener("click", () => {
+  patternBadge();
+  if (table) $("count").textContent = table.rows.length + tr(" records", "행");
+  pinStatus();
+  draw();
+});
 let queue = [],
   controller;
 function batchStart(files = []) {
@@ -657,7 +733,15 @@ $("batchFiles").onchange = () => batchStart(Array.from($("batchFiles").files));
 $("batchFormat").onchange = () => {
   const image = ["jpg", "webp"].includes($("batchFormat").value);
   $("batchSize").hidden = !image;
-  $("applyRecipe").disabled = image || result === null;
+  // An exported tool can process a batch before the user pastes a sample.
+  const seeded =
+    !!seed &&
+    !$("raw").value &&
+    spec.every((c) => c.template && !c.warnings?.length);
+  $("applyRecipe").disabled = image || (result === null && !seeded);
+  $("batchPattern").hidden = !input || image;
+  if (input && !image && !$("applyRecipe").disabled)
+    $("applyRecipe").checked = true;
   if ($("applyRecipe").disabled) $("applyRecipe").checked = false;
 };
 $("batchClose").onclick = () => {
@@ -675,7 +759,7 @@ $("runBatch").onclick = async () => {
     const archive = await convertFiles(
       queue,
       {
-        spec: $("applyRecipe").checked ? rules() : null,
+        spec: $("applyRecipe").checked ? encodeRecipe(rules(), input) : null,
         format: $("batchFormat").value,
         limit: Number($("batchLimit").value) * 1024,
       },
@@ -773,6 +857,9 @@ $("auditClose").onclick = () => $("audit").close();
 
 function editRecord() {
   if (!table) return;
+  $("recordText").hidden = !input;
+  $("recordCSV").hidden = !!input;
+  $("recordError").textContent = "";
   $("recordTitle").textContent = tr("Edit record ", "행 편집 ") + (row + 1);
   const list = $("recordFields");
   list.replaceChildren();
@@ -790,19 +877,30 @@ function editRecord() {
     const rows = table.rows.slice();
     rows[row] = edits.map((el) => el.value);
     // Quote every cell to preserve delimiters, zero padding and newlines.
-    const next = Papa.unparse([table.keys, ...rows], {
-      quotes: true,
-      newline: "\n",
-    });
-    const checked = read(next);
-    if (checked.rows.length !== rows.length)
-      throw Error("Cannot preserve row count");
-    newSource();
-    fresh = false;
-    for (const c of spec) delete c.examples;
-    $("raw").value = next;
-    $("record").close();
-    source();
+    try {
+      const next = input
+        ? editSourceLine($("raw").value, input, row, rows[row])
+        : Papa.unparse([table.keys, ...rows], {
+            quotes: true,
+            newline: "\n",
+          });
+      const checked = readSource(next, input);
+      if (checked.rows.length !== rows.length)
+        throw Error("Cannot preserve row count");
+      newSource();
+      fresh = false;
+      for (const c of spec) delete c.examples;
+      $("raw").value = next;
+      $("record").close();
+      source();
+    } catch (e) {
+      $("recordError").textContent = input
+        ? tr(
+            "Keep each record on one line and avoid repeating the separators.",
+            "줄 바꿈이나 중복된 구분자를 지워 주세요.",
+          )
+        : e.message;
+    }
   };
   $("record").showModal();
 }
@@ -819,7 +917,7 @@ for (const target of ["source", "editor", "result"]) {
   };
 }
 
-extraction((csv) => {
+extraction((lines, rule) => {
   if (
     !fresh &&
     $("raw").value &&
@@ -832,10 +930,48 @@ extraction((csv) => {
   )
     return false;
   fresh = true;
-  $("raw").value = csv;
+  input = rule;
+  $("raw").value = lines;
   $("raw").oninput();
   gridView.mode(false);
   $("format").value = "tsv";
   draw();
   return true;
 });
+
+$("toCSV").onclick = () => {
+  if (!input) return;
+  let csv = $("raw").value;
+  if (table) {
+    csv = Papa.unparse([table.keys, ...table.rows], {
+      quotes: true,
+      newline: "\n",
+    });
+    try {
+      const check = readSource(csv, null);
+      if (
+        check.rows.length !== table.rows.length ||
+        check.rows.some((r, i) => r.some((v, j) => v !== table.rows[i][j]))
+      )
+        throw Error("CSV would omit or modify a record.");
+    } catch (e) {
+      alert(e.message);
+      return;
+    }
+    if (
+      !confirm(
+        tr(
+          "Keep the extracted table and remove the original lines and pattern from this workspace?",
+          "추출한 표는 유지하고 원본 텍스트와 추출 규칙을 작업 공간에서 지울까요?",
+        ),
+      )
+    )
+      return;
+  }
+  input = null;
+  $("lines").value = "";
+  $("lines").oninput();
+  $("raw").value = csv;
+  $("raw").oninput();
+  gridView.mode(!table);
+};

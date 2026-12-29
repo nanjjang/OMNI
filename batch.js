@@ -1,18 +1,30 @@
 import { ConversionGraph } from "./graph.js";
+import { decodeRecipe, readSource } from "./recipe.js";
 import { read, project, output } from "./engine.js";
 import { workbook, importBook } from "./xlsx.js";
 import { compress } from "./image.js";
 import { zipSync, strToU8 } from "fflate";
 export function routes(spec, limit) {
+  const recipe = spec ? decodeRecipe(spec) : null;
   const g = new ConversionGraph();
-  for (const ext of ["csv", "tsv", "json", "jsonl", "txt", "md"])
-    g.add(ext, "rows", async (file) => read(await file.text()), {
-      loss: ext.startsWith("json") ? "JSON values become text." : "",
+  if (recipe?.input) {
+    for (const ext of ["txt", "log"])
+      g.add(
+        ext,
+        "rows",
+        async (file) => readSource(await file.text(), recipe.input),
+        { loss: "Only marked values retained. Blank lines skipped." },
+      );
+  } else {
+    for (const ext of ["csv", "tsv", "json", "jsonl", "txt", "md"])
+      g.add(ext, "rows", async (file) => read(await file.text()), {
+        loss: ext.startsWith("json") ? "JSON values become text." : "",
+      });
+    g.add("xlsx", "rows", async (file) => read((await importBook(file)).csv), {
+      loss: "First visible sheet, raw values only.",
     });
-  g.add("xlsx", "rows", async (file) => read((await importBook(file)).csv), {
-    loss: "First visible sheet, raw values only.",
-  });
-  g.add("rows", "projected", (t) => (spec ? project(t, spec) : t), {
+  }
+  g.add("rows", "projected", (t) => (recipe ? project(t, recipe.columns) : t), {
     loss: spec ? "Only rule outputs retained." : "",
   });
   for (const ext of ["csv", "tsv", "json", "jsonl", "txt", "md", "html"])

@@ -18,6 +18,14 @@ Open **Extract** and try lines like `Order=001 | Item=Cedar Lamp | Qty=12`. OMNI
 
 [Watch the 17-second extraction demo](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/OMNI-Extract.mp4)
 
+### Save the whole operation
+
+After **Use table**, write the output example as usual. **Save recipe** and **Export mini app** now remember both steps. Feed the exported tool new lines, or run **Batch** on matching UTF-8 `.txt` and `.log` files. The original line pattern stays visible above the source. **Switch to table** converts the current values to CSV in memory and removes the pattern.
+
+Check the recipe before sharing. Every unselected character in the first line becomes a fixed part of the pattern. Choose changing values carefully, including any private identifiers. Never share an example that leaves sensitive text in the rule.
+
+Try the [parcel recipe](examples/parcels.json) with the [sample text](examples/parcels.txt). Run `node cli.js examples/parcels.json json examples/parcels.txt` after `npm ci`.
+
 ## Work with real tables
 
 Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search across cells and use the pencil to edit one record. Hover over a value in the text preview to trace it to the original column. Use **Ctrl+K** or **⌘K** to find actions. Choose **Recipes** for examples, or switch the workspace to Korean and try the shipping labels.

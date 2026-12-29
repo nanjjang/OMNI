@@ -1,5 +1,11 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Current rules read .txt or .log files with the same line pattern.":
+    "현재 규칙은 같은 형식의 .txt 또는 .log 파일에 적용됩니다.",
+  "Line pattern": "텍스트 추출 규칙",
+  "Switch to table": "표 모드로 전환",
+  "Editing updates the original text in memory. Use one line per record. Pinned examples will be cleared.":
+    "수정하면 작업 공간의 원문이 바뀌고 고정한 예시가 해제됩니다. 한 줄에 한 건씩 입력하세요.",
   Extract: "열 추출",
   "Extract columns": "열 추출",
   "Source lines": "원본 텍스트",
@@ -89,8 +95,8 @@ const labels = {
   "Max size in KiB": "최대 크기(KiB)",
   "KiB per image": "이미지당 용량(KiB)",
   "Share the tool": "미니 앱 공유",
-  "Only these rules and column names travel with the app. Check them for private literals. Original rows are excluded.":
-    "아래 규칙과 열 이름만 앱에 포함됩니다. 원본 행은 제외되지만 고정 문구에 개인정보가 없는지 확인하세요.",
+  "The app includes these rules, column names and unmarked parts of a text pattern. Review them for private content.":
+    "앱에는 아래 규칙과 열 이름, 추출 시 선택하지 않은 고정 문구가 포함됩니다. 개인정보가 없는지 확인하세요.",
   "Download HTML": "HTML 저장",
   "HTML table": "HTML 표",
 };

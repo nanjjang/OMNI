@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "input": {
+    "type": "lines",
+    "keys": [
+      "Parcel ID",
+      "City",
+      "Country"
+    ],
+    "literals": [
+      "Parcel ",
+      " to ",
+      " (",
+      ")."
+    ]
+  },
+  "columns": [
+    {
+      "name": "Label",
+      "template": "{{Country}} / {{Parcel ID}} → {{City}}"
+    }
+  ]
+}
