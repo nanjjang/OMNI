@@ -1,11 +1,12 @@
 {
   "name": "omni",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Compile one example into a local reusable data transformation",
   "main": "engine.js",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build": "node build.js"
+    "build": "node build.js",
+    "demo": "node demo.js"
   },
   "repository": {
     "type": "git",

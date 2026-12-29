@@ -22,3 +22,17 @@ test("spreadsheet protection leaves JSON exact", () => {
     { id: "02", note: "x\ny" },
   ]);
 });
+
+import { solve } from "../engine.js";
+test("two examples disambiguate identical cities, generalize to unseen row and reject conflicts", () => {
+  const t = read("from,to\nNY,NY\nLA,TX\nPDX,SF");
+  const answer = solve(t, { 0: "To NY", 1: "To TX" });
+  assert.deepEqual(render(t, answer.template), ["To NY", "To TX", "To SF"]);
+  assert.ok(solve(t, { 0: "To NY", 1: "From LA" }).warnings.length);
+});
+test("final empty TSV cells and spaces survive", () => {
+  assert.deepEqual(read("id\tname\n01\tAnn \n02\t").rows, [
+    ["01", "Ann "],
+    ["02", ""],
+  ]);
+});

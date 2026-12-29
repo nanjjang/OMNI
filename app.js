@@ -1,4 +1,4 @@
-import { read, learn, render, ops, project, output } from "./engine.js";
+import { solve, read, learn, render, ops, project, output } from "./engine.js";
 const $ = (id) => document.getElementById(id);
 const original = "<!doctype html>" + document.documentElement.outerHTML;
 const seed = JSON.parse($("seed").textContent);
@@ -87,15 +87,15 @@ function draw() {
       : "Click a source field to insert it. Check each inferred rule.");
 }
 function sync() {
+  pinStatus();
   warnings = col().warnings || [];
   tabs();
   $("name").value = col().name;
   $("rule").value = col().template;
   try {
-    $("example").value = render(
-      { keys: table.keys, rows: [table.rows[row]] },
-      col().template,
-    )[0];
+    $("example").value =
+      col().examples?.[row] ??
+      render({ keys: table.keys, rows: [table.rows[row]] }, col().template)[0];
   } catch {
     $("example").value = "";
   }
@@ -146,6 +146,7 @@ $("next").onclick = () => {
   source();
 };
 $("raw").oninput = () => {
+  spec.forEach((c) => delete c.examples);
   resetSample();
   row = 0;
   source();
@@ -157,16 +158,49 @@ $("name").oninput = () => {
 };
 $("rule").oninput = () => {
   col().template = $("rule").value;
+  delete col().examples;
   delete col().warnings;
   sync();
 };
 $("example").oninput = () => {
   const v = $("example").value;
-  Object.assign(col(), learn(table, v, row));
+  const points = { ...col().examples, [row]: v };
+  Object.assign(
+    col(),
+    Object.keys(points).length > 1
+      ? solve(table, points)
+      : learn(table, v, row),
+  );
   warnings = col().warnings;
   $("rule").value = col().template;
   draw();
 };
+function pinStatus() {
+  const count = Object.keys(col().examples || {}).length;
+  $("pin").disabled = !table || table.rows.length < 2 || count >= 9;
+  $("pins").textContent = count ? count + " pinned" : "";
+  $("clear").hidden = !count;
+}
+$("pin").onclick = () => {
+  const c = col();
+  c.examples = { ...c.examples, [row]: $("example").value };
+  for (let i = 1; i < table.rows.length; i++) {
+    const next = (row + i) % table.rows.length;
+    if (!Object.hasOwn(c.examples, next)) {
+      row = next;
+      break;
+    }
+  }
+  source();
+  $("example").focus();
+  $("example").select();
+};
+$("clear").onclick = () => {
+  delete col().examples;
+  pinStatus();
+  $("example").oninput();
+};
+
 $("add").onclick = () => {
   active = spec.push({ name: "Field " + (spec.length + 1), template: "" }) - 1;
   sync();
@@ -257,6 +291,7 @@ async function openFile(file, isRecipe = false) {
       active = 0;
       sync();
     } else {
+      spec.forEach((c) => delete c.examples);
       $("raw").value = text;
       resetSample();
       row = 0;

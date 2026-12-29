@@ -3,7 +3,7 @@ const fail = (m) => {
   throw Error(m);
 };
 export function read(raw) {
-  const s = raw.replace(/^\uFEFF/, "").trimEnd();
+  const s = raw.replace(/^\uFEFF/, "").replace(/[\r\n]+$/, "");
   if (!s.trim()) fail("Paste CSV, TSV or a JSON array to begin.");
   let keys, rows;
   if (/^\s*[\[{]/.test(s)) {
@@ -62,6 +62,9 @@ export const ops = {
       .replace(/[^\p{L}\p{N}]+/gu, "-")
       .replace(/^-|-$/g, ""),
   url: (s) => encodeURIComponent(s),
+  digits: (s) => s.replace(/\D/g, ""),
+  domain: (s) => (s.includes("@") ? s.split("@").at(-1) : ""),
+  user: (s) => (s.includes("@") ? s.split("@")[0] : ""),
   first: (s) => s.trim().split(/\s+/)[0],
   last: (s) => s.trim().split(/\s+/).at(-1),
 };
@@ -157,4 +160,75 @@ export function output({ keys, rows }, fmt) {
     delimiter: fmt === "csv" ? "," : "\t",
     escapeFormulae: /^[\s]*[=+\-@]|^[\t\r\n]/,
   });
+}
+
+// Match several examples at once. Each state holds one cursor per output.
+// Bound exploration so incompatible examples cannot freeze the editor.
+export function solve({ keys, rows }, points) {
+  const indices = Object.keys(points),
+    targets = Object.values(points);
+  const warn = (message) => ({ template: "", warnings: [message] });
+  if (
+    targets.some((x) => x.length > 512) ||
+    indices.length > 10 ||
+    keys.length > 100
+  )
+    return warn(
+      "Use up to 10 short examples and 100 columns, or edit the rule.",
+    );
+  const candidates = [];
+  keys.forEach((key, i) => {
+    const seen = new Set();
+    for (const [op, f] of Object.entries(ops)) {
+      const parts = indices.map((n) => f(rows[n][i]));
+      const id = JSON.stringify(parts);
+      if (
+        seen.has(id) ||
+        parts.every((x) => x === parts[0]) ||
+        parts.some((v, j) => !targets[j].includes(v))
+      )
+        continue;
+      seen.add(id);
+      candidates.push({
+        parts,
+        ref: "{{" + key + (op === "raw" ? "" : "|" + op) + "}}",
+        weight: parts.reduce((n, x) => n + x.length, 0),
+      });
+    }
+  });
+  candidates.sort((a, b) => b.weight - a.weight);
+  const memo = new Map();
+  let budget = 20000;
+  function visit(pos) {
+    const id = pos.join(",");
+    if (memo.has(id)) return memo.get(id);
+    if (pos.every((p, i) => p === targets[i].length)) return [""];
+    if (--budget < 0) return [];
+    let options = [];
+    for (const { parts, ref } of candidates) {
+      if (!parts.every((x, i) => targets[i].startsWith(x, pos[i]))) continue;
+      const next = pos.map((p, i) => p + parts[i].length);
+      for (const tail of visit(next)) {
+        options.push(ref + tail);
+        if (options.length >= 2) break;
+      }
+      if (options.length >= 2) break;
+    }
+    if (!options.length) {
+      const ch = targets[0][pos[0]];
+      if (ch && pos.every((p, i) => targets[i][p] === ch))
+        options = visit(pos.map((p) => p + 1)).map((t) => ch + t);
+    }
+    memo.set(id, options);
+    return options;
+  }
+  const rules = visit(indices.map(() => 0));
+  if (budget < 0 || !rules.length)
+    return warn("No shared rule found. Adjust the examples or edit the rule.");
+  if (rules.length > 1)
+    return {
+      template: rules[0],
+      warnings: ["Multiple rules fit. Pin another example or edit the rule."],
+    };
+  return { template: rules[0], warnings: [] };
 }
