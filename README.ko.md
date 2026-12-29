@@ -2,6 +2,12 @@
 
 [웹 앱 실행](https://nanjjang.github.io/OMNI/) · [Windows 패키지](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip) · [오프라인 HTML](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html)
 
+**표나 반복되는 문장에서 원하는 결과 한 줄을 보여 주세요.** 추론한 규칙을 확인한 뒤 링크로 나누거나 인터넷 없이 쓸 수 있는 HTML 도구로 저장할 수 있습니다.
+
+[두 열 구분 예시 실행](https://nanjjang.github.io/OMNI/#routes) · [19초 시연 영상](https://github.com/nanjjang/OMNI/releases/download/v0.7.0/OMNI-Share.mp4)
+
+첫 주문의 출발지와 도착지가 모두 서울이면 어느 열을 써야 할지 알 수 없습니다. 한국어 예시에서 세 번째 주문의 **도착지**를 선택해 보세요. 화면에 `0003 → 부산`이 나타납니다.
+
 ## 한 줄로 배송 라벨 만들기
 
 원본에서 **붙여넣기**를 누른 뒤 아래 내용을 넣으세요.

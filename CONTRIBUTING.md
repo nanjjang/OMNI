@@ -1,6 +1,6 @@
 # Contributing to OMNI
 
-Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/index.html`. Production HTML contains the scripts, typefaces and third-party notices. Edit the source and rebuild. Update the published copy in docs/index.html when preparing a release.
+Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/index.html`. Production HTML contains the scripts, typefaces and third-party notices. Edit the source and rebuild. Copy the result to docs/index.html whenever the browser build changes. CI compares the public copy with the tested build. Run `node icons.js` and `node social.js` with Chromium installed after changing the brand mark.
 
 ## Where to work
 

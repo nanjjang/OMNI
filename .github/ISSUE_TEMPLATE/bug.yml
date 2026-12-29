@@ -1,0 +1,27 @@
+name: Report a bug
+description: Help reproduce a conversion, import, export or interface problem.
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data. Keep credentials, private documents, real screenshots and share links out of public reports. For security concerns, see SECURITY.md.
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      placeholder: Studio 0.7 on Firefox, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the smallest synthetic input and rule that demonstrate the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: What happened and what did you expect?
+      description: For data loss, identify the specific value that changed.
+    validations:
+      required: true

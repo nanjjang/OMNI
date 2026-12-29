@@ -1,0 +1,34 @@
+name: Suggest a transformation
+description: Show a small, reproducible example of a task OMNI could simplify.
+title: "Transform "
+body:
+  - type: markdown
+    attributes:
+      value: Use invented records only. Keep personal data, real order numbers, secrets and private share links out of public issues.
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Include where the data comes from and how you will use the result.
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Sample input
+      description: Include at least two small examples that differ in a meaningful way.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Expected result
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: uncertain
+    attributes:
+      label: When should OMNI ask for clarification?
+      description: A counterexample can help prevent a new transformation from guessing incorrectly.

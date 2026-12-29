@@ -65,7 +65,9 @@ try {
   });
   receiver.setDefaultTimeout(5000);
   await receiver.context().setOffline(true);
+  await receiver.goto(home);
   await receiver.goto(home + shareURL.hash);
+  await receiver.waitForSelector("#toolName:visible");
   assert.equal(await receiver.inputValue("#raw"), "");
   assert.equal(
     await receiver.innerText("#toolName"),
@@ -73,6 +75,14 @@ try {
   );
   await receiver.fill("#raw", next);
   assert.deepEqual(JSON.parse(await receiver.innerText("#out")), expected);
+  receiver.once("dialog", (d) => d.dismiss());
+  await receiver.goto(home + "#routes");
+  await receiver.waitForURL(home + shareURL.hash);
+  assert.equal(
+    await receiver.inputValue("#raw"),
+    next,
+    "Declining another link must preserve this draft",
+  );
   await receiver.close();
   const incomplete = await browser.newPage();
   await incomplete.goto(home + shareURL.hash.slice(0, -6));

@@ -99,6 +99,8 @@ export function wireLink(get) {
       );
       return;
     }
+    link.value = url;
+    link.hidden = false;
     try {
       await navigator.clipboard.writeText(url);
       status.textContent = tr(
@@ -106,8 +108,6 @@ export function wireLink(get) {
         "링크를 복사했습니다. 링크를 받은 사람은 규칙 전체를 볼 수 있어요.",
       );
     } catch {
-      link.value = url;
-      link.hidden = false;
       link.select();
       status.textContent = tr(
         "Copy the selected link.",

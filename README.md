@@ -1,14 +1,18 @@
-# ✳ OMNI
+# OMNI
 
-**Turn one example into a tiny offline app.** Paste a table, write what you want the first row to look like, and inspect the rule OMNI learns. Hand someone a standalone HTML tool that runs on their own data.
+**Turn one example into a tool you can share.** Paste a table or mark the parts that change in a list of messages. Show OMNI the output you want for one record. Check the rule, then share a link or a single HTML file that works offline.
 
-[Open OMNI](https://nanjjang.github.io/OMNI/) · [Download releases](https://github.com/nanjjang/OMNI/releases) · MIT
+[Open Studio](https://nanjjang.github.io/OMNI/) · [Try a live example](https://nanjjang.github.io/OMNI/#routes) · [Download offline](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html) · [한국어](README.ko.md) · [MIT](LICENSE)
 
-[![Type a product link once, inspect the resulting field references and reuse the exported tool](docs/walkthrough.gif)](https://nanjjang.github.io/OMNI/)
+[![Choose the right source column, share the rule and transform another table](docs/walkthrough.gif)](https://nanjjang.github.io/OMNI/#routes)
 
-[Static preview](docs/preview.png) · [Watch the walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.5.0/OMNI-Studio.mp4)
+[19-second walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.7.0/OMNI-Share.mp4) · [Static preview](docs/preview.png) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip) · [All releases](https://github.com/nanjjang/OMNI/releases)
 
-[한국어 설명](README.ko.md) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip)
+## Choose the right field
+
+Suppose a parcel starts and ends in Seoul. Typing `0001 → Seoul` leaves two plausible rules. OMNI looks for a record where the columns disagree and shows what each choice would produce. [Open the example](https://nanjjang.github.io/OMNI/#routes) and choose **To**. The third label should read **0003 → Paris** in the English example.
+
+No sign-in, model download or API key is required. Data processing runs on your device. Check your rules before sharing. The name, field names and literal parts of a recipe can contain sensitive text.
 
 ## Turn repeated text into columns
 

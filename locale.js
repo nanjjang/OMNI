@@ -1,5 +1,6 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Similar columns": "비슷한 두 열",
   "Replace selection": "선택 영역 바꾸기",
   "Choose a worksheet": "시트 선택",
   "Only visible worksheets are listed. Dates may appear as serial numbers.":

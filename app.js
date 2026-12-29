@@ -51,6 +51,14 @@ const samples = [
     "배송",
     "[0021] 김하늘 님 | 서울 · 무선 키보드",
   ],
+  [
+    tr(
+      "Order,From,To\n0001,Seoul,Seoul\n0002,Kyoto,Kyoto\n0003,Berlin,Paris\n0004,Lima,Taipei",
+      "주문번호,출발지,도착지\n0001,서울,서울\n0002,수원,수원\n0003,제주,부산\n0004,울산,대구",
+    ),
+    tr("Destination", "배송지"),
+    tr("0001 → Seoul", "0001 → 서울"),
+  ],
 ];
 let fresh = !seed;
 function resetSample() {
@@ -721,7 +729,14 @@ $("sheet").addEventListener("paste", (e) => {
 if (seed) {
   source();
   gridView.mode(true);
-} else sample(document.documentElement.lang === "ko" ? 2 : 0);
+} else
+  sample(
+    location.hash === "#routes"
+      ? 3
+      : document.documentElement.lang === "ko"
+        ? 2
+        : 0,
+  );
 
 $("excel").onclick = () => {
   try {
@@ -1090,3 +1105,31 @@ mountTool({
     draw();
   },
 });
+
+// In-page links share a document. A pasted tool URL must not silently keep
+// running the previous tool or discard an existing draft.
+document.querySelector(".skip").onclick = (event) => {
+  event.preventDefault();
+  const heading = document.querySelector(".source h2");
+  heading.focus();
+  heading.scrollIntoView({ block: "center" });
+};
+if (!JSON.parse($("seed").textContent)) {
+  const initial = location.href;
+  window.addEventListener("hashchange", () => {
+    if (!location.hash.startsWith("#tool=") && location.hash !== "#routes")
+      return;
+    if (
+      fresh ||
+      !$("raw").value ||
+      confirm(
+        tr(
+          "Replace this workspace with the linked tool?",
+          "현재 작업 공간을 링크의 도구로 교체할까요?",
+        ),
+      )
+    )
+      location.reload();
+    else history.replaceState(null, "", initial);
+  });
+}
