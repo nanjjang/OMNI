@@ -2,9 +2,35 @@
 
 [Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
 
+## Check in at two desks
+
+[Try the merge](https://nanjjang.github.io/OMNI/#twodesks) · [Scan a sample pass](https://nanjjang.github.io/OMNI/#arrivals) · [24-second walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrivals-en.mp4) · [Offline example kit](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrival-Kit.zip)
+
+Two volunteers have the same guest list and no Wi-Fi. Each checks in two people. Maya visited both desks. Choose **Merge** in the [example](https://nanjjang.github.io/OMNI/#twodesks) to see three guests, with Maya’s earlier time.
+
+[![A pass for Maya matches the third guest and offers Undo](docs/arrivals.png)](https://nanjjang.github.io/OMNI/#arrivals)
+
+### Replay the actual files
+
+1. Extract the kit, open the **en** folder and launch `Attendance.html` in a browser. Under **Entries**, choose **Open attendance**, select `Desk-B.xlsx` and confirm **Open list**.
+2. Choose **Open image** and select `A-003.png`. Maya has already arrived. The count stays at two.
+3. Choose **Merge** and select `Desk-A.xlsx`. Check both times for A-003 and the proposed result. **Cancel** leaves the current times untouched. **Merge** applies the preview.
+4. Choose **Save Excel** and compare the result with `Both.xlsx`. A-001, A-003 and A-007 have times. The screen shows local time. The workbook stores UTC, so Maya’s **09:15** in Seoul is **00:15 UTC**. [See the mobile review](docs/two-desks.png).
+
+### Use your own guest list
+
+- **Before the event**, prepare one list in the [entry form](https://nanjjang.github.io/OMNI/#checkin) or a QR layout in Print studio. Choose **Attendance** for the selected range. Each guest needs a name and a unique single-line QR value. Save the unmarked attendance file and give the same file to each desk. Check that their clocks agree.
+- **At the door**, use **Open attendance** in the empty form. Start the camera and center one pass, open an image, type its exact QR value or search by name. The camera is optional. Browser permission and a secure context are required for live scanning. A repeat keeps the original time. A code outside the list changes nothing. Fix mistakes with **Undo**. Use **Waiting** to see who is missing.
+- **At handoff**, save a separate Excel file at each desk and transfer the files yourself. **Open list** replaces the working attendance after confirmation. **Merge** combines it with a second copy of the same list. It matches the QR value, name, details and printed code regardless of row order. A mismatch blocks the entire merge. A later check-in cannot replace an earlier one. An undo on one desk cannot erase a time still present on another. Check the preview before accepting.
+- **For a new session**, save first, then use **Reset** to clear times while keeping names and badges. You can immediately undo the reset. To avoid carrying a previous session into a new one, use a fresh copy and keep each session’s files together. Identical lists have no event identifier.
+
+Attendance lives in memory in this tab. Closing the panel keeps it available. Save before closing the tab. Check that your download completed. The attendance workbook contains personal data. It has one sheet and the five headers `QR`, `Name`, `Details`, `Code`, `Arrived (UTC)`. Keep these headers, exact text and timestamps intact. **Save inputs** stores the form entries separately. The shareable form and its QR tool card omit the guest list and check-in times.
+
+Use 1–10,000 guests, QR values up to 256 characters and printed fields up to 512 characters each. A copied pass can be replayed. Match a person’s identity separately if needed. Files do not synchronize in real time.
+
 ## Hand out a form and keep the list
 
-[Open event check-in](https://nanjjang.github.io/OMNI/#checkin) · [Self-contained HTML](https://github.com/nanjjang/OMNI/releases/download/v0.20.0/Event-Check-In.html) · [QR tool card](https://github.com/nanjjang/OMNI/releases/download/v0.20.0/Event-Check-In.omni.png)
+[Open event check-in](https://nanjjang.github.io/OMNI/#checkin) · [Self-contained HTML](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/Event-Check-In.html) · [QR tool card](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/Event-Check-In.omni.png)
 
 Type **Maya Chen**, choose **Design** and press **Add to list**. The first entry gets **A-001**. Click **Show pass** to open the large QR code and save a PNG. Keep typing to add the next person. The number on the new form advances while the previous badge remains visible until you start a new entry.
 
@@ -20,7 +46,7 @@ Type **Maya Chen**, choose **Design** and press **Add to list**. The first entry
 | The next shift | **Save inputs** | An Excel file containing the entered values and numbers. On a fresh copy of the same tool choose **Open inputs** to resume. |
 | A reporting tool | **CSV** or the format selected in table view | The transformed results for the entire list. A search only filters the screen. |
 
-People at two desks should use separate prefixes, for example **A-001** and **B-001**. Each list lives in one browser tab. There is no server collection, cross-device sync or automatic recovery. Editing keeps the code. Removing a row does not free its number in this tab. A reopened workbook can only tell you the highest number still present. A QR code is readable text and cannot prove a person’s identity.
+If two desks are registering new people independently, give them distinct prefixes such as **A-001** and **B-001**. To track arrivals for an existing list, give both desks the same attendance workbook. Each list lives in one browser tab. There is no server collection, cross-device sync or automatic recovery. Editing keeps the code. Removing a row does not free its number in this tab. A reopened workbook can only tell you the highest number still present. A QR code is readable text and cannot prove a person’s identity.
 
 ### Build a form from an existing rule
 
