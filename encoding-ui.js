@@ -42,15 +42,18 @@ function textElement(name, value) {
   node.textContent = value;
   return node;
 }
+let cancelPrevious;
 function promptEncoding(file, bytes, { batch = false, current } = {}) {
   const dialog = $("encodingDialog"),
     choices = $("encodingChoices"),
     apply = $("encodingApply"),
     message = $("encodingStatus");
+  // A close event is queued for a later task. A new file can arrive first.
+  if (dialog.open) return null;
+  cancelPrevious?.();
   const { preview, partial } = sample(bytes);
   const { promise, resolve } = Promise.withResolvers();
-  let selected,
-    result = null;
+  let selected;
   $("encodingFile").textContent = file.name;
   $("encodingAgain").hidden = !batch;
   $("encodingRest").checked = false;
@@ -119,8 +122,10 @@ function promptEncoding(file, bytes, { batch = false, current } = {}) {
     try {
       if (!selected || selected === current) return;
       const decoded = decodeText(bytes, selected);
-      result = { ...decoded, repeat: batch && $("encodingRest").checked };
+      const result = { ...decoded, repeat: batch && $("encodingRest").checked };
       dialog.close();
+      // Deliver the selected source before the next rule can be edited.
+      finish(result);
     } catch {
       message.classList.add("failed");
       message.textContent = tr(
@@ -129,11 +134,16 @@ function promptEncoding(file, bytes, { batch = false, current } = {}) {
       );
     }
   };
-  dialog.onclose = () => {
+  function finish(result) {
+    cancelPrevious = null;
     apply.onclick = dialog.onclose = null;
     choices.replaceChildren();
     $("encodingFile").textContent = "";
     resolve(result);
+  }
+  cancelPrevious = () => finish(null);
+  dialog.onclose = () => {
+    if (!dialog.open) finish(null);
   };
   dialog.showModal();
   choices.scrollTop = 0;
