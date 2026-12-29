@@ -1,0 +1,278 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    580 18px/1.4 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  color: #101e33;
+  background: #e4f0e8;
+}
+main {
+  position: relative;
+  width: 600px;
+  height: 750px;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 630px 450px at 87% 65%,
+      #bcf6de 0%,
+      transparent 89%
+    ),
+    linear-gradient(137deg, #f8fcf8 8%, #ebf6ef 50%, #d1ebe8 96%);
+}
+#weave {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.25;
+  mix-blend-mode: multiply;
+}
+#dots {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#24584b36 0.9px, transparent 1.2px) 0 0/15px 15px;
+  mask-image: linear-gradient(180deg, transparent 18%, black 90%);
+  z-index: -2;
+}
+header,
+footer {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  top: 27px;
+}
+.brand,
+.offline,
+footer strong,
+.stamp {
+  display: flex;
+  align-items: center;
+}
+.brand {
+  gap: 9px;
+  font-size: 26px;
+  letter-spacing: -1.45px;
+  font-weight: 860;
+}
+.brand svg {
+  width: 37px;
+  height: 37px;
+}
+.offline {
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 20px;
+  background: #d9f5e6;
+  color: #0a5849;
+  font-weight: 765;
+  font-size: 15px;
+  letter-spacing: -0.25px;
+}
+.offline svg {
+  height: 19px;
+  width: 19px;
+}
+footer {
+  bottom: 24px;
+  height: 31px;
+  font-size: 15.5px;
+  font-weight: 735;
+  letter-spacing: -0.33px;
+}
+footer strong {
+  gap: 9px;
+}
+footer .rail {
+  height: 6px;
+  border-radius: 3px;
+  background: #193c4e22;
+  display: block;
+  width: 130px;
+  overflow: hidden;
+}
+footer .rail i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  background: #0b6759;
+  border-radius: 5px;
+}
+footer span {
+  color: #31576a;
+}
+section {
+  position: absolute;
+  top: 92px;
+  left: 30px;
+  right: 30px;
+  text-align: center;
+  z-index: 2;
+}
+h1,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 46px;
+  font-weight: 830;
+  line-height: 1.21;
+  letter-spacing: -2px;
+}
+em {
+  font-style: normal;
+  color: #067462;
+}
+p {
+  font-size: 21px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+  color: #37485e;
+  margin-top: 9px;
+}
+:lang(ko) h1 {
+  font-size: 42px;
+  letter-spacing: -2px;
+}
+:lang(ko) p {
+  font-size: 20px;
+  letter-spacing: -0.6px;
+}
+main[data-scene="question"] h1 {
+  font-size: 80px;
+  letter-spacing: -5.5px;
+  font-weight: 850;
+}
+main[data-scene="question"] p {
+  font-size: 22px;
+}
+main[data-scene="question"] section {
+  top: 88px;
+}
+#canvas,
+#canvas img,
+#hints,
+#tip,
+#pulse,
+#beam,
+.hint,
+.tag,
+#end {
+  position: absolute;
+  pointer-events: none;
+}
+#canvas,
+#hints {
+  inset: 0;
+}
+#canvas img {
+  display: block;
+  box-shadow:
+    0 25px 46px -18px #0027333d,
+    0 4px 8px -2px #092c3621;
+  object-fit: fill;
+  border-radius: 17px;
+  outline: 1px solid #0c384c0f;
+}
+#canvas img.stub {
+  box-shadow:
+    0 24px 43px -12px #00354261,
+    0 2px 10px #012a2b14;
+  border-radius: 12px;
+}
+#canvas img.actions {
+  outline: 8px solid white;
+  border-radius: 8px;
+}
+#canvas img.list {
+  outline: 1px solid #1036341f;
+  border-bottom: 18px solid white;
+}
+.tag {
+  padding: 7px 18px;
+  border: 1px solid #174f4d26;
+  border-radius: 39px;
+  background: white;
+  color: #062e36;
+  font:
+    710 17px/1.4 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  box-shadow: 0 5px 18px #00272515;
+  letter-spacing: -0.4px;
+  text-align: center;
+}
+.tag i {
+  font-style: normal;
+  font-weight: 790;
+  color: #087560;
+}
+.hint {
+  border: 2.5px solid #0fa984;
+  background: #28fec211;
+  border-radius: 10px;
+  box-shadow: 0 1px 11px #39e5b434;
+}
+#beam {
+  height: 3px;
+  background: #b4ffe3;
+  border-radius: 7px;
+  box-shadow:
+    0 0 1px 1px #0b6a5d,
+    0 1px 22px 5px #0fee9a;
+}
+#tip {
+  width: 31px;
+  height: 39px;
+  filter: drop-shadow(0 2px 2px #0b253a48);
+}
+#pulse {
+  width: 66px;
+  height: 66px;
+  border: 2.5px solid #5844fc;
+  border-radius: 50%;
+  background: #7662f336;
+}
+#end {
+  top: 444px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#end .brand {
+  font-size: 50px;
+  letter-spacing: -2.9px;
+  gap: 12px;
+}
+#end .brand svg {
+  width: 66px;
+  height: 66px;
+}
+#end strong {
+  font-size: 27px;
+  letter-spacing: -1px;
+  color: #14293b;
+  margin: 8px 0 21px;
+}
+#end .link {
+  color: white;
+  padding: 12px 24px;
+  background: #073c40;
+  font:
+    620 19.5px/1.5 "JetBrains Mono",
+    monospace;
+  border-radius: 14px;
+  letter-spacing: -0.7px;
+}
