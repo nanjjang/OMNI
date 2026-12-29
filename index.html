@@ -20,7 +20,11 @@
   <div class="flow" aria-hidden="true">@wave</div>
   <div class="liveTop"><div class="liveLabel"><i></i><small>Live preview</small><span> / </span><b id="liveColumn" dir="auto"></b></div>
    <div class="livePager"><button id="livePrevious" aria-label="Previous row" title="Previous row">@icon(ChevronLeft)</button><span id="liveCount"></span><button id="liveNext" aria-label="Next row" title="Next row">@icon(ChevronRight)</button></div></div>
-  <div id="liveValue" class="traceStrip"></div>
+  <div id="liveMap">
+   <div id="liveInputs" class="traceStrip" hidden></div>
+   <svg id="liveWires" aria-hidden="true"></svg>
+   <div id="liveValue" class="traceStrip"></div>
+  </div>
   <div class="liveBottom"><small id="liveHint"></small><button id="liveEdit">@icon(PencilLine)Edit visually</button></div>
 </section>
 <div class="actions"><button id="load">@icon(FolderOpen)Open recipe</button><button id="save">@icon(Bookmark)Save recipe</button><button class="dark" id="pack">@icon(Box)Export mini app</button></div></section>

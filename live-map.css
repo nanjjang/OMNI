@@ -1,0 +1,200 @@
+/* A live projection of the selected row. Colour is redundant with text,
+   geometry and field names. Long outputs keep their original wrapping. */
+#liveMap {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  container-type: inline-size;
+}
+#liveInputs {
+  display: grid;
+  grid-template-columns: repeat(var(--sources), minmax(0, 1fr));
+  gap: clamp(6px, 2cqi, 16px);
+  padding: 2px 0;
+  margin: 0 auto 8px;
+  width: min(100%, calc(202px * var(--sources)));
+  min-height: 0;
+  overflow: visible;
+}
+#livePane .mapCell {
+  padding: 7px 12px 8px;
+  min-width: 0;
+  border-radius: 10px;
+  display: grid;
+  gap: 2px;
+  text-align: start;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid color-mix(in srgb, var(--token) 27%, #18203a);
+  background: color-mix(in srgb, var(--token) 6%, #12182e);
+  position: relative;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+#livePane .mapCell:is(:hover, :focus-visible, .related) {
+  background: color-mix(in srgb, var(--token) 15%, #141c31);
+  border-color: var(--token);
+}
+#livePane .mapCell span,
+#livePane .mapCell bdi {
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+#livePane .mapCell span {
+  color: var(--token);
+  font-size: 0.74rem;
+  line-height: 1.28;
+  font-weight: 670;
+}
+#livePane .mapCell bdi {
+  font: 560 0.93rem/1.37 var(--mono);
+  color: #f6f7ff;
+  letter-spacing: -0.035em;
+}
+#liveWires {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 1;
+}
+#liveMap.wired #liveInputs {
+  margin-bottom: 34px;
+}
+#liveMap .under {
+  stroke: #131931;
+  stroke-width: 5;
+}
+#liveMap .thread {
+  stroke-width: 1.65;
+  opacity: 0.85;
+}
+#liveMap .related .thread {
+  stroke-width: 2.6;
+  opacity: 1;
+}
+#liveWires g {
+  transition: opacity 0.16s ease;
+}
+#liveWires:has(.related) g:not(.related) {
+  opacity: 0.25;
+}
+#liveMap #liveValue {
+  justify-content: safe center;
+}
+#liveMap #liveInputs[hidden] ~ #liveValue {
+  justify-content: flex-start;
+}
+#livePane {
+  gap: 12px;
+  padding: 15px 22px 16px;
+  border-radius: 20px;
+}
+#livePane .flow {
+  width: 61%;
+  opacity: 0.3;
+}
+#livePane .liveTop {
+  gap: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #liveMap .related .thread {
+    animation: conduct 0.36s ease-out;
+  }
+  @keyframes conduct {
+    from {
+      stroke-width: 3.8;
+      filter: drop-shadow(0 0 5px currentColor);
+    }
+    to {
+      stroke-width: 2.6;
+      filter: none;
+    }
+  }
+}
+@media (max-width: 620px) {
+  #livePane {
+    padding: 11px 14px 13px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+  #livePane .liveBottom small {
+    font-size: 0.76rem;
+  }
+}
+@container (width<460px) {
+  #livePane .mapCell {
+    padding: 6px 7px 7px;
+    gap: 1px;
+  }
+  #livePane .mapCell bdi {
+    font-size: 0.8rem;
+  }
+  #livePane .mapCell span {
+    font-size: 0.69rem;
+  }
+  #liveMap.wired #liveInputs {
+    margin-bottom: 23px;
+  }
+}
+@container (width<444px) {
+  #liveMap #liveValue {
+    gap: 3px 2.5px;
+  }
+
+  #liveInputs {
+    grid-template-columns: repeat(
+      var(--sources),
+      minmax(calc(70% / var(--sources)), auto)
+    );
+    gap: 5px;
+  }
+  #livePane .mapCell {
+    padding-inline: 5px;
+    border-radius: 7px;
+  }
+  #livePane .mapCell bdi {
+    font-size: 0.76rem;
+  }
+  #livePane .tracePiece {
+    padding: 5px 5px;
+    min-width: 18px;
+    min-height: 34px;
+  }
+  #livePane .tracePiece.literal {
+    min-width: 6px;
+    padding-inline: 0;
+  }
+  #livePane .tracePiece .tracePieceText {
+    font-size: 0.84rem;
+  }
+}
+
+/* A wrapped strip keeps its labels even on a monochrome display. Absolute
+   positioning preserves widths so the wrap decision cannot oscillate. */
+#liveMap:not(.wired) #liveValue {
+  max-height: 146px;
+}
+#liveMap:not(.wired) #liveValue .tracePiece[data-origin] {
+  position: relative;
+  padding-top: 21px;
+}
+#liveMap:not(.wired) #liveValue .tracePiece[data-origin]::before {
+  position: absolute;
+  content: attr(data-origin);
+  text-align: center;
+  inset: 3px 2px auto;
+  font:
+    650 0.69rem/1.4 Manrope,
+    "Malgun Gothic",
+    sans-serif;
+  color: #e0e7ff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+  letter-spacing: normal;
+}

@@ -87,6 +87,7 @@ export function showSegments(
       (error ? " traceMissing" : "");
     item.dataset.part = index;
     if (field != null) item.dataset.field = field;
+    if (compact && !fixed) item.dataset.origin = short(label, 72);
     if (!compact) item.setAttribute("aria-pressed", String(index === selected));
     item.title = label + " · " + (error ? display : short(value, 400));
     item.setAttribute(

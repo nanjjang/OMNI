@@ -104,7 +104,7 @@ export function highlightFields() {
     for (const n of active) n.classList.remove("related");
     active = [];
   }
-  document.addEventListener("pointerover", (e) => {
+  function highlight(e) {
     const token = e.target.closest("[data-field]");
     reset();
     if (!token) return;
@@ -112,7 +112,10 @@ export function highlightFields() {
       '[data-field="' + token.dataset.field + '"]',
     );
     for (const n of active) n.classList.add("related");
-  });
+  }
+  document.addEventListener("pointerover", highlight);
+  document.addEventListener("focusin", highlight);
+  document.addEventListener("focusout", reset);
   document.addEventListener("pointerout", (e) => {
     if (e.target.closest("[data-field]")) reset();
   });

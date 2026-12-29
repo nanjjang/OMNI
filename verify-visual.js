@@ -33,7 +33,95 @@ async function audit(p) {
     [],
   );
 }
+// A disconnected wire or a wrong field after resizing would lead the user
+// to edit the wrong record. Match the rendered positions, not just IDs.
+async function traceLinks(page, expected) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+    );
+  });
+  const links = await page.evaluate(() => {
+    const center = (r) => r.left + r.width / 2;
+    const anchors = [...document.querySelectorAll("#liveInputs button")];
+    const results = [...document.querySelectorAll("#liveValue [data-field]")];
+    function meet(list, x, y, edge) {
+      const node = list.find((el) => {
+        const box = el.getBoundingClientRect();
+        return Math.abs(center(box) - x) < 1.5 && Math.abs(box[edge] - y) < 1.5;
+      });
+      return node ? node.querySelector("bdi").textContent : "DISCONNECTED";
+    }
+    return [...document.querySelectorAll("#liveWires path.thread")].map(
+      (path) => {
+        const matrix = path.getScreenCTM();
+        const a = path.getPointAtLength(0).matrixTransform(matrix);
+        const b = path
+          .getPointAtLength(path.getTotalLength())
+          .matrixTransform(matrix);
+        return [
+          meet(anchors, a.x, a.y, "bottom"),
+          meet(results, b.x, b.y, "top"),
+        ];
+      },
+    );
+  });
+  assert.deepEqual(links, expected);
+}
 try {
+  const home = await screen("en-US", 1350, 930, "light");
+  await home.goto(base);
+  await traceLinks(home, [
+    ["D-042", "D-042"],
+    ["Maya Chen", "Maya Chen"],
+    ["Design", "DESIGN"],
+  ]);
+  // The projection reorders fields and repeats Code. Editing the Team
+  // from the diagram must keep both uses of the code and the other rows.
+  await home.fill("#rule", "{{Code}} / {{Team|upper}} / {{Code}}");
+  await home.click("#liveNext");
+  await home.setViewportSize({ width: 810, height: 940 });
+  await traceLinks(home, [
+    ["R-018", "R-018"],
+    ["Research", "RESEARCH"],
+    ["R-018", "R-018"],
+  ]);
+  await home
+    .locator("#liveInputs button")
+    .filter({ hasText: "Research" })
+    .press("Enter");
+  assert.equal(
+    await home.evaluate(() => document.activeElement.value),
+    "Research",
+  );
+  await home.keyboard.insertText("Film, 서울");
+  await home.click("#recordSave");
+  await traceLinks(home, [
+    ["R-018", "R-018"],
+    ["Film, 서울", "FILM, 서울"],
+    ["R-018", "R-018"],
+  ]);
+  assert.deepEqual((await home.innerText("#out")).split("\n").slice(0, 2), [
+    "D-042 / DESIGN / D-042",
+    "R-018 / FILM, 서울 / R-018",
+  ]);
+  await home.fill(
+    "#rule",
+    "{{Team}} · " + "long fixed description ".repeat(3) + " · {{Name}}",
+  );
+  await home.setViewportSize({ width: 320, height: 792 });
+  await traceLinks(home, []);
+  assert.equal(
+    await home
+      .locator("#liveValue [data-field]")
+      .last()
+      .evaluate((el) => getComputedStyle(el, "::before").content),
+    '"Name"',
+  );
+  await home.context().close();
   const p = await screen("en-US", 1440, 965, "light");
   await p.goto(base + "#trace");
   await p.evaluate(() => document.fonts.ready);

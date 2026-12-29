@@ -71,7 +71,8 @@ writeFileSync(
         text("entry.css") +
         text("pass.css") +
         text("door.css") +
-        text("guide.css"),
+        text("guide.css") +
+        text("live-map.css"),
     )
     .replace(
       "/*APP*/",

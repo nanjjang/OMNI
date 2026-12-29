@@ -288,7 +288,24 @@ const visual = visualEditor({
     row,
     spec,
     valid: result !== null,
+    sourceWidth: baseTable?.keys.length ?? 0,
   }),
+  editCell(index) {
+    if (!table || !baseTable) return;
+    if (index >= baseTable.keys.length) {
+      linker.open();
+      return;
+    }
+    editRecord(() => {
+      const button = $("liveInputs").querySelector(
+        '[data-field="' + index + '"]',
+      );
+      (button || $("liveEdit")).focus({ preventScroll: true });
+    });
+    const field = $("recordFields").querySelectorAll("textarea")[index];
+    field.focus();
+    field.select();
+  },
   navigate: (delta) => {
     if (!table || row + delta < 0 || row + delta >= table.rows.length) return;
     row += delta;

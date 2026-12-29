@@ -1,3 +1,4 @@
+import { liveMap } from "./live-map.js";
 import {
   splitRule,
   segmentText,
@@ -36,7 +37,8 @@ function showSelected(button, focus) {
   if (focus) button.focus({ preventScroll: true });
 }
 
-export function visualEditor({ get, apply, navigate }) {
+export function visualEditor({ get, apply, navigate, editCell }) {
+  const map = liveMap({ editCell });
   let state;
   const dialog = $("visual"),
     editor = $("traceSource"),
@@ -362,7 +364,8 @@ export function visualEditor({ get, apply, navigate }) {
   });
 
   function refresh() {
-    const { table, columns, active, row, valid } = get();
+    const { table, columns, active, row, valid, sourceWidth } = get();
+    map.clear();
     const pane = $("liveValue");
     const edit = $("liveEdit");
     const hint = $("liveHint");
@@ -399,10 +402,11 @@ export function visualEditor({ get, apply, navigate }) {
         );
       const values = segmentValues(parts, table, row);
       showSegments(pane, values, -1, (i) => open(active, row, i), true);
+      map.display(values, sourceWidth);
       pane.scrollLeft = 0;
       hint.textContent = tr(
-        "Select a part to trace or change it.",
-        "결과를 눌러 출처를 보고 바꿔보세요.",
+        "Select a value to edit it.",
+        "값을 눌러 바로 편집하세요.",
       );
     } catch (error) {
       pane.textContent = narrow($("example").value || column.name, 100);
