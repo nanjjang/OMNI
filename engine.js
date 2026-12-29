@@ -1,4 +1,10 @@
 import Papa from "papaparse";
+import {
+  operation,
+  MissingPart,
+  candidates as transforms,
+} from "./operations.js";
+export { ops } from "./operations.js";
 const fail = (m) => {
   throw Error(m);
 };
@@ -66,24 +72,6 @@ export function read(raw) {
     );
   return { keys, rows };
 }
-export const ops = {
-  raw: (s) => s,
-  upper: (s) => s.toUpperCase(),
-  lower: (s) => s.toLowerCase(),
-  trim: (s) => s.trim(),
-  slug: (s) =>
-    s
-      .toLowerCase()
-      .trim()
-      .replace(/[^\p{L}\p{N}]+/gu, "-")
-      .replace(/^-|-$/g, ""),
-  url: (s) => encodeURIComponent(s),
-  digits: (s) => s.replace(/\D/g, ""),
-  domain: (s) => (s.includes("@") ? s.split("@").at(-1) : ""),
-  user: (s) => (s.includes("@") ? s.split("@")[0] : ""),
-  first: (s) => s.trim().split(/\s+/)[0],
-  last: (s) => s.trim().split(/\s+/).at(-1),
-};
 export function learn({ keys, rows }, example, index = 0) {
   if (example.length > 8192 || keys.length > 500)
     return {
@@ -95,7 +83,7 @@ export function learn({ keys, rows }, example, index = 0) {
     };
   const choices = new Map();
   rows[index].forEach((s, i) => {
-    for (const [op, f] of Object.entries(ops)) {
+    for (const [op, f] of transforms) {
       const value = f(s);
       if (!value || value.length < 2 || !example.includes(value)) continue;
       const ref = "{{" + keys[i] + (op === "raw" ? "" : "|" + op) + "}}";
@@ -143,26 +131,30 @@ function compile(keys, template, count, budget) {
   let cursor = 0;
   for (const match of template.matchAll(pattern)) {
     const [token, expr] = match;
-    budget.substitutions -= count;
+    const [key, ...names] = expr.split("|");
+    budget.substitutions -= count * Math.max(1, names.length);
     if (budget.substitutions < 0)
       fail(
         "Rule needs more than eight million field substitutions. Split the table.",
       );
-    const [key, op = "raw", extra] = expr.split("|");
     const i = keys.indexOf(key);
-    if (i < 0 || !Object.hasOwn(ops, op) || extra !== undefined)
-      fail("Unknown field or operation in " + token);
+    if (i < 0) fail("Unknown field or operation in " + token);
     const prefix = template.slice(cursor, match.index);
-    const operation = ops[op];
-    parts.push({ prefix, operation, i });
+    parts.push({ prefix, operation: operation(names), i });
     cursor = match.index + token.length;
   }
   const suffix = template.slice(cursor);
   if (!parts.length) return () => suffix;
-  return (row) => {
+  return (row, index = 0) => {
     let out = "";
     for (const part of parts) {
-      const value = part.operation(row[part.i]);
+      let value;
+      try {
+        value = part.operation(row[part.i]);
+      } catch (e) {
+        if (e instanceof MissingPart) e.identify(keys[part.i], index + 1);
+        throw e;
+      }
       charge(value.length);
       out += part.prefix + value;
     }
@@ -198,12 +190,12 @@ export function projection(table, spec) {
   );
   return {
     keys: spec.map((c) => c.name),
-    transform: (row) => cols.map((column) => column(row)),
+    transform: (row, index) => cols.map((column) => column(row, index)),
   };
 }
-export function project(table, spec) {
+export function project(table, spec, offset = 0) {
   const { keys, transform } = projection(table, spec);
-  return { keys, rows: table.rows.map(transform) };
+  return { keys, rows: table.rows.map((row, i) => transform(row, offset + i)) };
 }
 export function output({ keys, rows }, fmt, offset = 0, total = rows.length) {
   const first = offset === 0,
@@ -303,7 +295,7 @@ export function solve({ keys, rows }, points) {
   const candidates = [];
   keys.forEach((key, i) => {
     const seen = new Set();
-    for (const [op, f] of Object.entries(ops)) {
+    for (const [op, f] of transforms) {
       const parts = indices.map((n) => f(rows[n][i]));
       const id = JSON.stringify(parts);
       if (

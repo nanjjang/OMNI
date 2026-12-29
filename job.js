@@ -2,6 +2,20 @@ import { cooperate } from "./steps.js";
 import { tr } from "./locale.js";
 const $ = (id) => document.getElementById(id);
 
+export function jobMessage(error) {
+  if (error.record && error.field && error.step)
+    return tr(
+      error.message,
+      error.record +
+        "행 · " +
+        error.field +
+        " 열에서 선택한 부분을 찾을 수 없습니다 (" +
+        error.step +
+        ").",
+    );
+  return error.message;
+}
+
 // Only interrupt the workspace when work spans browser tasks. While open,
 // the native modal keeps the source stable and gives Esc to this job.
 export async function runJob(title, total, steps, onError) {
@@ -33,7 +47,7 @@ export async function runJob(title, total, steps, onError) {
         tr(" records", "행");
     });
   } catch (error) {
-    if (!controller.signal.aborted) onError(error.message);
+    if (!controller.signal.aborted) onError(jobMessage(error), error);
     return null;
   } finally {
     if (dialog.open) dialog.close();

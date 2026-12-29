@@ -1,13 +1,18 @@
-import { ops } from "./engine.js";
+import { operation } from "./operations.js";
 
 // Find a record that actually distinguishes the competing fields. Prefer
 // distinct nonempty values and preserve row order when scores are tied.
 export function contrast(table, conflict, pinned = {}, current = -1) {
   const fields = conflict.refs.map((ref) => {
-    const [name, op = "raw"] = ref.slice(2, -2).split("|");
-    return { name, op, index: table.keys.indexOf(name) };
+    const [name, ...steps] = ref.slice(2, -2).split("|");
+    return {
+      name,
+      op: steps.join(" → ") || "raw",
+      apply: operation(steps),
+      index: table.keys.indexOf(name),
+    };
   });
-  if (fields.some((f) => f.index < 0 || !Object.hasOwn(ops, f.op))) return null;
+  if (fields.some((f) => f.index < 0)) return null;
   const limit = Math.min(12000, Math.max(1, Math.floor(50000 / fields.length)));
   const n = table.rows.length;
   let best = null;
@@ -21,7 +26,7 @@ export function contrast(table, conflict, pinned = {}, current = -1) {
     const index = (current + step) % n;
     if (index === current || Object.hasOwn(pinned, index)) continue;
     const row = table.rows[index];
-    const values = fields.map((f) => ops[f.op](row[f.index]));
+    const values = fields.map((f) => f.apply(row[f.index]));
     const distinct = new Set(values).size;
     if (distinct < 2) continue;
     const score = distinct * 2 + (values.every(Boolean) ? 1 : 0);

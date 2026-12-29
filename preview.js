@@ -1,4 +1,4 @@
-import { ops } from "./engine.js";
+import { operation } from "./operations.js";
 import { tr } from "./locale.js";
 export function paintOutput(
   host,
@@ -44,8 +44,13 @@ export function paintOutput(
   const parts = spec.map((c) =>
     c.template.split(/(\{\{[^{}]+\}\})/g).map((v, i) => {
       if (i % 2 === 0) return v;
-      const [key, op = "raw"] = v.slice(2, -2).split("|");
-      return { index: keys.get(key), key, op };
+      const [key, ...steps] = v.slice(2, -2).split("|");
+      return {
+        index: keys.get(key),
+        key,
+        op: steps.join(" → ") || "raw",
+        apply: operation(steps),
+      };
     }),
   );
   source.rows.forEach((row, i) => {
@@ -64,7 +69,7 @@ export function paintOutput(
         span.style.setProperty("--tone", String(piece.index % 5));
         span.className = "token tone" + (piece.index % 5);
         span.title = piece.key + " · " + piece.op;
-        span.textContent = ops[piece.op](row[piece.index]);
+        span.textContent = piece.apply(row[piece.index]);
         line.append(span);
       }
     });

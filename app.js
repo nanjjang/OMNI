@@ -19,7 +19,8 @@ import { sheet } from "./grid.js";
 import { studio } from "./studio.js";
 import { inspector } from "./inspector.js";
 import { textSteps } from "./steps.js";
-import { runJob } from "./job.js";
+import { piecePicker } from "./piece-ui.js";
+import { runJob, jobMessage } from "./job.js";
 import { initLocale, tr } from "./locale.js";
 import { convertFiles } from "./batch.js";
 import { workbookSteps } from "./xlsx.js";
@@ -203,7 +204,7 @@ function draw() {
       keys: table.keys,
       rows: table.rows.slice(offset, offset + 150),
     };
-    const data = project(slice, rules());
+    const data = project(slice, rules(), offset);
     result = output(data, $("format").value);
     $("summary").textContent =
       table.rows.length +
@@ -225,8 +226,9 @@ function draw() {
       !$("raw").value.trim() && document.body.classList.contains("runner");
     $("out").textContent = empty
       ? tr("Your result will appear here.", "결과가 여기에 표시됩니다.")
-      : e.message;
+      : jobMessage(e);
     $("out").className = empty ? "waiting" : "error";
+    if (!empty) offerCorrection(e);
     $("summary").textContent = empty ? "" : tr("Review input", "입력 확인");
   }
   for (const id of [
@@ -351,6 +353,7 @@ function source() {
   $("prev").disabled = !table || !row;
   $("next").disabled = !table || row >= table.rows.length - 1;
   $("all").disabled = !table;
+  $("pieceOpen").disabled = !table;
   $("compare").disabled = !table;
   $("editRow").disabled = !table;
   $("example").disabled = !table;
@@ -488,6 +491,7 @@ $("demo").onchange = () => {
       ))
   ) {
     if ($("demo").value === "badges") badgeDemo();
+    else if ($("demo").value === "pieces") piecesDemo();
     else sample($("demo").selectedIndex - 1);
   }
   $("demo").selectedIndex = 0;
@@ -517,9 +521,23 @@ $("save").onclick = () => {
     return;
   download(recipe(), "recipe.json");
 };
-function showError(message) {
+function offerCorrection(error) {
+  if (!error?.record || !table || error.record > table.rows.length) return;
+  const edit = button(tr("Edit row ", "행 편집 ") + error.record, () => {
+    row = error.record - 1;
+    source();
+    gridView.mode(false);
+    editRecord();
+    const field = table.keys.indexOf(error.field);
+    if (field >= 0)
+      $("recordFields").querySelectorAll("textarea")[field].focus();
+  });
+  $("out").append(edit);
+}
+function showError(message, error) {
   $("out").textContent = message;
   $("out").className = "error";
+  offerCorrection(error);
   $("summary").textContent = tr("Review input", "입력 확인");
   $("out").focus();
 }
@@ -724,9 +742,10 @@ const gridView = sheet({
       return project(
         { keys: table.keys, rows: table.rows.slice(offset, offset + size) },
         rules(),
+        offset,
       );
     } catch (e) {
-      showError(e.message);
+      showError(jobMessage(e), e);
       return null;
     }
   },
@@ -1146,6 +1165,63 @@ mountTool({
   },
 });
 
+const pieceStudio = piecePicker({
+  get: () => ({
+    table,
+    row,
+    empty: !col().template,
+    unresolved: !!col().warnings?.length,
+  }),
+  plan: (ref, key, mode) => {
+    let name = col().name,
+      template = ref;
+    if (mode === "new") {
+      const base = key + tr(" part", " 추출");
+      name = base;
+      let i = 2;
+      while (spec.some((c) => c.name === name)) name = base + " " + i++;
+    }
+    if (mode === "insert") {
+      const el = $("rule");
+      template =
+        el.value.slice(0, el.selectionStart) +
+        ref +
+        el.value.slice(el.selectionEnd);
+    }
+    return { column: { name, template }, mode };
+  },
+  apply: ({ column, mode }) => {
+    remember();
+    fresh = false;
+    if (mode === "new") active = spec.push(column) - 1;
+    else spec[active] = column;
+    sync();
+    $("rule").focus({ preventScroll: true });
+    $("rule").scrollIntoView({ block: "nearest" });
+  },
+  reveal: (position) => {
+    row = position;
+    source();
+    gridView.mode(false);
+    $("sheet").focus({ preventScroll: true });
+    $("sheet").scrollIntoView({ block: "center" });
+  },
+});
+function piecesDemo() {
+  newSource();
+  fresh = false;
+  input = null;
+  row = active = 0;
+  $("book").textContent = "";
+  $("raw").value =
+    "SKU,Item\nKR-0042-NAVY,Day bag\nJP-10527-WHITE,Shelf\nUK-816-ICE-XL,Shoe\nBR-03064-INK,Print\nFR-225-OAK,Seat";
+  spec = [{ name: tr("Code", "상품 번호"), template: "" }];
+  $("format").value = "txt";
+  source();
+  gridView.mode(false);
+  pieceStudio.open({ column: 0, from: 3, to: 7 });
+}
+if (!seed && location.hash === "#pieces") piecesDemo();
 function badgeDemo() {
   sample(0);
   $("raw").value +=
@@ -1183,6 +1259,7 @@ if (!JSON.parse($("seed").textContent)) {
     if (
       !location.hash.startsWith("#tool=") &&
       location.hash !== "#routes" &&
+      location.hash !== "#pieces" &&
       location.hash !== "#badges"
     )
       return;

@@ -9,7 +9,9 @@ export function* blocks(table, spec) {
   let offset = 0;
   do {
     const slice = table.rows.slice(offset, offset + stride);
-    const rows = transform ? slice.map(transform) : slice;
+    const rows = transform
+      ? slice.map((row, i) => transform(row, offset + i))
+      : slice;
     yield { keys, rows, offset, total };
     offset += stride;
   } while (offset < total);

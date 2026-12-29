@@ -8,7 +8,7 @@ import {
 import { card, fit, newSheet, sheetFile } from "./label-paper.js";
 import { project, projection } from "./engine.js";
 import { tr } from "./locale.js";
-import { runJob } from "./job.js";
+import { runJob, jobMessage } from "./job.js";
 const $ = (id) => document.getElementById(id);
 const controls = (slot) => $("card" + slot[0].toUpperCase() + slot.slice(1));
 const maxCards = 500;
@@ -261,6 +261,7 @@ export function labelStudio({ get, download }) {
         const one = project(
           { keys: source.keys, rows: [source.rows[current]] },
           columns,
+          current,
         );
         const node = card(layout, keys, one.rows[0]);
         $("proofCard").append(node);
@@ -276,7 +277,10 @@ export function labelStudio({ get, download }) {
           ),
         );
       } catch (error) {
-        report(rowError(current, error.message), true);
+        report(
+          error.record ? jobMessage(error) : rowError(current, error.message),
+          true,
+        );
       }
     } catch (error) {
       report(error.message, true);
@@ -294,7 +298,9 @@ export function labelStudio({ get, download }) {
     let page;
     for (let start = first; start < end; start += 6) {
       const part = {
-        rows: source.rows.slice(start, Math.min(start + 6, end)).map(transform),
+        rows: source.rows
+          .slice(start, Math.min(start + 6, end))
+          .map((row, i) => transform(row, start + i)),
       };
       const group = [];
       for (const [i, row] of part.rows.entries()) {
@@ -334,9 +340,10 @@ export function labelStudio({ get, download }) {
         tr("Checking print sheets", "인쇄물 확인 중"),
         selected.count,
         prepare(layout, selected),
-        (message) => {
+        (message, error) => {
+          if (error.record) current = error.record - 1;
           refresh();
-          report(rowError(current, message), true);
+          report(error.record ? message : rowError(current, message), true);
         },
       );
       if (!ready || !dialog.open) {

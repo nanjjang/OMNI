@@ -101,6 +101,7 @@ export function studio({ button, compatible, apply }) {
     const ids = [
       "open",
       "extract",
+      "pieceOpen",
       "compare",
       "rawView",
       "recipes",

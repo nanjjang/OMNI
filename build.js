@@ -39,7 +39,10 @@ writeFileSync(
   decorate(text("index.html"))
     .replace("/*FONTS*/", () => fonts() + "\n/*\n" + text("NOTICE") + "\n*/")
     .replace("/*LABELS*/", () => text("label-sheet.css"))
-    .replace("/*STYLE*/", () => text("style.css") + text("label-ui.css"))
+    .replace(
+      "/*STYLE*/",
+      () => text("style.css") + text("label-ui.css") + text("piece.css"),
+    )
     .replace(
       "/*APP*/",
       () => js + "\n/*\n" + text("LICENSE") + "\n" + text("NOTICE") + "\n*/",
