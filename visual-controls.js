@@ -27,6 +27,26 @@ const kinds = [
   ["slug", "URL slug", "주소용 문구"],
   ["url", "URL encode", "URL 인코딩"],
 ];
+export function stepName(step) {
+  const [kind, a, ...args] = step.split(":");
+  const b = args.join(":");
+  const entry = kinds.find((k) => k[0] === kind);
+  const title = entry ? tr(entry[1], entry[2]) : kind;
+  if (kind === "part") {
+    const separator = decodeURIComponent(b);
+    return (
+      tr("Part " + a + " · split on ", "부분 " + a + " · 구분자 ") +
+      (separator === " "
+        ? tr("space", "공백")
+        : separator === "\t"
+          ? tr("tab", "탭")
+          : separator)
+    );
+  }
+  if (kind === "take")
+    return title + " · " + a + "–" + (Number(a) + Number(b) - 1);
+  return title + (a ? " · " + a : "");
+}
 export function setPager(prefix, at, total) {
   $(prefix + "Count").textContent = total
     ? (at + 1).toLocaleString() + " / " + total.toLocaleString()
@@ -88,8 +108,7 @@ export function showSegments(
   return buttons;
 }
 
-export function original(value, steps) {
-  const host = $("traceOrigin");
+export function original(value, steps, host = $("traceOrigin")) {
   host.replaceChildren();
   if (value === undefined || value === "") {
     host.textContent = tr("Empty value", "빈 값");

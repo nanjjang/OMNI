@@ -1,3 +1,5 @@
+import { resultView } from "./results-ui.js";
+import { valueViewer } from "./value-ui.js";
 import { linkedStudio, lookupIssue } from "./lookup-ui.js";
 import {
   lookupWarning,
@@ -218,8 +220,10 @@ function linkFields(before, after, append) {
 }
 const linker = linkedStudio({
   download,
+  resultTarget: () => results.anchor(),
   get: () => ({
     left: baseTable,
+    row,
     lookup,
     directory,
     plan: linked?.plan,
@@ -283,6 +287,58 @@ const visual = visualEditor({
     $("liveEdit").focus({ preventScroll: true });
     $("livePane").scrollIntoView({ block: "nearest" });
   },
+});
+const values = valueViewer({
+  get: (record, index) => {
+    if (result == null || !table?.rows[record]) return null;
+    const columns = rules();
+    if (!columns[index]) return null;
+    const value = project(
+      { keys: table.keys, rows: [table.rows[record]] },
+      [columns[index]],
+      record,
+    ).rows[0][0];
+    return {
+      table,
+      columns,
+      value,
+      linked,
+      sourceName: sourceBook()?.sheet,
+      reference: directory?.name,
+    };
+  },
+  navigate: (r, c) => results.go(r, c),
+  sourceRow: (record, index) => {
+    if (row !== record) {
+      row = record;
+      source();
+    }
+    gridView.mode(false);
+    const sheet = $("sheet");
+    sheet.focus({ preventScroll: true });
+    const cell = Number.isInteger(index)
+      ? sheet.querySelector('tr.selected td[data-field="' + index + '"]')
+      : null;
+    if (cell) {
+      const rect = cell.getBoundingClientRect(),
+        box = sheet.getBoundingClientRect();
+      if (rect.right > box.right || rect.left < box.left + 38)
+        sheet.scrollLeft += rect.left - box.left - 55;
+      cell.classList.add("fromResult");
+    }
+    sheet.scrollIntoView({ block: "center" });
+  },
+  edit: (c, r, i) => visual.open(c, r, i),
+  openLink: () => linker.open(),
+  returnFocus: () => results.focus(),
+});
+const results = resultView({
+  select: (record) => {
+    row = record;
+    source();
+  },
+  inspect: (r, c) => values.show(r, c),
+  onError: showError,
 });
 const copies = workbookStudio({
   get: () => ({
@@ -352,7 +408,7 @@ const matcher = headerEditor({
     spec = next;
     sync();
     refreshTool?.();
-    $("out").focus();
+    results.focus();
   },
 });
 $("restoreNames").onclick = () => {
@@ -439,7 +495,17 @@ function draw() {
       row,
       table.rows.length,
     );
+    results.update({
+      table,
+      columns: rules(),
+      row,
+      format: $("format").value,
+      data,
+      offset,
+    });
   } catch (e) {
+    result = null;
+    results.clear();
     const empty =
       !$("raw").value.trim() && document.body.classList.contains("runner");
     $("out").textContent = empty
@@ -714,6 +780,7 @@ function sample(i) {
 }
 const sampleLaunchers = {
   shifts: shiftsDemo,
+  origin: () => dispatchDemo("origin"),
   pickup: () => dispatchDemo(true),
   trace: traceDemo,
   dispatch: dispatchDemo,
@@ -830,18 +897,29 @@ $("save").onclick = () => {
 };
 function offerCorrection(error) {
   if (!error?.record || !table || error.record > table.rows.length) return;
-  const edit = button(tr("Edit row ", "행 편집 ") + error.record, () => {
-    row = error.record - 1;
-    source();
-    gridView.mode(false);
-    editRecord();
-    const field = table.keys.indexOf(error.field);
-    if (field >= 0)
-      $("recordFields").querySelectorAll("textarea")[field].focus();
-  });
+  const field = table.keys.indexOf(error.field);
+  const reference = !!linked && field >= baseTable.keys.length;
+  const edit = button(
+    (reference
+      ? tr("Review reference · row ", "참조 표 확인 · 행 ")
+      : tr("Edit row ", "행 편집 ")) + error.record,
+    () => {
+      row = error.record - 1;
+      source();
+      gridView.mode(false);
+      if (reference) {
+        linker.open();
+        return;
+      }
+      editRecord();
+      if (field >= 0)
+        $("recordFields").querySelectorAll("textarea")[field].focus();
+    },
+  );
   $("out").append(edit);
 }
 function showError(message, error) {
+  results.clear();
   $("out").textContent = message;
   $("out").className = "error";
   offerCorrection(error);
@@ -1675,8 +1753,7 @@ const teacher = teachByExample({
     active = target;
     sync();
     refreshTool?.();
-    $("out").focus({ preventScroll: true });
-    $("out").scrollIntoView({ block: "nearest" });
+    results.focus();
   },
 });
 function traceDemo() {
@@ -1783,14 +1860,26 @@ async function dispatchDemo(connect = false) {
     gridView.mode(false);
     if (connect) {
       const reference = data.select("Pickup");
-      linker.open({
-        directory: {
-          name: reference.name,
-          table: readSource(reference.csv, null),
-          sameBook: true,
-        },
-        fields: ["Pickup time", "Collection point"],
-      });
+      const sheetData = {
+        name: reference.name,
+        table: readSource(reference.csv, null),
+        sameBook: true,
+      };
+      const fields = ["Pickup time", "Collection point"];
+      if (connect === "origin") {
+        directory = sheetData;
+        lookup = {
+          on: [{ left: "Desk", right: "Desk" }],
+          fields: fields.map((from) => ({ from, as: from })),
+          unmatched: "stop",
+        };
+        linkFields(null, lookup, true);
+        row = 9;
+        source();
+        results.go(row, 2);
+        results.focus();
+        values.show(row, 2);
+      } else linker.open({ directory: sheetData, fields });
     } else copies.open();
   } catch (error) {
     showError(jobMessage(error), error);

@@ -25,6 +25,11 @@ await build({
     contents: 'import "./app.js";import "./extension/popup.js"',
     resolveDir: process.cwd(),
   },
+  define: {
+    __OMNI_DISPATCH__: JSON.stringify(
+      read("examples/OMNI-Dispatch.xlsx").toString("base64"),
+    ),
+  },
   bundle: true,
   minify: true,
   outfile: root + "ui.js",

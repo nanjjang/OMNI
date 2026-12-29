@@ -1,0 +1,46 @@
+<div id="resultViews" hidden>
+  <div class="valueTools">
+    <div class="valueModes">
+      <button id="dataMode" aria-pressed="false">@icon(Table2)Rows</button>
+      <button id="fileMode" aria-pressed="false">
+        @icon(Braces)<span id="fileName"></span>
+      </button>
+    </div>
+    <span id="valueTip"></span>
+    <div id="valuePager">
+      <select id="valueBand" aria-label="Visible fields" hidden></select>
+      <small id="valueRange"></small>
+      <button id="valueBack" aria-label="Previous page">
+        @icon(ChevronLeft)
+      </button>
+      <button id="valueForward" aria-label="Next page">
+        @icon(ChevronRight)
+      </button>
+    </div>
+    <button
+      id="findOutput"
+      aria-pressed="false"
+      aria-label="Find in results"
+      title="Find in results"
+    >
+      @icon(Search)
+    </button>
+  </div>
+  <div class="valueSearch" hidden id="resultSearch">
+    <input
+      id="resultQuery"
+      type="search"
+      aria-label="Find in results"
+      autocomplete="off"
+      spellcheck="false"
+      maxlength="2000"
+    />
+    <small role="status" id="resultHits"></small>
+    <button id="prevHit" aria-label="Previous match">@icon(ArrowUp)</button>
+    <button id="nextHit" aria-label="Next match">@icon(ArrowDown)</button>
+    <button id="closeHits" aria-label="Close">@icon(X)</button>
+  </div>
+  <div id="resultsData" hidden>
+    <div id="resultCells" role="region" aria-label="Output table"></div>
+  </div>
+</div>

@@ -209,3 +209,49 @@ dialog {
   min-width: 0;
   font-size: 11px;
 }
+
+/* The 780 px popup has a fixed height. Keep the result and its actions
+   above the fold, including when a field is selected in another tab. */
+.result .top {
+  display: flex;
+  flex-wrap: nowrap;
+}
+.result .top h2 {
+  white-space: nowrap;
+}
+.result .top #summary {
+  margin-right: auto;
+  text-align: left;
+}
+.result .top #format {
+  width: auto;
+  max-width: 108px;
+}
+.result .top :is(#inspect, #excel, #download, #printCards) .icon {
+  display: none;
+}
+.result .top button {
+  white-space: nowrap;
+}
+#resultViews .valueTools {
+  padding: 4px 10px;
+}
+#resultViews .valueModes {
+  padding: 1px;
+}
+#resultViews .valueTools button {
+  min-height: 27px;
+  font-size: 11.5px;
+}
+#resultCells {
+  min-height: 76px;
+  max-height: 173px;
+}
+#resultCells td button {
+  font-size: 12px;
+  min-height: 33px;
+  padding: 6px 11px;
+}
+#resultCells thead th {
+  padding: 6px 12px;
+}

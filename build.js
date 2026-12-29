@@ -35,7 +35,10 @@ mkdirSync("dist", { recursive: true });
 writeFileSync(
   "dist/index.html",
   decorate(
-    text("index.html").replace("<!--LOOKUP-->", () => text("lookup.html")),
+    text("index.html")
+      .replace("<!--LOOKUP-->", () => text("lookup.html"))
+      .replace("<!--RESULTS-->", () => text("results.html"))
+      .replace("<!--VALUE-->", () => text("value.html")),
   )
     .replace("/*FONTS*/", () => fonts() + "\n/*\n" + text("NOTICE") + "\n*/")
     .replace("/*LABELS*/", () => text("label-sheet.css"))
@@ -54,7 +57,8 @@ writeFileSync(
         text("teach.css") +
         text("workbook.css") +
         text("visual.css") +
-        text("lookup.css"),
+        text("lookup.css") +
+        text("results.css"),
     )
     .replace(
       "/*APP*/",

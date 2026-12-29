@@ -1,0 +1,738 @@
+/* A projection stays a table on wide screens. A narrow output pane shows
+   one record at a time, with the field names alongside their values. */
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+#resultViews,
+.detailStage,
+#detailStrip {
+  --deep: #171c33;
+  --deeper: #12172c;
+  --deep-line: #343b59;
+  --deep-mute: #b5bfdf;
+  --light: #f1f3ff;
+  --mint: #83f3d5;
+  background: var(--deep);
+  color: var(--light);
+  color-scheme: dark;
+}
+#resultViews {
+  container: output / inline-size;
+  min-width: 0;
+}
+.runner #resultViews:has(#resultsData:not([hidden])) {
+  flex: 1;
+}
+#resultViews small,
+.detailHeading small {
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.valueTools,
+.valueModes,
+#valuePager,
+.valueSearch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.valueTools,
+.valueSearch {
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--deep-line);
+  flex-wrap: wrap;
+}
+.valueTools {
+  background: var(--deeper);
+  gap: 12px;
+}
+.valueModes {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--deep-line);
+  border-radius: 10px;
+}
+.valueTools button,
+.valueSearch button,
+.detailStage button,
+#valueBand {
+  min-width: 32px;
+  width: auto;
+  color: var(--deep-mute);
+  padding: 4px 8px;
+  min-height: 32px;
+  line-height: 1.2;
+  font-size: 0.78rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+#resultViews :is(#findOutput, #valuePager button, .valueSearch button),
+#valueDetails .detailHeading button:has(> .icon:only-child) {
+  width: 33px;
+  padding: 4px;
+  flex-shrink: 0;
+}
+#resultViews .icon,
+.detailStage .icon {
+  height: 16px;
+  width: 16px;
+}
+#resultViews button[aria-pressed="true"],
+#resultViews button:not(:disabled):hover,
+.detailStage button:not(:disabled):hover {
+  background: #333b60;
+  color: var(--light);
+  border-color: #46507a;
+}
+#resultViews button[aria-pressed="true"] .icon {
+  color: var(--mint);
+}
+#resultViews button:focus-visible,
+.detailStage :focus-visible,
+#detailStrip button:focus-visible,
+#resultQuery:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 1px;
+}
+#valueTip,
+#valueRange,
+#resultHits {
+  font-size: 0.77rem;
+  color: var(--deep-mute);
+}
+#valuePager {
+  margin-left: auto;
+  gap: 4px;
+}
+#valueRange {
+  margin: 0 6px;
+}
+#valueBand {
+  border-color: #4e587c;
+  background: #252c4a;
+  max-width: 154px;
+}
+#resultQuery {
+  padding: 5px 11px;
+  background: #242a46;
+  color: var(--light);
+  border-color: #58658d;
+  flex: 1;
+  min-width: 72px;
+  font-size: 0.9rem;
+  min-height: 34px;
+}
+#resultQuery::placeholder {
+  color: var(--deep-mute);
+}
+#resultHits:not(:empty) {
+  padding: 0 5px;
+  color: var(--mint);
+}
+#resultCells {
+  max-height: 325px;
+  min-height: 128px;
+  overflow: auto;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: #65729c var(--deep);
+  scroll-padding: 36px 4px 4px 52px;
+}
+.runner #resultCells {
+  min-height: 215px;
+  max-height: 420px;
+}
+#resultCells table {
+  border-spacing: 0;
+  border-collapse: separate;
+  text-align: left;
+  min-width: 100%;
+  color: var(--light);
+}
+#resultCells :is(th, td) {
+  border-bottom: 1px solid #2c3451;
+  padding: 0;
+  text-align: left;
+  max-width: none;
+}
+#resultCells th {
+  color: #c1caef;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  font-weight: 720;
+  background: #212843;
+  padding: 9px 16px;
+  max-width: 26rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#resultCells thead th {
+  z-index: 2;
+  box-shadow: 0 1px 0 var(--deep-line);
+}
+#resultCells th:first-child {
+  position: sticky;
+  left: 0;
+  min-width: 46px;
+  width: 46px;
+  text-align: center;
+  padding-inline: 10px;
+  font: 500 0.76rem var(--mono);
+  border-right: 1px solid var(--deep-line);
+}
+#resultCells thead th:first-child {
+  z-index: 3;
+}
+#resultCells tbody th {
+  top: auto;
+  color: #9eaccf;
+  background: var(--deep);
+}
+#resultCells tbody tr:nth-child(even) {
+  background: #1b223c;
+}
+#resultCells tr.isCurrent {
+  background: #282f50;
+}
+#resultCells tr.isCurrent th {
+  box-shadow: inset 3px 0 var(--mint);
+  color: var(--mint);
+  background: #242e4e;
+}
+#resultCells td button {
+  display: flex;
+  text-align: left;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 9px 15px;
+  min-height: 40px;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  font: 500 0.83rem/1.45 var(--mono);
+  margin: 0;
+  transform: none;
+}
+#resultCells td .dataValue {
+  white-space: pre;
+  max-width: 24rem;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#resultCells .dataKey {
+  display: none;
+}
+#resultViews .valueModes button {
+  width: auto;
+  min-width: max-content;
+  padding-inline: 10px;
+}
+#resultCells .isCurrent td button .dataKey {
+  color: inherit;
+}
+#resultCells td button,
+#detailValue,
+#detailStrip bdi,
+:is(#detailSteps, #detailRoute) bdi {
+  font-family: jetbrains-mono, "Malgun Gothic", monospace;
+}
+#resultCells .emptyValue {
+  color: var(--deep-mute);
+  font-style: italic;
+}
+#resultCells td button.resultHit {
+  color: #ffd59f;
+  background: #3a3141;
+}
+#resultCells td button[tabindex="0"] {
+  color: var(--mint);
+  background: #1b424c;
+}
+#resultCells td button[tabindex="0"].resultHit {
+  color: #ffdcaa;
+  background: #503c3d;
+  box-shadow: inset 0 0 0 1px #ffc072;
+}
+#resultCells td button:not(:disabled):hover {
+  color: var(--light);
+  background: #374065;
+  border-color: #56628b;
+}
+#resultCells td button:focus-visible {
+  outline-offset: -3px;
+}
+#sheet tr.selected td.fromResult {
+  background: var(--accent);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+@container output (max-width:735px) {
+  #valueTip {
+    display: none;
+  }
+  .valueTools {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+}
+@container output (max-width:550px) {
+  .valueTools,
+  .valueSearch {
+    padding: 7px 8px;
+    gap: 4px;
+  }
+  .valueModes button {
+    padding: 5px 7px;
+    gap: 5px;
+  }
+  #valuePager:has(#valueBand:not([hidden])) {
+    order: 3;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  #valueBand {
+    margin-right: auto;
+  }
+  #findOutput {
+    margin-left: auto;
+  }
+  #valuePager:not(:has(#valueBand:not([hidden]))) + #findOutput {
+    margin-left: 0;
+  }
+  #resultCells,
+  .runner #resultCells {
+    max-height: 386px;
+    scroll-padding: 0;
+  }
+  #resultCells :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #resultCells thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #resultCells tbody tr {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    padding-block: 7px;
+    border-bottom: 1px solid var(--deep-line);
+  }
+  #resultCells tbody tr td {
+    grid-column: 2;
+    padding-right: 5px;
+    border: 0;
+  }
+  #resultCells tbody th:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    position: static;
+    border: 0;
+    padding: 10px 6px;
+    min-width: 36px;
+    width: auto;
+    background: transparent;
+  }
+  #resultCells td button {
+    align-items: baseline;
+    display: grid;
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    gap: 10px;
+    padding: 7px 9px;
+    min-height: 36px;
+    width: 100%;
+  }
+  #resultCells td .dataKey {
+    display: block;
+    color: #c1caef;
+    font:
+      650 0.76rem/1.4 manrope,
+      "Malgun Gothic",
+      sans-serif;
+    overflow-wrap: anywhere;
+  }
+  #resultCells td .dataValue {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    max-width: none;
+  }
+}
+@container output (max-width:422px) {
+  #valuePager:has(#valueBack:not([hidden])) {
+    order: 3;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  #valueRange {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  #valuePager:not(:has(#valueBand:not([hidden]))) + #findOutput {
+    margin-left: auto;
+  }
+  #valueBand {
+    max-width: 108px;
+    padding-inline: 4px;
+  }
+  #resultHits:not(:empty) {
+    order: 3;
+    flex-basis: 100%;
+  }
+  #resultQuery {
+    font-size: 1rem;
+  }
+}
+@container output (max-width:315px) {
+  #valuePager {
+    flex-wrap: wrap;
+  }
+  #valueBand {
+    max-width: 100px;
+  }
+  #valueRange {
+    white-space: normal;
+  }
+}
+/* Keep the final value in view, then follow a chosen part to its actual input. */
+#valueDetails {
+  width: min(658px, 95vw);
+  padding: 0;
+  overscroll-behavior: contain;
+  scroll-padding: 64px 0;
+}
+#valueDetails > * {
+  margin-top: 0;
+}
+.detailHeading,
+.detailActions {
+  position: sticky;
+  z-index: 2;
+  padding: 13px 20px;
+  background: var(--paper);
+  gap: 11px;
+}
+.detailHeading {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.detailHeading h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.03rem;
+  gap: 9px;
+}
+.detailHeading h2 .icon {
+  color: var(--accent);
+  height: 20px;
+  width: 20px;
+}
+.detailHeading small {
+  font: 550 0.79rem var(--mono);
+  color: var(--muted);
+}
+.detailHeading .bar {
+  gap: 6px;
+}
+.detailActions {
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#detailEdit {
+  margin-left: auto;
+}
+.detailStage {
+  padding: 18px 23px 23px;
+  background:
+    radial-gradient(circle at 1px 1px, #c4ceff14 1px, transparent 1px) 100%
+      0/17px 17px,
+    radial-gradient(ellipse at 98% -16%, #41448580, transparent 63%),
+    var(--deep);
+}
+.detailStage .bar {
+  justify-content: space-between;
+}
+#valueDetails .detailHeading button:focus-visible {
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+#detailColumn {
+  color: var(--mint);
+  font-size: 0.87rem;
+  overflow-wrap: anywhere;
+}
+.detailStage button {
+  border-color: #515b82;
+  color: var(--light);
+  flex-shrink: 0;
+  padding-inline: 10px;
+}
+#detailValue {
+  margin: 9px 0 0;
+  padding: 0;
+  border-radius: 3px;
+  background: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 600 clamp(1.1rem, 3.4vw, 1.75rem)/1.44 var(--mono);
+  letter-spacing: -0.026em;
+  max-height: 20dvh;
+  scrollbar-width: thin;
+}
+#detailValue.valueMissing {
+  color: var(--deep-mute);
+  font-style: italic;
+}
+#detailSafe {
+  display: block;
+  color: #ffd8a5;
+  margin-top: 12px;
+}
+.detailMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px 23px;
+}
+#detailPieces > small {
+  color: var(--muted);
+  font-size: 0.81rem;
+}
+#detailStrip {
+  position: relative;
+  border-radius: 12px;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 11px 13px;
+}
+#detailStrip button {
+  min-height: 50px;
+  max-width: 230px;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  background: #242b46;
+  border-color: #424b70;
+  flex-shrink: 0;
+  color: var(--token);
+  padding: 8px 11px;
+}
+#detailStrip button:hover {
+  border-color: var(--token);
+}
+#detailStrip button[aria-pressed="true"] {
+  background: var(--token);
+  border-color: var(--token);
+  color: #171c33;
+}
+#detailStrip small,
+#detailStrip bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  max-width: 100%;
+}
+#detailStrip small {
+  font-size: 0.71rem;
+  color: inherit;
+  font-weight: 620;
+}
+#detailStrip bdi {
+  font: 650 0.9rem/1.3 var(--mono);
+}
+#detailRoute:empty,
+#detailSteps:empty {
+  display: none;
+}
+#detailRoute {
+  display: grid;
+  grid-template-columns: 1fr min-content 1fr;
+  gap: 11px;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 750;
+}
+#detailRoute > div,
+#detailSteps > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px 15px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+#detailRoute > div {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: transparent;
+  height: 100%;
+  align-content: center;
+}
+#detailRoute div:last-child {
+  background: #ddf8f2;
+  color: #146252;
+}
+[data-theme="night"] #detailRoute div:last-child {
+  background: #123e40;
+  color: #84efd2;
+}
+:is(#detailRoute, #detailSteps) small {
+  font-size: 0.76rem;
+  font-weight: 680;
+  color: inherit;
+}
+:is(#detailRoute, #detailSteps) bdi {
+  font: 580 0.91rem/1.48 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#detailSteps {
+  display: grid;
+  gap: 8px;
+}
+#detailSteps > div {
+  position: relative;
+  padding-left: 39px;
+}
+#detailSteps > div:before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 15px;
+  height: 7px;
+  width: 7px;
+  border: 2px solid var(--stroke);
+  border-radius: 50%;
+}
+#detailSteps > div:not(:last-child):after {
+  content: "";
+  position: absolute;
+  top: 30px;
+  bottom: -24px;
+  left: 20px;
+  width: 1px;
+  background: var(--stroke);
+  z-index: 1;
+}
+#detailSteps > div:last-child:before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#detailSteps small {
+  color: var(--muted);
+}
+#detailSteps p {
+  margin: 0;
+  color: var(--err);
+  overflow-wrap: anywhere;
+}
+#detailSteps mark {
+  background: #a1f3df;
+  color: #122f2b;
+  border-radius: 3px;
+  padding: 1px 0;
+}
+#detailFormula summary {
+  color: var(--muted);
+  font-weight: 680;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+#detailRule {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  #valueDetails {
+    width: calc(100vw - 12px);
+    max-width: 100vw;
+    max-height: calc(100dvh - 14px);
+  }
+  .detailHeading,
+  .detailActions {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .detailHeading h2 {
+    font-size: 0.93rem;
+  }
+  .detailHeading .bar {
+    gap: 3px;
+  }
+  .detailHeading small {
+    font-size: 0.73rem;
+  }
+  .detailStage,
+  .detailMain {
+    padding: 14px 15px 17px;
+  }
+  .detailMain {
+    gap: 12px;
+  }
+  .detailActions button {
+    padding: 7px 10px;
+    flex: 1;
+    white-space: nowrap;
+    gap: 5px;
+  }
+  #detailEdit {
+    flex-grow: 2;
+  }
+  #detailRoute {
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) min-content minmax(0, 1fr);
+  }
+  #detailRoute > div {
+    padding: 10px 11px;
+  }
+  :is(#detailRoute, #detailSteps) bdi {
+    font-size: 0.84rem;
+  }
+  #detailStrip {
+    padding: 11px;
+  }
+}
+@media (max-width: 430px) {
+  .detailHeading h2 .icon {
+    display: none;
+  }
+  .detailActions:has(#detailReference:not([hidden])) #detailEdit {
+    flex-basis: 100%;
+  }
+  #detailNumber {
+    white-space: normal;
+    text-align: center;
+  }
+}
+@media (max-width: 350px) {
+  .detailHeading h2 {
+    max-width: 80px;
+  }
+  .detailHeading {
+    gap: 5px;
+    padding: 7px;
+  }
+  .detailActions button {
+    font-size: 0.78rem;
+  }
+}
+@media (max-height: 520px) {
+  .detailHeading,
+  .detailActions {
+    position: static;
+  }
+}

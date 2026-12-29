@@ -37,6 +37,7 @@ export function studio({ button }) {
       "pack",
       "save",
       "load",
+      "findOutput",
       "inspect",
       "printCards",
       "expand",

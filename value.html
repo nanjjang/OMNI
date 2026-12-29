@@ -1,0 +1,43 @@
+<dialog id="valueDetails" aria-labelledby="valueTitle">
+  <div class="bar detailHeading">
+    <h2 id="valueTitle">@icon(ScanSearch)Trace value</h2>
+    <div class="bar">
+      <button id="detailPrev" aria-label="Previous row">
+        @icon(ChevronLeft)</button
+      ><small id="detailNumber"></small
+      ><button id="detailNext" aria-label="Next row">
+        @icon(ChevronRight)
+      </button>
+    </div>
+    <button id="detailClose" data-close="valueDetails" aria-label="Close">
+      @icon(X)
+    </button>
+  </div>
+  <div class="detailStage">
+    <div class="bar">
+      <b id="detailColumn" dir="auto"></b
+      ><button id="copyValue">
+        @icon(Copy)<span id="copyValueText"></span>
+      </button>
+    </div>
+    <pre id="detailValue" dir="auto" tabindex="0"></pre>
+    <small id="detailSafe" hidden></small>
+  </div>
+  <div class="detailMain">
+    <div id="detailPieces">
+      <small>Select a part to follow it back.</small>
+      <div id="detailStrip" class="traceStrip"></div>
+    </div>
+    <div id="detailRoute"></div>
+    <div id="detailSteps"></div>
+    <details id="detailFormula">
+      <summary>View rule</summary>
+      <pre id="detailRule" tabindex="0"></pre>
+    </details>
+  </div>
+  <div class="bar detailActions">
+    <button id="detailSource">@icon(Table2)Source row</button>
+    <button id="detailReference">@icon(GitMerge)Review link</button>
+    <button id="detailEdit" class="dark">@icon(PencilLine)Edit visually</button>
+  </div>
+</dialog>

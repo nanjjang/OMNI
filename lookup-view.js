@@ -34,7 +34,7 @@ function card(side, y, tone) {
 // Four physical source rows can point to fewer reference rows. The lines
 // use the real mapping, including repeated keys and unmatched records.
 // A separate accessible table carries the same records and all added fields.
-function flow(plan, indices, id) {
+function flow(plan, indices, id, current) {
   const { matches, reference, left, lookup } = plan;
   const host = $("joinMap");
   const slots = [...new Set(indices.map((i) => matches[i]))].sort((a, b) =>
@@ -50,6 +50,10 @@ function flow(plan, indices, id) {
   host.hidden = false;
   for (const [n, j] of slots.entries()) {
     const el = card("joinTo", center(slots.length, n), tone(n));
+    el.classList.toggle(
+      "joinCurrent",
+      indices.includes(current) && matches[current] === j,
+    );
     if (j >= 0) {
       el.append(
         text("code", keyAt(reference, j, lookup.on, "right")),
@@ -64,6 +68,7 @@ function flow(plan, indices, id) {
     const from = center(indices.length, k),
       to = center(slots.length, n);
     const el = card("joinFrom", from, tone(n));
+    el.classList.toggle("joinCurrent", i === current);
     el.append(
       text("small", String(i + 1)),
       value(left.rows[i][id]),
@@ -77,6 +82,7 @@ function flow(plan, indices, id) {
     );
     path.setAttribute("stroke", tone(n));
     path.setAttribute("vector-effect", "non-scaling-stroke");
+    if (i === current) path.classList.add("joinCurrent");
     if (j < 0) path.setAttribute("stroke-dasharray", "5 5");
     svg.append(path);
   }
@@ -183,7 +189,7 @@ function conflicts(reference, draft, error, options, select) {
 }
 
 export function linkPreview() {
-  let plan, page, missing, id;
+  let plan, page, missing, id, current;
   function show() {
     const only = $("joinIssues").getAttribute("aria-pressed") === "true";
     const total = only ? plan.missing : plan.matches.length;
@@ -196,7 +202,7 @@ export function linkPreview() {
     const indices = Array.from({ length: end - page }, (_, n) =>
       only ? missing[page + n] : page + n,
     );
-    flow(plan, indices, id);
+    flow(plan, indices, id, current);
     const t = document.createElement("table");
     const headers = t.createTHead().insertRow();
     t.setAttribute(
@@ -222,6 +228,7 @@ export function linkPreview() {
       const j = plan.matches[i];
       const r = body.insertRow();
       r.classList.toggle("unmatched", j === -1);
+      if (i === current) r.setAttribute("aria-current", "true");
       r.insertCell().textContent = String(i + 1);
       const main = r.insertCell();
       main.append(value(plan.left.rows[i][id]));
@@ -285,15 +292,16 @@ export function linkPreview() {
       $(part).hidden = true;
     $("joinIssues").setAttribute("aria-pressed", "false");
   }
-  function draw(data) {
+  function draw(data, at = 0) {
     clear();
     plan = data;
+    current = at;
     const { matched, matches, unused, left, lookup, reference } = plan;
     id = Math.max(
       0,
       left.keys.findIndex((k) => !lookup.on.some((pair) => pair.left === k)),
     );
-    page = 0;
+    page = Math.floor(Math.min(at, matches.length - 1) / PAGE) * PAGE;
     const n = matched.toLocaleString(),
       length = matches.length.toLocaleString();
     const used = (reference.rows.length - unused).toLocaleString();

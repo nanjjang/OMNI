@@ -83,7 +83,13 @@ export function lookupIssue(e) {
     );
   return e.message;
 }
-export function linkedStudio({ get, apply, disconnect, download }) {
+export function linkedStudio({
+  get,
+  apply,
+  disconnect,
+  download,
+  resultTarget,
+}) {
   const dialog = $("joinDialog");
   const view = linkPreview();
   const controls = lookupControls(preview);
@@ -128,7 +134,7 @@ export function linkedStudio({ get, apply, disconnect, download }) {
       if (session.left) {
         plan = await cooperate(scanLookupSteps(session.left, prepared), signal);
         if (signal.aborted) return;
-        view.draw(plan);
+        view.draw(plan, session.row);
         if (plan.missing)
           $("joinMissCSV").onclick = async () => {
             const result = await runJob(
@@ -344,7 +350,7 @@ export function linkedStudio({ get, apply, disconnect, download }) {
       const append = !$("joinInclude").hidden && $("joinAppend").checked;
       apply({ ...draft, linked, append });
       dialog.close();
-      const target = linked ? $("out") : $("raw");
+      const target = linked ? resultTarget() : $("raw");
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: "nearest" });
     } catch (error) {

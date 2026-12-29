@@ -1,9 +1,19 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  Rows: "행",
+  "Visible fields": "표시할 열",
+  "Find in results": "결과에서 찾기",
+  "Previous match": "이전 검색 결과",
+  "Output table": "결과 표",
+  "Trace value": "값의 출처",
+  "Select a part to follow it back.": "출처를 확인할 부분을 선택하세요.",
+  "View rule": "규칙 보기",
+  "Source row": "원본 행",
+  "Review link": "연결 확인",
   "Unmatched keys": "불일치 기준값 저장",
   "Linked records": "연결 결과",
   "Link tables": "표 연결",
-  "Link": "연결",
+  Link: "연결",
   "Resolve a repeated key": "중복 기준값 해결",
   "Link two sheets": "시트 두 개 연결",
   "Change reference": "참조 표 바꾸기",
@@ -13,13 +23,15 @@ const labels = {
   "Or paste a table with headers": "또는 열 이름과 함께 표를 붙여 넣으세요",
   "Use pasted table": "붙여넣은 표 사용",
   "Match using": "기준 열",
-  "Case, spaces and leading zeros must match.": "대소문자, 공백과 앞자리 0까지 일치해야 해요.",
+  "Case, spaces and leading zeros must match.":
+    "대소문자, 공백과 앞자리 0까지 일치해야 해요.",
   "Bring over": "가져올 열",
   "Add these columns to the output": "결과에도 이 열 추가",
   "Unmatched only": "불일치만 보기",
   "Previous page": "이전 페이지",
   "Next page": "다음 페이지",
-  "Leave added fields blank for unmatched rows": "일치하지 않는 행의 새 값은 비워 두기",
+  "Leave added fields blank for unmatched rows":
+    "일치하지 않는 행의 새 값은 비워 두기",
   "Edit visually": "결과 직접 편집",
   "Reset edits": "편집 초기화",
   "Choose a part to edit": "고칠 부분을 선택하세요",
@@ -28,11 +40,12 @@ const labels = {
   "Move part left": "왼쪽으로 이동",
   "Move part right": "오른쪽으로 이동",
   "Remove part": "선택한 부분 삭제",
-  "Operations": "변환 순서",
+  Operations: "변환 순서",
   "Add step": "단계 추가",
   "This part uses the original value.": "원본 값을 그대로 사용합니다.",
   "Fixed text": "고정 문구",
-  "Every record gets this text. It will be included in any shared tool.": "모든 행에 들어가는 문구입니다. 도구를 공유할 때도 함께 전달됩니다.",
+  "Every record gets this text. It will be included in any shared tool.":
+    "모든 행에 들어가는 문구입니다. 도구를 공유할 때도 함께 전달됩니다.",
   "View result and rule": "결과와 규칙 펼치기",
   "Review edits": "변경 미리보기",
   "Changes only": "변경만 보기",
@@ -45,15 +58,18 @@ const labels = {
   "Result column": "결과 열",
   "Fill blanks in": "빈칸을 채울 열",
   "New sheet name": "새 시트 이름",
-  "All output columns will be added as text. The existing sheets stay in place.": "기존 시트는 그대로 두고 모든 결과 열을 텍스트로 추가합니다.",
+  "All output columns will be added as text. The existing sheets stay in place.":
+    "기존 시트는 그대로 두고 모든 결과 열을 텍스트로 추가합니다.",
   "Previous changes": "이전 변경 사항",
   "Next changes": "다음 변경 사항",
   "Workbook preview": "통합 문서 미리보기",
-  "Other sheets contain formulas. OMNI keeps them as written. Recalculate and check them in Excel.": "다른 시트의 수식이 그대로 유지됩니다. Excel에서 다시 계산해 확인하세요.",
-  "The original file stays on your device.": "원본 파일은 이 기기에 그대로 남습니다.",
+  "Other sheets contain formulas. OMNI keeps them as written. Recalculate and check them in Excel.":
+    "다른 시트의 수식이 그대로 유지됩니다. Excel에서 다시 계산해 확인하세요.",
+  "The original file stays on your device.":
+    "원본 파일은 이 기기에 그대로 남습니다.",
   "Download copy": "사본 다운로드",
   "Fill an Excel workbook": "엑셀 빈칸 채우기",
-  "Example source":"예시 가져오기",
+  "Example source": "예시 가져오기",
   "Find a rule by example": "예시로 규칙 찾기",
   "Find rule": "예시로 찾기",
   "Clear answers": "답 지우기",
@@ -368,6 +384,9 @@ export function initLocale() {
     document.getElementById("query").placeholder = ko
       ? "명령 검색"
       : "Find a command";
+    document.getElementById("userGuide").href =
+      "https://github.com/nanjjang/OMNI/blob/main/" +
+      (ko ? "GUIDE.ko.md" : "GUIDE.md");
     button.textContent = ko ? "EN" : "한국어";
   }
   apply(navigator.language.startsWith("ko"));
