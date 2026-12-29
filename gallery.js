@@ -87,6 +87,13 @@ const starters = [
     "주문표에 창구별 수령 시간을 연결해요.",
   ],
   [
+    "guide",
+    "Interactive guide",
+    "대화형 가이드",
+    "Turn a schedule into a searchable offline file.",
+    "일정표로 검색하고 북마크하는 가이드를 만들어요.",
+  ],
+  [
     "checkin",
     "Event check-in",
     "행사 체크인",

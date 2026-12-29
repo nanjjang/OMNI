@@ -1,0 +1,451 @@
+#makeGuide {
+  color: var(--mint);
+  border-color: #46576c;
+}
+#makeGuide:hover {
+  background: #212c43;
+}
+@container output (max-width:410px) {
+  #makeGuide {
+    padding: 4px 7px;
+    font-size: 0.76rem;
+  }
+  #makeGuide .icon {
+    display: none;
+  }
+}
+@container output (max-width:325px) {
+  #makeGuide {
+    font-size: 0;
+    gap: 0;
+    padding: 4px;
+  }
+  #makeGuide .icon {
+    display: block;
+  }
+}
+#guideEditor {
+  width: min(1344px, 96vw);
+  height: min(980px, 94dvh);
+  max-height: 94dvh;
+  padding: 0;
+  overflow: hidden;
+}
+#guideEditor[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#guideEditor > * + * {
+  margin: 0;
+}
+.guideHeader,
+.guideBottom {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 21px;
+}
+.guideHeader {
+  border-bottom: 1px solid var(--line);
+}
+.guideHeader h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.09rem;
+  letter-spacing: -0.025em;
+}
+.guideHeader .seg button {
+  padding: 7px 14px;
+  min-height: 33px;
+  gap: 6px;
+}
+.guideHeader .seg .icon {
+  width: 15px;
+}
+#guideExit {
+  width: 37px;
+  padding: 5px;
+}
+.guidePanels {
+  display: grid;
+  grid-template-columns: minmax(302px, 26%) minmax(0, 1fr);
+  min-height: 0;
+}
+.reading .guidePanels {
+  grid-template-columns: minmax(0, 1fr);
+}
+.reading #guideSettings {
+  display: none;
+}
+#guideSettings,
+#guideFrame {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+  scroll-padding-block: 18px;
+}
+#guideSettings {
+  border-right: 1px solid var(--line);
+}
+#guideFrame {
+  background: var(--base);
+}
+#guideFrame:focus-visible {
+  outline: -webkit-focus-ring-color solid 3px;
+  outline-offset: -3px;
+}
+#guideHost {
+  min-height: 100%;
+}
+.guideSettingsBlock {
+  padding: 20px 21px 24px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.guideSettingsBlock:last-child {
+  border-bottom: 0;
+}
+.guideSettingsBlock h3 {
+  margin: 0;
+  font-size: 0.99rem;
+  font-weight: 745;
+  letter-spacing: -0.015em;
+}
+.guideSettingsBlock .seg {
+  width: 100%;
+}
+.guideSettingsBlock .seg button {
+  flex: 1;
+  min-height: 34px;
+}
+.guideSettingsBlock label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.guideSettingsBlock label > span,
+.bookColumns b {
+  font-size: 0.84rem;
+  font-weight: 685;
+}
+.guideSettingsBlock input,
+.guideSettingsBlock textarea,
+.guideSettingsBlock select {
+  font:
+    540 0.9rem/1.5 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 10px;
+}
+.guideSettingsBlock textarea {
+  height: 84px;
+  resize: vertical;
+}
+#guideAll {
+  margin-left: auto;
+  padding: 3px 6px;
+  font-weight: 650;
+  font-size: 0.8rem;
+  color: var(--accent);
+  border-color: transparent;
+  min-height: 29px;
+}
+#guideFields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px;
+  max-height: 228px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow-y: auto;
+  scroll-padding: 8px;
+  padding: 5px;
+  margin-top: -9px;
+}
+#guideFields label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  padding: 7px 9px;
+  color: var(--muted);
+  font-weight: 600;
+  border-radius: 7px;
+  line-height: 1.45;
+}
+#guideFields label:has(input:checked) {
+  color: var(--accent);
+  background: var(--tint);
+}
+#guideFields label:hover {
+  box-shadow: inset 0 0 0 1px var(--stroke);
+}
+#guideFields input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex: none;
+  margin: 0;
+}
+#guideFields bdi,
+#guideReviewKeys bdi {
+  overflow-wrap: anywhere;
+}
+#guideConfigError,
+#guideMissing {
+  font-size: 0.88rem;
+  color: var(--err);
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#guideConfigError:empty,
+#guideMissing:empty,
+#guideConfirmNote:empty {
+  display: none;
+}
+#guideMissing {
+  margin: 44px auto;
+  max-width: 46ch;
+  text-align: center;
+  padding: 14px;
+}
+#guideColors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#guideColors button {
+  padding: 5px;
+  display: grid;
+  font-size: 0.78rem;
+  gap: 5px;
+  text-align: center;
+  justify-content: stretch;
+}
+#guideColors button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+#guideColors i {
+  height: 24px;
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(118deg, #0b3034, #056553 72%, #b8f46f 72%);
+}
+#guideColors [data-tone="indigo"] i {
+  background: linear-gradient(118deg, #242058, #4540ac 72%, #7df0e8 72%);
+}
+#guideColors [data-tone="sienna"] i {
+  background: linear-gradient(118deg, #482035, #8a3926 72%, #ffca8f 72%);
+}
+.guideBottom {
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  padding-block: 12px;
+}
+#guidePrepare {
+  flex: none;
+  min-height: 43px;
+}
+#guideStats {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 730;
+  font-variant-numeric: tabular-nums;
+}
+#guideNote {
+  font-size: 0.81rem;
+  color: var(--muted);
+  margin: 3px 0 0;
+  line-height: 1.45;
+}
+#guideReview {
+  max-height: 94dvh;
+}
+#guideReview h2 {
+  font-size: 1.1rem;
+}
+#guideConfirmTitle {
+  font-size: 1.42rem;
+  margin: 20px 0 0;
+  letter-spacing: -0.03em;
+  line-height: 1.27;
+  overflow-wrap: anywhere;
+}
+#guideConfirmNote,
+#guideDisclosure {
+  color: var(--muted);
+  font-size: 0.91rem;
+  line-height: 1.56;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#guideConfirmNote {
+  margin: 6px 0 0;
+}
+#guideReviewStats {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 13px 0;
+  border-block: 1px solid var(--line);
+}
+#guideReviewStats div {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+#guideReviewStats strong {
+  font-size: 1.32rem;
+  font-weight: 750;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#guideReviewKeys {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#guideReviewKeys bdi {
+  font-size: 0.855rem;
+  font-weight: 665;
+  padding: 5px 10px;
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: 8px;
+}
+.guideConfirmActions {
+  justify-content: end;
+}
+@media (max-width: 840px) {
+  #guideEditor {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .guidePanels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #guideEditor:not(.reading) #guideFrame {
+    display: none;
+  }
+  #guideSettings {
+    border: 0;
+  }
+  .guideSettingsBlock {
+    max-width: 580px;
+    margin: auto;
+  }
+  #guideFields {
+    max-height: 315px;
+  }
+  #guideFields label {
+    min-height: 42px;
+  }
+  .guideSettingsBlock input,
+  .guideSettingsBlock textarea,
+  .guideSettingsBlock select {
+    font-size: 1rem;
+  }
+  .guideHeader,
+  .guideBottom {
+    padding: 11px 15px;
+    gap: 9px;
+  }
+  .guideBottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 11px);
+  }
+}
+@media (max-width: 530px) {
+  .guideHeader h2 {
+    font-size: 0.94rem;
+  }
+  .guideHeader .seg button {
+    padding: 5px 9px;
+    font-size: 0.83rem;
+    gap: 5px;
+  }
+  .guideHeader .seg .icon {
+    display: none;
+  }
+  .guideHeader,
+  .guideBottom {
+    gap: 7px;
+    padding-inline: 12px;
+  }
+  .guideBottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #guideStats {
+    font-size: 0.82rem;
+  }
+  #guideNote {
+    font-size: 0.73rem;
+  }
+  #guidePrepare {
+    font-size: 0.84rem;
+    padding-inline: 10px;
+  }
+  #guideReview {
+    padding: 17px;
+  }
+  .guideConfirmActions button {
+    flex: 1;
+    padding: 8px;
+  }
+}
+@media (max-width: 440px) {
+  .guideHeader h2 {
+    font-size: 0.87rem;
+    line-height: 1.28;
+  }
+  .guideHeader h2 .icon,
+  #guidePrepare .icon {
+    display: none;
+  }
+  .guideSettingsBlock {
+    padding: 18px 16px;
+  }
+  #guideExit {
+    width: 33px;
+  }
+  #guideReviewStats strong {
+    font-size: 1.08rem;
+  }
+}
+
+#guideHeld {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 650;
+  border-radius: 10px;
+  padding: 8px 9px;
+}
+#guideHeld button {
+  padding: 6px 9px;
+  font-size: 0.78rem;
+  min-height: 32px;
+}
+#guideEditorTitle:focus {
+  outline: none;
+}

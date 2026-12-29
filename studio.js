@@ -41,6 +41,7 @@ export function studio({ button }) {
       "findOutput",
       "inspect",
       "printCards",
+      "makeGuide",
       "expand",
       "download",
       "copy",

@@ -3,6 +3,8 @@
 import { qr } from "./label-paper.js";
 
 const pictures = {
+  guide:
+    '<rect width="300" height="146" fill="#cff6e6"/><path d="M0 93L270 0H0M90 146L300 56V146" fill="#a0e7d0"/><g transform="rotate(-5 146 77)"><rect x="53" y="12" width="192" height="124" rx="12" fill="#fff"/><path d="M53 50V24Q53 12 65 12H233Q245 12 245 24V50Z" fill="#0b3839"/><rect x="69" y="27" width="65" height="8" rx="4" fill="#c5fff3"/><path d="M155 29Q198 4 222 43M146 33Q184 3 218 46M162 28Q205 4 229 41" fill="none" stroke="#c5ff75" stroke-width="2"/><g font-size="11" fill="#19595a" font-family="jetbrains-mono"><text x="68" y="72">09:00</text><text x="68" y="95">09:45</text><text x="68" y="118">10:30</text></g><path d="M119 68h57M119 91h78M119 114h45" stroke="#b8c4da" stroke-width="7" stroke-linecap="round"/></g><circle cx="229" cy="85" r="33" fill="#0c5b53"/><path d="M218 72Q218 68 222 68H236Q240 68 240 72V101L229 94L218 101Z" fill="#c9fe71"/>',
   trace:
     '<rect width="300" height="146" fill="#e2e6ff"/><g stroke="#c1c9f4"><path d="M0 24H300M0 122H300M25 0V146M275 0V146"/></g><path fill="#c4cdff" d="M49 146L171 0H97L0 103V146Z"/><rect x="47" y="17" width="206" height="47" rx="10" fill="white"/><rect x="112" y="28" width="72" height="25" rx="5" fill="#a3ecd9"/><path d="M148 64V83" stroke="#5051da" stroke-width="2" stroke-dasharray="3 2"/><rect x="76" y="82" width="148" height="46" rx="10" fill="#1d2543"/><g font-weight="700" class="artMono" font-size="21" text-anchor="middle"><text x="149" y="48" fill="#263457">A2-03064-INK</text><text x="150" y="113" fill="#70ebd3">#03064</text></g><path d="M195 103L226 113L214 118L222 131L215 135L207 121L200 132Z" fill="#171b36" stroke="#fff" stroke-linejoin="round" stroke-width="2.5"/>',
   pickup:

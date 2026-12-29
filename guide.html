@@ -1,0 +1,65 @@
+<dialog id="guideEditor" aria-labelledby="guideEditorTitle">
+ <div class="guideHeader">
+  <h2 tabindex="-1" id="guideEditorTitle">@icon(BookOpen)Interactive guide</h2>
+  <div class="seg" role="group" aria-label="Guide editor">
+    <button id="guideEdit">@icon(SlidersHorizontal)Edit</button>
+    <button id="guidePreview">@icon(Eye)Preview</button>
+  </div>
+  <button id="guideExit" data-close="guideEditor" aria-label="Close">@icon(X)</button>
+ </div>
+ <div class="guidePanels">
+  <section id="guideSettings" aria-labelledby="guideFieldsTitle">
+    <div class="guideSettingsBlock">
+      <h3 id="guideFieldsTitle">Choose the data</h3>
+      <div class="seg" aria-label="Use records from" role="group">
+        <button id="guideSource">Source</button>
+        <button id="guideOutput">Output</button>
+      </div>
+      <div id="guideHeld" hidden><span></span><button id="guideUnpin"></button></div>
+      <label><span id="scopeTitle"></span><select id="guideLimit"></select></label>
+      <label id="guideEqual"><span id="equalTitle"></span><select id="guideChoice"></select></label>
+      <div class="bar bookColumns">
+        <b id="guideColumnTitle">Fields in the file</b>
+        <button id="guideAll"></button>
+      </div>
+      <div id="guideFields" role="group" aria-labelledby="guideColumnTitle"></div>
+      <p id="guideConfigError" role="alert"></p>
+    </div>
+    <div class="guideSettingsBlock">
+      <h3>Card layout</h3>
+      <label><span id="headingRole"></span><select id="guideHeading"></select></label>
+      <label><span id="leadingRole"></span><select id="guideLeading"></select></label>
+      <label><span id="groupRole"></span><select id="guideGroup"></select></label>
+    </div>
+    <div class="guideSettingsBlock">
+      <h3>Cover</h3>
+      <label><span id="guideTitleLabel"></span><input dir="auto" id="guideTitle" autocomplete="off" maxlength="96"></label>
+      <label><span id="guideSummaryLabel"></span><textarea rows="2" dir="auto" id="guideSummary" autocomplete="off" maxlength="320"></textarea></label>
+      <div id="guideColors" role="group" aria-label="Cover color"></div>
+    </div>
+  </section>
+  <div id="guideFrame" role="region" aria-label="Guide preview" tabindex="0">
+    <div id="guideHost"></div>
+    <p id="guideMissing"></p>
+  </div>
+ </div>
+ <div class="guideBottom">
+   <div><strong id="guideStats" role="status"></strong><p id="guideNote">Anyone with the file can read the included values.</p></div>
+   <button id="guidePrepare" class="dark">@icon(Download)Review &amp; save</button>
+ </div>
+</dialog>
+<dialog id="guideReview" aria-labelledby="guideReviewTitle">
+  <div class="bar">
+   <h2 id="guideReviewTitle">@icon(FileCheck2)Review this guide</h2>
+   <button data-close="guideReview" aria-label="Close">@icon(X)</button>
+  </div>
+  <h3 id="guideConfirmTitle" dir="auto"></h3>
+  <p id="guideConfirmNote" dir="auto"></p>
+  <div id="guideReviewStats"></div>
+  <div id="guideReviewKeys"></div>
+  <p id="guideDisclosure"></p>
+  <div class="bar guideConfirmActions">
+    <button data-close="guideReview">Cancel</button>
+    <button id="guideDownload" class="dark">@icon(FileDown)Save HTML</button>
+  </div>
+</dialog>

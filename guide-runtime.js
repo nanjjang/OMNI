@@ -368,6 +368,7 @@ function mount(host, data, settings = {}) {
     return {
       count: visible.length,
       layout,
+      positions: () => visible.slice(),
       picked: picks.size,
       only,
       download: () => file({ ...data, layout }, visible),

@@ -1,5 +1,22 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  Guide: "가이드",
+  "Make an interactive guide": "대화형 가이드 만들기",
+  "Interactive guide": "대화형 가이드",
+  "Guide editor": "가이드 편집기",
+  Edit: "편집",
+  Preview: "미리보기",
+  "Choose the data": "데이터 선택",
+  "Use records from": "데이터 위치",
+  "Fields in the file": "포함할 열",
+  "Card layout": "항목 구성",
+  Cover: "표지",
+  "Cover color": "표지 색상",
+  "Guide preview": "가이드 미리보기",
+  "Anyone with the file can read the included values.":
+    "파일을 받은 누구나 포함된 값을 볼 수 있어요.",
+  "Review & save": "확인 후 저장",
+  "Review this guide": "저장할 내용 확인",
   Attendance: "출석부",
   "Scan QR passes": "패스 읽고 출석 확인",
   "Scan one pass": "패스 한 장 읽기",
@@ -399,7 +416,7 @@ export function initLocale() {
     }
   }
   for (const parent of document.querySelectorAll(
-    "button,label,small,b,h1,h2,em,p,option,summary,#copyText,#headersText",
+    "button,label,small,b,h1,h2,#guideEditor h3,em,p,option,summary,#copyText,#headersText",
   )) {
     for (const node of parent.childNodes)
       if (node.nodeType === 3 && Object.hasOwn(labels, node.data.trim()))

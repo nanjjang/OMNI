@@ -1,3 +1,5 @@
+import { guideStudio } from "./guide-ui.js";
+import { guideSample } from "./guide-example.js";
 import { formMaker } from "./entry-builder.js";
 import { doorStudio } from "./door-ui.js";
 import { passViewer } from "./pass.js";
@@ -806,6 +808,7 @@ function launchForm(route) {
   else location.hash = route;
 }
 const sampleLaunchers = {
+  guide: guideDemo,
   checkin: () => launchForm("checkin"),
   arrivals: () => launchForm("arrivals"),
   twodesks: () => launchForm("twodesks"),
@@ -987,6 +990,10 @@ $("copy").onclick = async () => {
     prompt(tr("Copy this result", "결과를 복사하세요"), content);
   }
 };
+const handbook = guideStudio({
+  download,
+  get: () => ({ table, columns: rules() }),
+});
 const showPass = passViewer(download);
 const door = doorStudio({ download });
 const printStudio = labelStudio({
@@ -1805,6 +1812,26 @@ function piecesDemo() {
   pieceStudio.open({ column: 0, from: 3, to: 7 });
 }
 
+function guideDemo() {
+  newSource();
+  fresh = false;
+  input = null;
+  unlink();
+  row = active = 0;
+  $("book").textContent = "";
+  const { table: program, form } = guideSample(
+    document.documentElement.lang === "ko",
+  );
+  $("raw").value = Papa.unparse([program.keys, ...program.rows]);
+  spec = form.selected.map((i) => ({
+    name: program.keys[i],
+    template: "{{" + program.keys[i] + "}}",
+  }));
+  $("format").value = "csv";
+  source();
+  gridView.mode(false);
+  handbook.open(form);
+}
 function badgeDemo() {
   sample(0);
   $("raw").value +=
