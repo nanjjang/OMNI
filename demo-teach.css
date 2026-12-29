@@ -1,0 +1,240 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101429;
+  color: white;
+  font-family: manrope, "Malgun Gothic", system-ui, sans-serif;
+}
+main {
+  position: relative;
+  width: 1280px;
+  height: 1280px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 85% at 75% 66%, #35327977, transparent 70%),
+    radial-gradient(ellipse 80% 85% at 12% 72%, #2b397066, transparent 66%),
+    #101429;
+}
+main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#92abff38 1.4px, transparent 1.55px) 0 0/22px 22px;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 17%,
+    black 42%,
+    black 68%,
+    transparent 94%
+  );
+}
+header,
+footer {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header {
+  top: 47px;
+}
+header b {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  letter-spacing: -2.8px;
+  font-weight: 835;
+  font-size: 44px;
+}
+header svg {
+  width: 59px;
+  height: 59px;
+}
+#step,
+footer {
+  font:
+    600 24px jetbrains-mono,
+    monospace;
+  letter-spacing: 0.04em;
+  color: #bcc6ea;
+}
+#step,
+footer b {
+  font-size: 23px;
+  color: #65e8c8;
+}
+footer {
+  bottom: 51px;
+  letter-spacing: -0.02em;
+}
+h1,
+p {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  text-align: center;
+  margin: 0;
+}
+h1 {
+  top: 146px;
+  font-size: 76px;
+  line-height: 1.18;
+  font-weight: 830;
+  letter-spacing: -4.3px;
+}
+p {
+  top: 251px;
+  font-size: 34px;
+  line-height: 1.4;
+  color: #c9d3f7;
+  font-weight: 585;
+  letter-spacing: -0.75px;
+}
+:lang(ko) h1 {
+  font-size: 72px;
+  letter-spacing: -3.8px;
+}
+:lang(ko) p {
+  font-size: 32px;
+  letter-spacing: -1.15px;
+}
+#opener {
+  position: absolute;
+  inset: 0;
+}
+#paths {
+  position: absolute;
+  top: 597px;
+  left: 128px;
+  width: 1024px;
+  height: 260px;
+}
+#paths path {
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+}
+#sku,
+.guess {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #2a3460, #222744);
+  border: 2px solid #47527f;
+  box-shadow: 0 26px 62px #06081542;
+}
+#sku {
+  left: 175px;
+  top: 429px;
+  width: 930px;
+  height: 176px;
+  font:
+    640 89px jetbrains-mono,
+    monospace;
+  letter-spacing: -0.045em;
+  border-radius: 36px;
+}
+#sku span {
+  color: #6deecf;
+}
+.guess {
+  flex-direction: column;
+  width: 326px;
+  height: 192px;
+  top: 833px;
+  gap: 15px;
+  border-radius: 29px;
+  background: linear-gradient(135deg, #332f71, #2d315d);
+  border-color: #676abb;
+}
+.guess b {
+  font:
+    660 61px jetbrains-mono,
+    monospace;
+  letter-spacing: -0.065em;
+  color: #7afae1;
+}
+.guess span {
+  font-size: 29px;
+  font-weight: 680;
+  color: #e5e7ff;
+  letter-spacing: -0.022em;
+}
+#guess0 {
+  left: 107px;
+}
+#guess1 {
+  left: 477px;
+}
+#guess2 {
+  left: 847px;
+}
+.shot {
+  position: absolute;
+  border-radius: 32px;
+  outline: 1px solid #c8d2fd66;
+  box-shadow: 0 27px 85px #04071849;
+}
+#newTable,
+#newOut {
+  border-radius: 22px;
+}
+#down {
+  position: absolute;
+  top: 691px;
+  left: 610px;
+  width: 60px;
+  text-align: center;
+  color: #60edcb;
+  font: 650 49px/1.1 jetbrains-mono;
+}
+#pointer,
+#ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  filter: drop-shadow(0 4px 12px #03041850);
+}
+#ripple {
+  width: 78px;
+  height: 78px;
+  border-radius: 100%;
+  border: 5px solid #6af8de;
+  background: #63ffd32e;
+}
+#cta {
+  position: absolute;
+  top: 366px;
+  text-align: center;
+  width: 100%;
+}
+#cta svg {
+  display: block;
+  margin: 0 auto;
+  border-radius: 34px;
+  width: 598px;
+  height: 598px;
+  background: white;
+  box-shadow: 0 22px 68px #0106203b;
+}
+#cta b {
+  display: block;
+  color: #6deecf;
+  font:
+    650 44px jetbrains-mono,
+    monospace;
+  letter-spacing: -0.045em;
+  margin-top: 56px;
+}
+#line {
+  position: absolute;
+  bottom: 0;
+  height: 9px;
+  width: 100%;
+  background: linear-gradient(90deg, #6655ed, #8c96f7, #50efcf);
+  transform-origin: left;
+}
