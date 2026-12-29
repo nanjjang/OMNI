@@ -38,6 +38,19 @@ try {
   const raw =
     "Name,Team,Code,Notes\nClara Rao,Research,R-016,KEEP-PRIVATE-2254\nAlma Kim,Ops,O-841,Other";
   await p.fill("#raw", raw);
+  // A mixed-language topic search should open the comparison itself and
+  // must not replace a private, unsaved source with the example notes.
+  await p.click("#recipes");
+  await p.click('[data-topic="tables"]');
+  await p.fill("#browseFilter", "엑셀 conflict");
+  await p.press("#browseFilter", "Enter");
+  await p.waitForSelector(".rvConflict");
+  await p.click("#rvBulk");
+  await p.click("#rvApply");
+  await p.waitForSelector("#intakeUndo:enabled");
+  assert.match(await p.inputValue("#intakeRaw"), /Room: Lab 2/);
+  await p.click('[data-close="intake"]');
+  assert.equal(await p.inputValue("#raw"), raw);
   await p.click("#recipes");
   p.once("dialog", (d) => d.dismiss());
   await p.click('[data-starter="badges"]');

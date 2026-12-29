@@ -1,4 +1,5 @@
 import { tr } from "./locale.js";
+import { examplePicker, feature } from "./example-picker.js";
 import { illustration } from "./gallery-art.js";
 import { saveHere, removeTool, recall } from "./shelf.js";
 import { referencedFields } from "./headers.js";
@@ -65,6 +66,20 @@ const recipes = [
 ];
 
 const starters = [
+  [
+    "roundtrip",
+    "Review Excel edits",
+    "엑셀 수정 반영",
+    "Compare a teammate’s changes with your notes.",
+    "동료의 수정본과 내 메모를 비교해요.",
+  ],
+  [
+    "twodesks",
+    "Merge attendance",
+    "출석부 합치기",
+    "Keep the earliest time for a guest who arrived twice.",
+    "두 번 출석한 손님의 이른 시각만 남겨요.",
+  ],
   [
     "paste",
     "Edit notes as a table",
@@ -211,17 +226,27 @@ export function gallery({
   let view = "explore";
   const filter = (...terms) =>
     terms.join(" ").toLowerCase().includes(query.value.trim().toLowerCase());
+  const picker = examplePicker({
+    host: $("starters"),
+    groups: $("topicGroups"),
+    status: $("topicStatus"),
+    query,
+    redraw: draw,
+  });
   function drawExamples() {
     const host = $("starters");
     host.replaceChildren();
-    for (const [id, en, ko, concept, desc] of starters) {
-      if (!filter(en, ko, concept, desc, id)) continue;
+    for (const {
+      item: [id, en, ko, concept, desc],
+      promote,
+    } of picker.filter(starters)) {
       const el = button("", () => launch(id));
       el.dataset.starter = id;
       const detail = document.createElement("span");
       detail.className = "tileCopy";
       detail.append(text("b", tr(en, ko)), text("small", tr(concept, desc)));
       el.append(illustration(id), detail);
+      if (promote) feature(el, detail, promote);
       host.append(el);
     }
     return host.children.length;
@@ -354,6 +379,8 @@ export function gallery({
     for (const el of tabs)
       el.setAttribute("aria-pressed", String(el.dataset.view === view));
     $("starters").hidden = view !== "explore";
+    $("topicLine").hidden = view !== "explore";
+    $("browseHint").hidden = view === "explore";
     $("cards").hidden = view !== "recipes";
     shelf.hidden = view !== "saved";
     $("browseState").textContent = "";
@@ -387,6 +414,7 @@ export function gallery({
   }
   function choose(next) {
     view = next;
+    if (view === "explore") picker.reset();
     query.value = "";
     query.placeholder = tr("Search gallery", "갤러리 검색");
     draw();

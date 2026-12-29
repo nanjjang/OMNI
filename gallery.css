@@ -12,6 +12,7 @@
 }
 #library {
   width: min(946px, 95vw);
+  max-width: 96vw;
   padding: 0;
   max-height: 94dvh;
   overscroll-behavior: contain;
@@ -350,5 +351,249 @@
   }
   .tileCopy small {
     font-size: 0.71rem;
+  }
+}
+
+/* The first example in each topic is also its one-click walkthrough. */
+#topicLine,
+#topicGroups {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#topicLine {
+  justify-content: space-between;
+  margin: 0 0 16px;
+}
+#topicGroups button {
+  background: transparent;
+  border-color: transparent;
+  padding: 6px 12px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 675;
+}
+#topicGroups button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+}
+#topicGroups button[aria-pressed="false"]:hover {
+  color: var(--ink);
+  background: var(--soft);
+  border-color: var(--line);
+}
+#topicStatus {
+  font: 550 0.77rem var(--mono);
+  color: var(--muted);
+  margin-left: auto;
+}
+#starters button.spotlight {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+  border-radius: 17px;
+  color: #fff;
+  background: #151d3b;
+  border: 0;
+  box-shadow: none;
+}
+#starters .spotlight[data-starter="twodesks"] {
+  background: #122f38;
+}
+.spotlight .tileCopy {
+  order: -1;
+  min-height: 224px;
+  align-items: start;
+  justify-content: center;
+  padding: 22px 17px 22px 28px;
+  gap: 7px;
+  min-width: 0;
+}
+.spotlight .storyMeta {
+  color: #7ef2d9;
+  font: 600 0.8rem/1.4 var(--mono);
+}
+.spotlight .storyTitle {
+  font-size: clamp(1.4rem, 2.55vw, 1.77rem);
+  letter-spacing: -0.045em;
+  font-weight: 815;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.spotlight .storySummary {
+  font-size: 0.86rem;
+  font-weight: 525;
+  color: #e1e6ff;
+  line-height: 1.5;
+  letter-spacing: -0.009em;
+}
+.spotlight .storyOpen {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9px;
+  font-weight: 745;
+  background: #fff;
+  color: #171d36;
+  margin-top: 8px;
+  padding: 10px 15px;
+  line-height: 1.4;
+  gap: 9px;
+  font-size: 0.84rem;
+}
+.spotlight .storyOpen span {
+  font-family: var(--mono);
+  font-size: 1.12rem;
+  line-height: 1;
+}
+.spotlight .tileArt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.spotlight .tileArt > svg {
+  height: auto;
+  max-height: none;
+  width: 100%;
+  min-height: 0;
+}
+.spotlight[data-starter="roundtrip"] .tileArt,
+.spotlight[data-starter="twodesks"] .tileArt {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 9%,
+    #000 94%,
+    transparent
+  );
+  margin: 12px 16px 12px 0;
+}
+#starters .spotlight:hover {
+  background: #1b2449;
+  box-shadow: 0 7px 24px #16183f2b;
+}
+#starters .spotlight:hover .storyOpen {
+  background: #cbf9eb;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .storyOpen,
+  .storyOpen span,
+  .spotlight .replySheet {
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.62, 0.3, 1),
+      background 0.25s;
+  }
+  #starters .spotlight:hover .storyOpen span {
+    transform: translateX(3px);
+  }
+  #starters .spotlight:hover .replySheet {
+    transform: translateY(-3px);
+  }
+  #starters .spotlight:hover .tileArt > svg {
+    transform: scale(1.025);
+  }
+}
+@media (max-width: 800px) {
+  .spotlight .tileCopy {
+    padding: 18px 13px 18px 19px;
+  }
+  .spotlight .storySummary {
+    font-size: 0.82rem;
+  }
+  #topicGroups {
+    gap: 3px;
+  }
+  #topicGroups button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 650px) {
+  #topicLine {
+    margin-bottom: 12px;
+  }
+  #topicGroups {
+    justify-content: space-between;
+    flex: 1;
+    min-width: 0;
+  }
+  #topicGroups button {
+    font-size: 0.77rem;
+    padding: 5px 7px;
+  }
+  #topicStatus {
+    position: absolute;
+    width: 1px;
+    max-height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #starters button.spotlight {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .spotlight .tileCopy {
+    order: 1;
+    padding: 15px 17px;
+    min-height: 0;
+  }
+  .spotlight .tileArt {
+    height: 138px;
+    align-self: stretch;
+    overflow: hidden;
+  }
+  .spotlight .tileArt > svg {
+    height: 100%;
+    width: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .spotlight[data-starter] .tileArt {
+    margin: 0;
+  }
+  .spotlight[data-starter="roundtrip"] .tileArt,
+  .spotlight[data-starter="twodesks"] .tileArt {
+    mask-image: linear-gradient(0deg, transparent, #000 11%);
+  }
+  .spotlight .storyMeta {
+    font-size: 0.73rem;
+  }
+  .spotlight .storyTitle {
+    font-size: 1.35rem;
+  }
+  .spotlight .storySummary {
+    font-size: 0.82rem;
+  }
+  .spotlight .storyOpen {
+    padding: 8px 12px;
+    margin-top: 4px;
+    font-size: 0.81rem;
+  }
+}
+@media (max-width: 400px) {
+  #topicGroups {
+    gap: 1px;
+  }
+  #topicGroups button {
+    padding: 4px 5px;
+    font-size: 0.73rem;
+  }
+  .spotlight .tileArt {
+    height: 118px;
+  }
+  .spotlight .tileCopy {
+    padding: 11px 14px 14px;
+  }
+  .spotlight .storyTitle {
+    font-size: 1.2rem;
+  }
+  .spotlight .storySummary {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 354px) {
+  #topicGroups button {
+    padding: 5px 3px;
+    font-size: 0.7rem;
   }
 }
