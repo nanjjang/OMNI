@@ -1,0 +1,124 @@
+// Exercise both installed entry points away from the repository. A missing
+// dependency, broken npm shim, or a worker that re-enters the bundled CLI
+// can otherwise hide behind successful source-tree conversions.
+import { execFileSync, spawn } from "node:child_process";
+import {
+  mkdtempSync,
+  mkdirSync,
+  copyFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { once } from "node:events";
+import { join, resolve } from "node:path";
+import { createServer } from "node:net";
+import assert from "node:assert/strict";
+
+const cli = process.env.npm_execpath;
+if (!cli) throw Error("Run npm run verify:package");
+const folder = mkdtempSync(join(tmpdir(), "OMNI clean "));
+const env = {
+  ...process.env,
+  NODE_PATH: "",
+  npm_config_offline: "true",
+  npm_config_audit: "false",
+  npm_config_fund: "false",
+};
+const npm = (cwd, ...args) =>
+  execFileSync(process.execPath, [cli, ...args], {
+    cwd,
+    env,
+    encoding: "utf8",
+    timeout: 45000,
+  });
+let child;
+try {
+  const [archive] = JSON.parse(
+    npm(process.cwd(), "pack", "--json", "--pack-destination", folder),
+  );
+  writeFileSync(join(folder, "package.json"), '{"private":true}');
+  npm(
+    folder,
+    "install",
+    "--ignore-scripts",
+    "--no-package-lock",
+    "./" + archive.filename,
+  );
+  const options = { cwd: folder, env, encoding: "utf8", timeout: 15000 };
+  const args = ["node_modules/omni/examples/sku.json", "json"];
+  const input =
+    "SKU,Destination\nKR-00042-NAVY,대구\nJP-680923-WHITE,奈良\nUK-816-ICE-XL,Bath";
+  const expected = [{ Code: "00042" }, { Code: "680923" }, { Code: "816" }];
+  // Only constant arguments reach cmd. User input is piped via stdin.
+  const byBin =
+    process.platform === "win32"
+      ? execFileSync(
+          "cmd.exe",
+          ["/d", "/c", "node_modules\\.bin\\omni.cmd", ...args],
+          { ...options, input },
+        )
+      : execFileSync("./node_modules/.bin/omni", args, { ...options, input });
+  assert.deepEqual(JSON.parse(byBin), expected);
+  const byEngine = execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      'import {read,project} from "omni"; import {readFileSync} from "node:fs";const t=read(readFileSync(0,"utf8")); console.log(JSON.stringify(project(t,JSON.parse(readFileSync("node_modules/omni/examples/sku.json"))).rows))',
+    ],
+    { ...options, input },
+  );
+  assert.deepEqual(
+    JSON.parse(byEngine),
+    expected.map(({ Code }) => [Code]),
+  );
+  const probe = createServer();
+  probe.listen(0, "127.0.0.1");
+  await once(probe, "listening");
+  const { port } = probe.address();
+  probe.close();
+  await once(probe, "close");
+  child = spawn(
+    process.execPath,
+    ["node_modules/omni/dist/omni-cli.mjs", "serve", args[0], String(port)],
+    options,
+  );
+  const diagnostics = [];
+  child.stderr.on("data", (d) => diagnostics.push(d.toString()));
+  await once(child.stderr, "data", { signal: AbortSignal.timeout(10000) });
+  const response = await fetch(
+    "http://127.0.0.1:" + port + "/v1/convert/json",
+    {
+      method: "POST",
+      headers: { "X-OMNI": "1" },
+      body: input,
+      signal: AbortSignal.timeout(10000),
+    },
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), expected);
+  assert.equal(
+    diagnostics.length,
+    1,
+    "Worker started another copy of the server",
+  );
+  mkdirSync("work", { recursive: true });
+  copyFileSync(join(folder, archive.filename), resolve("work/OMNI-CLI.tgz"));
+  copyFileSync(
+    join(folder, "node_modules/omni/dist/omni-cli.mjs"),
+    resolve("work/omni-cli.mjs"),
+  );
+  console.log(
+    "Installed offline in isolation. The npm command, module and HTTP worker preserved all three IDs.",
+    archive.size,
+    "bytes packed.",
+  );
+} finally {
+  if (child && child.exitCode === null && child.signalCode === null) {
+    const exit = once(child, "exit");
+    child.kill();
+    await exit;
+  }
+  rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+}

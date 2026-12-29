@@ -2,26 +2,8 @@ import { decorate, fonts } from "./art.js";
 import { build } from "esbuild";
 import { readFileSync as read, writeFileSync, mkdirSync } from "node:fs";
 const text = (path) => read(path, "utf8").replaceAll("\r\n", "\n");
-const server =
-  (
-    await build({
-      entryPoints: ["standalone.js"],
-      bundle: true,
-      platform: "node",
-      format: "esm",
-      target: "node22",
-      write: false,
-      minify: true,
-      banner: {
-        js: "import {createRequire} from 'node:module';const require=createRequire(import.meta.url);",
-      },
-    })
-  ).outputFiles[0].text +
-  "\n/*\n" +
-  text("LICENSE") +
-  "\n" +
-  text("NOTICE") +
-  "\n*/";
+import { nodeBundle } from "./node-bundle.js";
+const server = await nodeBundle("standalone.js");
 if (!server.includes('"__OMNI_EMBEDDED_RECIPE__"'))
   throw Error("Server export placeholder missing");
 const js = (
