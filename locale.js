@@ -2,7 +2,14 @@
 const labels = {
   "Offline tool": "오프라인 도구",
   "Clear input": "입력 지우기",
-  "HTML app name": "HTML 앱 이름",
+  "Tool name": "도구 이름",
+  "This tool link is incomplete or unsupported. The sample workspace is open.":
+    "지원하지 않거나 불완전한 링크입니다. 예시 화면을 표시합니다.",
+  "Anyone with the link can read the name and rules. The link may stay in your browser history.":
+    "링크를 받은 사람은 이름과 규칙 전체를 볼 수 있습니다. 링크는 방문 기록에 남을 수 있어요.",
+  "Copy link": "링크 복사",
+  "Shared tool": "공유된 도구",
+  "Review shared rules": "공유된 규칙 확인",
   "Copy CSV header": "CSV 열 이름 복사",
   "Current rules read .txt or .log files with the same line pattern.":
     "현재 규칙은 같은 형식의 .txt 또는 .log 파일에 적용됩니다.",
@@ -108,7 +115,7 @@ export function initLocale() {
   const button = document.getElementById("lang");
   const nodes = [];
   for (const parent of document.querySelectorAll(
-    "button,label,small,b,h1,h2,em,p,option,#copyText,#headersText",
+    "button,label,small,b,h1,h2,em,p,option,summary,#copyText,#headersText",
   )) {
     for (const node of parent.childNodes)
       if (node.nodeType === 3 && Object.hasOwn(labels, node.data.trim()))

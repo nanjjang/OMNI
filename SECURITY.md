@@ -3,6 +3,7 @@
 The browser app runs locally after loading. It does not upload source files or request network conversions. Opening GitHub Pages still contacts GitHub to fetch the page. Clipboard writes are explicit. The app keeps rule history in memory. Browser history, clipboard managers and downloads are controlled by your system.
 
 - Use trusted workbooks and images. File limits reduce accidental overload but do not provide a secure sandbox for hostile files.
+- Shared links encode the tool name, format and recipe in the URL fragment. This is readable text. It can appear in history, clipboard managers and messages. Review the complete recipe before sharing.
 - Review generated rules for personal information. Static pieces of examples can be included in exported HTML, Node modules and recipes. Reports may include file names, field names, rule literals or changed values.
 - Excel export uses string cells. CSV and TSV prefix potentially executable values with an apostrophe. Plain text is unguarded. Inspect outputs before pasting into spreadsheets.
 - HTML and JavaScript tools can run code. Only open tools you trust. Inspect release checksums and source before use. Windows builds are unsigned.

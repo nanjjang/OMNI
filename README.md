@@ -36,6 +36,10 @@ Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search
 
 **Undo and redo** remember up to twenty recipe changes in memory. Replacing the source or editing a record resets that history and unpins examples. Source files are never edited in place.
 
+## Share a working tool as a link
+
+Use **Export mini app → Copy link**. The tool name, format and rules are stored in the URL fragment. Recipients can review the rule and try it with their own data. The app does not include a separate copy of your rows or pinned examples. Fixed text in rules and patterns still travels with the link. Treat the link as public, including when pasting into chat or saving browser history. For more than 32 output fields or 6,000 encoded characters, use the HTML download.
+
 ## From example to API
 
 **Inspect** scans all records, even those beyond the preview. See which fields disappear, find blank outputs, spot spreadsheet formula prefixes and jump to duplicate results. The downloadable report includes column names, literal rule text and row numbers. Keep it private when appropriate.

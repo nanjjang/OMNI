@@ -1756,3 +1756,62 @@ canvas {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+
+#sharedInfo {
+  margin-top: 10px;
+}
+#sharedInfo summary {
+  font-size: 0.81rem;
+  color: var(--accent);
+  font-weight: 720;
+  cursor: pointer;
+}
+#sharedRecipe {
+  max-height: 200px;
+  background: var(--paper);
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px;
+  overflow: auto;
+  font-size: 0.8rem;
+}
+#linkError {
+  padding: 10px;
+  background: var(--paper);
+  color: var(--err);
+  border-radius: 9px;
+  margin: 10px 0;
+}
+#manualLink {
+  width: 100%;
+  padding: 8px;
+}
+#linkStatus {
+  display: block;
+  color: var(--accent);
+}
+#linkStatus:empty {
+  display: none;
+}
+#shareLink {
+  margin-right: auto;
+}
+#share form {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+#share form button {
+  min-height: 42px;
+}
+@media (max-width: 520px) {
+  #share form button {
+    flex: 1;
+    white-space: normal;
+    min-width: 110px;
+  }
+  #shareLink {
+    flex-basis: 100%;
+  }
+}

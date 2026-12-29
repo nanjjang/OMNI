@@ -40,6 +40,47 @@ try {
   await save("#nodeTool", "work/lines.mjs");
   await p.click("#pack");
   await p.fill("#toolTitle", '택배 / "Order" <001> & 100%');
+
+  // Force the manual clipboard path without touching the system clipboard.
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined }),
+  );
+  await p.click("#shareLink");
+  const shareURL = new URL(await p.inputValue("#manualLink"));
+  const decoded = Buffer.from(
+    shareURL.hash.split(".")[1],
+    "base64url",
+  ).toString("utf8");
+  assert.ok(
+    !decoded.includes("PRIVATE-942") && !decoded.includes("Taipei"),
+    "Link included a marked record",
+  );
+  assert.deepEqual(
+    JSON.parse(decoded).recipe,
+    JSON.parse(readFileSync("work/lines.json", "utf8")),
+  );
+  const receiver = await browser.newPage({
+    viewport: { width: 375, height: 812 },
+    locale: "ko-KR",
+  });
+  receiver.setDefaultTimeout(5000);
+  await receiver.context().setOffline(true);
+  await receiver.goto(home + shareURL.hash);
+  assert.equal(await receiver.inputValue("#raw"), "");
+  assert.equal(
+    await receiver.innerText("#toolName"),
+    '택배 / "Order" <001> & 100%',
+  );
+  await receiver.fill("#raw", next);
+  assert.deepEqual(JSON.parse(await receiver.innerText("#out")), expected);
+  await receiver.close();
+  const incomplete = await browser.newPage();
+  await incomplete.goto(home + shareURL.hash.slice(0, -6));
+  assert.ok(
+    await incomplete.isVisible("#linkError"),
+    "Broken links must not silently run a different tool",
+  );
+  await incomplete.close();
   await save("#confirm", "work/lines.html");
   const command = (args) =>
     JSON.parse(

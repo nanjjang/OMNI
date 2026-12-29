@@ -1,6 +1,7 @@
+import { incoming, wireLink } from "./share.js";
 import { choose } from "./choices.js";
 import { showChoices } from "./choice-ui.js";
-import { mountTool, encodedTitle } from "./tool.js";
+import { mountTool, encodedTitle, toolName } from "./tool.js";
 import {
   decodeRecipe,
   encodeRecipe,
@@ -22,7 +23,7 @@ import { compress } from "./image.js";
 import { solve, learn, render, ops, project, output } from "./engine.js";
 const $ = (id) => document.getElementById(id);
 const original = "<!doctype html>" + document.documentElement.outerHTML;
-const stored = JSON.parse($("seed").textContent);
+const stored = JSON.parse($("seed").textContent) ?? incoming();
 const savedFormat = $("seed").dataset.format;
 if (
   savedFormat &&
@@ -509,6 +510,11 @@ $("copy").onclick = async () => {
     prompt("Copy this result", complete());
   }
 };
+wireLink(() => ({
+  title: toolName(),
+  format: $("format").value,
+  recipe: encodeRecipe(rules(), input),
+}));
 $("pack").onclick = () => {
   $("review").textContent = recipe();
   $("share").showModal();
