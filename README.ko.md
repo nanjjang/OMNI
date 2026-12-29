@@ -21,6 +21,7 @@
 | 상황 | 바로 실행하기 |
 | --- | --- |
 | 예시에 맞는 규칙이 여러 개예요 | [답이 갈리는 행 찾기](https://nanjjang.github.io/OMNI/#teach) |
+| 수령 시간이 어디서 왔는지 궁금해요 | [주문 10행에서 수령표 1행까지 따라가기](https://nanjjang.github.io/OMNI/#origin) |
 | 주문과 수령 시간이 서로 다른 시트에 있어요 | [창구별 수령 시간과 장소 가져오기](https://nanjjang.github.io/OMNI/#pickup) |
 | 한 창구에 담당자가 두 명이에요 | [요일에 맞는 담당자 찾기](https://nanjjang.github.io/OMNI/#shifts) |
 | 엑셀 라벨에 빈칸이 남았어요 | [서식을 유지하면서 여덟 칸 채우기](https://nanjjang.github.io/OMNI/#dispatch) |

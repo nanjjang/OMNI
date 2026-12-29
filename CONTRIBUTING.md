@@ -30,6 +30,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - Run `node verify-extract.js` for a full round trip from sample lines through browser, saved recipe, offline tool, CLI and ZIP conversion.
 - Run `node verify-encoding.js` for a mixed-encoding batch, two versions of a Korean CSV, a corrupt byte past the preview and the exported Node and HTML tools. Pass firefox or webkit to verify another engine.
 - Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.
+- Run `node verify-results.js` to trace a label to its original characters and reference row, change the rule and undo it, then search a wide table and catch a failed lookup beyond the preview.
 - Run `node verify-lookup.js` with openpyxl to compare all pickup labels against the original sheets, check two-key repairs and unmatched exports, and replay separate, private inputs in HTML, a link and a Node tool.
 - Run `node verify-workbook.js` with openpyxl and Pillow. It imports a two-sheet workbook, fills blank labels, appends a separate sheet and checks formatting, untouched ZIP members, original cell addresses and hidden-sheet handling. Pass a base URL and optionally firefox or webkit to repeat the round trip.
 - Run `node verify-review.js` with openpyxl for compound keys, filtered paging and selective workbook exports. It checks the portable changes file against a reordered source, a newer unrelated edit and stale values.

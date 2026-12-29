@@ -21,6 +21,7 @@ The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit w
 | Start with | Try it in Studio |
 | --- | --- |
 | Two different rules fit your examples | [Find the row that tells them apart](https://nanjjang.github.io/OMNI/#teach) |
+| A time looks wrong on an order | [Trace the value to its exact row on another sheet](https://nanjjang.github.io/OMNI/#origin) |
 | Orders and a pickup directory in separate sheets | [Bring over the time and location](https://nanjjang.github.io/OMNI/#pickup) |
 | Two people share the same desk | [Find the second key that assigns the right person](https://nanjjang.github.io/OMNI/#shifts) |
 | An unfinished Excel workbook | [Fill eight cells and keep the formatting](https://nanjjang.github.io/OMNI/#dispatch) |

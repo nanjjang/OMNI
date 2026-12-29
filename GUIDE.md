@@ -21,6 +21,20 @@ Lisbon,K1-9903-GRY
 
 Drag a part to reorder it, use the arrow controls on a phone or press **Alt + ← / →** on a focused part. Changes stay in the editor until you apply them. **Undo** restores the previous rule. Input rows stay on your device. Check fixed text and column names before sharing a tool.
 
+## Trace a result to its source
+
+[Open order 0460](https://nanjjang.github.io/OMNI/#origin). Why is pickup at **09:00**? The tenth order in Dispatch says **A1**. The first record in Pickup gives **A1** its time. **Review link** highlights the route and the exact row in the second table. The numbers count data rows, starting below the header.
+
+[![The tenth order uses the first entry in the directory](docs/origin.png)](https://nanjjang.github.io/OMNI/#origin)
+
+1. Close the detail view. In **Output**, choose **Rows**, then the search icon. Type **부산** and press Enter. Select the highlighted **#0004 / 부산**.
+2. Choose **0004** to see which characters came from the original SKU. Choose **부산** to see the city instead. **Source row** returns to the selected field. **Edit visually** opens that exact part of the rule in Studio.
+3. Switch to **CSV** to check quoting. The search checks values before formatting. **Copy value** adds an apostrophe before a possible spreadsheet formula. Copying a complete result follows the selected format.
+
+[See the result table](docs/result.png) · [Phone layout](docs/result-mobile.png) · [Try the offline pickup tool](https://github.com/nanjjang/OMNI/releases/download/v0.19.0/Pickup-Labels.html)
+
+Use arrow keys in the table, Page Up or Page Down to move between groups of 15 rows, and Enter to trace the selected cell. Use Enter or Shift+Enter in the search box to cycle through matches. The search checks all output cells, including fields beyond the first 16. It ignores case and recognizes equivalent Unicode spellings. A later conversion error stops the search. Fields dropped by your rule are outside the search.
+
 ## Link two sheets by a shared value
 
 [![Twelve orders take their time and collection point from three reference rows](docs/pickup.png)](https://nanjjang.github.io/OMNI/#pickup)
@@ -312,7 +326,7 @@ Columns are estimated from whitespace. To override the layout, click between col
 
 - Drop **XLSX** to choose a visible worksheet. The same picker works in Compare. Batch takes an exact sheet name or defaults to each workbook’s first visible worksheet. A missing named sheet cancels the archive. Simple integer masks such as `00000` preserve leading zeros. Other cells use raw values, including serial dates. Formulas and error cells on the chosen sheet block import. Excel export uses text cells, frozen headers, filters, alternating row colors and fitted column widths. Use **Save a workbook copy** to retain the original sheets and styling.
 - **Image fit** accepts a pasted or dropped PNG, JPEG or WebP. Enter a KiB limit. OMNI tries quality settings, then reduces dimensions if needed. Output is still WebP or JPEG. Animation and metadata are discarded.
-- Use **Reset rules** to return to the input columns. The live preview covers a window of 150 rows or 16,000 characters. Download and copy use all records.
+- Use **Reset rules** to return to the input columns. The file preview shows up to 150 rows or 16,000 characters at a time. The table shows 15 rows and up to 16 fields per view. Download and copy use all records.
 
 ## Try it
 

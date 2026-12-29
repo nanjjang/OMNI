@@ -6,6 +6,7 @@ const labels = {
   "Previous match": "이전 검색 결과",
   "Output table": "결과 표",
   "Trace value": "값의 출처",
+  "Trace a value": "값의 출처 찾기",
   "Select a part to follow it back.": "출처를 확인할 부분을 선택하세요.",
   "View rule": "규칙 보기",
   "Source row": "원본 행",

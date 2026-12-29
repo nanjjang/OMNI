@@ -87,6 +87,13 @@ const starters = [
     "주문표에 창구별 수령 시간을 연결해요.",
   ],
   [
+    "origin",
+    "Trace a value",
+    "값의 출처 찾기",
+    "Follow an order to its time on another sheet.",
+    "다른 시트에서 수령 시간을 가져온 경로를 봐요.",
+  ],
+  [
     "dispatch",
     "Fill an Excel workbook",
     "엑셀 빈칸 채우기",

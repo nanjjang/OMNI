@@ -89,6 +89,10 @@ export function resultView({ select, inspect, onError }) {
       clearQuery();
     }
   }
+  function reset() {
+    clear();
+    preferred = null;
+  }
   function clear() {
     searchActive(false);
     root.hidden = true;
@@ -122,14 +126,20 @@ export function resultView({ select, inspect, onError }) {
     const rowHead = target.closest("tr").querySelector("th");
     const sticky =
       getComputedStyle(rowHead).position === "sticky" ? rowHead.offsetWidth : 0;
-    if (rect.top < view.top + head)
-      box.scrollTop -= view.top + head - rect.top + 2;
-    else if (rect.bottom > view.bottom)
-      box.scrollTop += rect.bottom - view.bottom + 2;
+    // A vertical card can fit the whole record. Keep its other fields
+    // alongside a search hit instead of stranding the hit at the bottom.
+    const record = target.closest("tr").getBoundingClientRect();
+    const bounds =
+      !sticky && record.height <= box.clientHeight - head ? record : rect;
+    const top = view.top + head;
+    const available = box.clientHeight - head;
+    if (bounds.top < top - 1 || bounds.bottom > top + available + 1)
+      box.scrollTop +=
+        bounds.top - top - Math.max(0, (available - bounds.height) / 2);
     if (rect.left < view.left + sticky)
       box.scrollLeft -= view.left + sticky - rect.left + 1;
-    else if (rect.right > view.right)
-      box.scrollLeft += rect.right - view.right + 1;
+    else if (rect.right > view.left + box.clientWidth)
+      box.scrollLeft += rect.right - view.left - box.clientWidth + 1;
   }
   function active(row, col, moveFocus) {
     const previous = box.querySelector('[data-col][tabindex="0"]');
@@ -391,5 +401,5 @@ export function resultView({ select, inspect, onError }) {
   };
   $("nextHit").onclick = () => find(1);
   $("prevHit").onclick = () => find(-1);
-  return { clear, update, anchor, focus, go };
+  return { reset, clear, update, anchor, focus, go };
 }

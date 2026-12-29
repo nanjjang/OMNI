@@ -348,6 +348,7 @@ const copies = workbookStudio({
   download,
 });
 function newSource(keepDirectory = false) {
+  results.reset();
   if (directory?.sameBook && !keepDirectory) directory = null;
   linked = baseTable = linkError = null;
   primaryBook = null;
