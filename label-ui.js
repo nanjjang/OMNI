@@ -13,7 +13,7 @@ const $ = (id) => document.getElementById(id);
 const controls = (slot) => $("card" + slot[0].toUpperCase() + slot.slice(1));
 const maxCards = 500;
 
-export function labelStudio({ get, download, showPass }) {
+export function labelStudio({ get, download, showPass, openRoll }) {
   const dialog = $("labels"),
     proof = $("sheetProof");
   let preferred = null,
@@ -50,6 +50,8 @@ export function labelStudio({ get, download, showPass }) {
     $("proofCard").replaceChildren();
     for (const slot of slots) controls(slot).replaceChildren();
     $("viewPass").onclick = null;
+    $("labelRoll").hidden = true;
+    $("labelRoll").onclick = null;
     source = columns = keys = null;
   };
   const tones = {
@@ -246,6 +248,8 @@ export function labelStudio({ get, download, showPass }) {
     $("cardFrame").style.height = "";
     $("viewPass").hidden = true;
     $("viewPass").onclick = null;
+    $("labelRoll").hidden = true;
+    $("labelRoll").onclick = null;
     $("cardPrev").disabled = $("cardNext").disabled = true;
     $("samplePosition").textContent = "—";
     $("miniPage").parentNode.hidden = true;
@@ -275,6 +279,19 @@ export function labelStudio({ get, download, showPass }) {
         }
         if (layout.qr) {
           $("viewPass").hidden = false;
+          $("labelRoll").hidden = false;
+          $("labelRoll").onclick = () => {
+            try {
+              openRoll({
+                table: source,
+                columns,
+                layout,
+                range: { first, end },
+              });
+            } catch (e) {
+              report(jobMessage(e), true);
+            }
+          };
           $("viewPass").onclick = () =>
             showPass(layout, source, columns, current);
         }

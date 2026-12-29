@@ -1,0 +1,69 @@
+<dialog id="door" aria-labelledby="doorTitle">
+ <div class="bar doorTop">
+  <h2 id="doorTitle">@icon(ScanLine)Attendance</h2>
+  <span id="rollSize" aria-hidden="true"></span><button id="resetRoll" disabled>@icon(RotateCcw)Reset</button><button id="closeDoor" aria-label="Close" data-close="door">@icon(X)</button>
+ </div>
+ <div id="doorContent">
+  <section class="doorStation" aria-labelledby="stationHeading">
+   <div class="doorScanner">
+    <h3 id="stationHeading"><span></span><b>Scan one pass</b></h3>
+    <div class="doorSquare">
+     <div class="doorAim" aria-hidden="true">
+       <i></i><i></i><i></i><i></i>@icon(QrCode)
+     </div>
+     <video id="gateFeed" playsinline muted hidden aria-label="Live camera preview"></video>
+     <button hidden id="testArrival"><canvas id="samplePass" width="1" height="1" aria-hidden="true"></canvas><b>Scan sample pass</b></button>
+    </div>
+    <div class="bar cameraChoices">
+     <button id="gateCamera" aria-pressed="false">@icon(Camera)<span id="gateCameraText"></span></button>
+     <button id="gatePicture">@icon(Image)Open image</button>
+     <input hidden type="file" id="gateImage" accept="image/jpeg,image/png,image/webp">
+    </div>
+    <small>Video stays on this device. Closing the scanner stops the camera.</small>
+   </div>
+   <form id="gateManual" autocomplete="off">
+    <label for="gateCode">Type the QR value</label>
+    <div class="bar"><input id="gateCode" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" required><button class="dark" type="submit">@icon(Check)Check in</button></div>
+   </form>
+   <div id="gateFeedback" role="status" aria-live="polite" aria-atomic="true"></div>
+   <p id="doorIssue" role="alert"></p>
+  </section>
+  <section id="doorGuests" aria-labelledby="guestTitle">
+    <div class="bar rollTitle">
+      <div><h2 id="guestTitle">Guest list</h2><small id="doorNote"></small></div>
+      <div class="rollCount"><b id="arrivedCount"></b><span id="rollTotal"></span></div>
+    </div>
+    <progress id="doorProgress" aria-label="Checked in" value="0" max="1"></progress>
+    <div class="bar rollTools">
+      <div class="seg" role="group" aria-label="Filter arrivals">
+        <button id="rollAll" aria-pressed="true">All</button>
+        <button id="rollWaiting" aria-pressed="false">Waiting</button>
+        <button id="rollHere" aria-pressed="false">Checked in</button>
+      </div>
+      <input id="guestSearch" type="search" aria-label="Find a guest" autocomplete="off">
+    </div>
+    <ul id="guestRows"></ul>
+    <div id="guestPages" class="bar">
+      <small id="guestRange"></small>
+      <button id="guestBack" aria-label="Previous page">@icon(ChevronLeft)</button>
+      <button id="guestMore" aria-label="Next page">@icon(ChevronRight)</button>
+    </div>
+  </section>
+ </div>
+ <div class="doorBottom">
+   <p id="rollWarning"></p>
+   <div class="bar rollActions">
+     <input hidden type="file" accept=".xlsx" id="rollFile">
+     <button id="loadRoll">@icon(FolderOpen)Open list</button>
+     <button id="mergeRoll">@icon(GitMerge)Merge</button>
+     <button id="saveRoll" class="dark">@icon(FileSpreadsheet)Save Excel</button>
+   </div>
+ </div>
+</dialog>
+<dialog id="rollReview" aria-labelledby="reviewRollTitle">
+ <div class="bar"><h2 id="reviewRollTitle"></h2><button data-close="rollReview" aria-label="Close">@icon(X)</button></div>
+ <p id="reviewRollText"></p>
+ <div id="rollChanges"></div>
+ <p id="reviewRollNote"></p>
+ <div class="bar reviewRollActions"><button data-close="rollReview">Cancel</button><button id="acceptRoll" class="dark"></button></div>
+</dialog>

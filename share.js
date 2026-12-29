@@ -84,7 +84,7 @@ export function parseLink(hash) {
 export function incoming() {
   try {
     const tool =
-      location.hash === "#checkin"
+      location.hash === "#checkin" || location.hash === "#arrivals"
         ? checked(checkinExample(navigator.language.startsWith("ko")))
         : parseLink(location.hash);
     if (tool) {

@@ -49,3 +49,4 @@ jobs:
           node verify-labels.js
           node verify-card.js
           node verify-entry.js
+          node verify-arrivals.js

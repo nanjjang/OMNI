@@ -36,6 +36,7 @@ writeFileSync(
   "dist/index.html",
   decorate(
     text("index.html")
+      .replace("<!--DOOR-->", () => text("door.html"))
       .replace("<!--PASS-->", () => text("pass.html"))
       .replace("<!--ENTRY-->", () => text("entry.html"))
       .replace("<!--MAKER-->", () => text("entry-maker.html"))
@@ -64,7 +65,8 @@ writeFileSync(
         text("lookup.css") +
         text("results.css") +
         text("entry.css") +
-        text("pass.css"),
+        text("pass.css") +
+        text("door.css"),
     )
     .replace(
       "/*APP*/",

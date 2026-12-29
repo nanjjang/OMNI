@@ -1,5 +1,23 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  Attendance: "출석부",
+  "Scan QR passes": "패스 읽고 출석 확인",
+  "Scan one pass": "패스 한 장 읽기",
+  "Live camera preview": "실시간 카메라 미리보기",
+  "Scan sample pass": "예시 패스 읽기",
+  "Open image": "이미지 열기",
+  "Video stays on this device. Closing the scanner stops the camera.":
+    "영상은 이 기기에서만 처리해요. 창을 닫으면 카메라가 꺼져요.",
+  "Type the QR value": "QR 값 직접 입력",
+  "Check in": "출석",
+  "Guest list": "참가자 명단",
+  "Checked in": "출석 완료",
+  "Filter arrivals": "출석 상태 선택",
+  Waiting: "도착 전",
+  "Find a guest": "참가자 찾기",
+  "Open list": "명단 열기",
+  Merge: "병합",
+  "Save Excel": "엑셀 저장",
   "QR value": "QR 내용",
   "Anyone with this image can read this value.":
     "이미지를 받는 사람은 누구나 이 값을 볼 수 있어요.",

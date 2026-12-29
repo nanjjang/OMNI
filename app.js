@@ -1,4 +1,5 @@
 import { formMaker } from "./entry-builder.js";
+import { doorStudio } from "./door-ui.js";
 import { passViewer } from "./pass.js";
 import { entryDesk } from "./entry-ui.js";
 import { formKeys, checkedForm } from "./entry-model.js";
@@ -794,17 +795,19 @@ function sample(i) {
   $("example").oninput();
   gridView.mode(false);
 }
+function launchForm(route) {
+  if (JSON.parse($("seed").textContent))
+    window.open(
+      "https://nanjjang.github.io/OMNI/#" + route,
+      "_blank",
+      "noopener",
+    );
+  else if (location.hash === "#" + route) reopen();
+  else location.hash = route;
+}
 const sampleLaunchers = {
-  checkin: () => {
-    if (JSON.parse($("seed").textContent))
-      window.open(
-        "https://nanjjang.github.io/OMNI/#checkin",
-        "_blank",
-        "noopener",
-      );
-    else if (location.hash === "#checkin") reopen();
-    else location.hash = "checkin";
-  },
+  checkin: () => launchForm("checkin"),
+  arrivals: () => launchForm("arrivals"),
   shifts: shiftsDemo,
   origin: () => dispatchDemo("origin"),
   pickup: () => dispatchDemo(true),
@@ -869,7 +872,7 @@ function checkDemo() {
 }
 function launchSample(id) {
   if (
-    !["messages", "gallery", "checkin"].includes(id) &&
+    !["messages", "gallery", "checkin", "arrivals"].includes(id) &&
     !fresh &&
     $("raw").value &&
     !confirm(
@@ -984,7 +987,9 @@ $("copy").onclick = async () => {
   }
 };
 const showPass = passViewer(download);
+const door = doorStudio({ download });
 const printStudio = labelStudio({
+  openRoll: door.show,
   showPass,
   get: () => ({ table, columns: table ? rules() : spec, row }),
   download,
@@ -1677,6 +1682,7 @@ $("toCSV").onclick = () => {
 };
 
 const desk = entryDesk({
+  openRoll: door.show,
   showPass,
   form: seededForm,
   get: () => ({
@@ -1982,6 +1988,8 @@ function teachDemo() {
   ]);
 }
 const sampleHash = location.hash.slice(1);
+if (sampleHash === "arrivals" && desk && !JSON.parse($("seed").textContent))
+  desk.demo();
 if (
   !seed &&
   sampleHash !== "routes" &&
@@ -2001,7 +2009,7 @@ document.querySelector(".skip").onclick = (event) => {
 const initial = location.href;
 function reopen() {
   if (
-    (!desk?.pending() && (fresh || !$("raw").value)) ||
+    (!desk?.pending() && !door.pending() && (fresh || !$("raw").value)) ||
     confirm(
       tr(
         "Replace this workspace with the linked tool?",
@@ -2009,6 +2017,7 @@ function reopen() {
       ),
     )
   ) {
+    door.leave();
     desk?.leave();
     location.reload();
   } else history.replaceState(null, "", initial);

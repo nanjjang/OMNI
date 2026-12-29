@@ -94,6 +94,13 @@ const starters = [
     "양식을 채우면 번호가 붙은 QR 명찰이 나와요.",
   ],
   [
+    "arrivals",
+    "Scan QR passes",
+    "패스 읽고 출석 확인",
+    "Try a sample pass twice. Count one arrival.",
+    "같은 패스를 두 번 읽어도 한 명만 출석해요.",
+  ],
+  [
     "origin",
     "Trace a value",
     "값의 출처 찾기",

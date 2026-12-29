@@ -1,0 +1,777 @@
+/* The arrival list is a separate, transient view. Its active QR reader
+   and the manual input are both available without changing the source. */
+#door {
+  width: min(1072px, 96vw);
+  padding: 0;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+}
+#door > * {
+  margin: 0;
+}
+#door .doorTop {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper);
+  padding: 13px 22px;
+  border-bottom: 1px solid var(--line);
+}
+#resetRoll {
+  color: var(--muted);
+  min-height: 36px;
+  padding: 5px 10px;
+  border-color: transparent;
+  background: none;
+  font-size: 0.82rem;
+}
+#resetRoll:not(:disabled):hover {
+  color: var(--accent);
+  background: var(--tint);
+}
+@media (max-width: 385px) {
+  #resetRoll .icon {
+    display: none;
+  }
+  #resetRoll {
+    padding: 4px 3px;
+  }
+  #door .doorTop {
+    gap: 6px;
+  }
+}
+#closeDoor {
+  width: 36px;
+  padding: 5px;
+}
+#doorTitle {
+  font-size: 1.14rem;
+}
+#doorContent {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+}
+.doorStation {
+  min-width: 0;
+  padding: 19px;
+  background: var(--soft);
+}
+.doorScanner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  color: #f7fffc;
+  text-align: center;
+  justify-items: center;
+  background:
+    radial-gradient(ellipse at 30% 12%, #18494d, transparent 63%),
+    linear-gradient(155deg, #062830, #071f2d);
+  border-radius: 17px;
+  padding: 17px;
+}
+.doorScanner:before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+  background: radial-gradient(#65ddbf5c 1px, transparent 1px) 0 0/17px 17px;
+  mask-image: linear-gradient(20deg, transparent 5%, black 75%);
+}
+#stationHeading {
+  font-size: 0.82rem;
+  font-weight: 730;
+  letter-spacing: 0.01em;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#stationHeading span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #88ffd9;
+  box-shadow: 0 0 0 4px #7cfece18;
+}
+.doorSquare {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  position: relative;
+  height: 208px;
+  margin: 12px 0 16px;
+  width: 100%;
+}
+.doorAim,
+#testArrival,
+#gateFeed {
+  grid-area: 1/1;
+}
+.doorAim {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 198px;
+  height: 198px;
+  z-index: 1;
+  color: #8ceacc;
+  pointer-events: none;
+}
+.doorAim > .icon {
+  height: 70px;
+  width: 70px;
+  stroke-width: 1.12;
+  opacity: 0.72;
+}
+.doorAim i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  color: #bcffe7;
+  border-style: solid;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 11px;
+}
+.doorAim i:nth-child(1) {
+  left: 0;
+  top: 0;
+}
+.doorAim i:nth-child(2) {
+  right: 0;
+  top: 0;
+  transform: rotate(90deg);
+}
+.doorAim i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+.doorAim i:nth-child(4) {
+  left: 0;
+  bottom: 0;
+  transform: rotate(270deg);
+}
+.doorSquare:has(#gateFeed:not([hidden])) .doorAim svg,
+.doorSquare:has(#gateFeed:not([hidden])) #testArrival,
+.doorSquare:has(#testArrival:not([hidden])) .doorAim svg {
+  display: none;
+}
+#gateFeed {
+  display: block;
+  height: 208px;
+  width: 208px;
+  background: #031720;
+  border-radius: 12px;
+  object-fit: cover;
+}
+#testArrival {
+  display: flex;
+  padding: 0;
+  flex-direction: column;
+  gap: 9px;
+  max-width: 100%;
+  background: transparent;
+  border: 0;
+  color: white;
+  position: relative;
+  z-index: 2;
+}
+#samplePass {
+  height: 153px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+  border-radius: 8px;
+  filter: drop-shadow(0 5px 12px #010e15aa);
+  transform: rotate(-5deg);
+  transition: transform 0.25s ease-out;
+}
+#testArrival b {
+  font-size: 0.8rem;
+  font-weight: 760;
+  line-height: 1.25;
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+  color: #c2fff0;
+}
+#testArrival:hover #samplePass {
+  transform: translateY(-3px) rotate(1deg);
+}
+#testArrival:focus-visible,
+.cameraChoices button:focus-visible {
+  outline-color: white;
+}
+.cameraChoices {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.cameraChoices button {
+  min-height: 42px;
+  padding: 8px 9px;
+  font-size: 0.83rem;
+}
+#gateCamera {
+  background: #a5f8da;
+  border-color: #a5f8da;
+  color: #083d37;
+}
+#gateCamera:hover {
+  background: #ddffee;
+}
+#gateCamera[aria-pressed="true"] {
+  background: #ffdec6;
+  border-color: #ffdec6;
+  color: #722513;
+}
+#gatePicture {
+  background: #123744;
+  color: #fafcfe;
+  border-color: #94baca;
+}
+#gatePicture:hover {
+  background: #21505b;
+}
+.doorScanner small {
+  font:
+    500 0.75rem/1.48 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  color: #c1dbdf;
+  margin: 12px 0 0;
+  max-width: 340px;
+}
+#gateManual {
+  display: block;
+  margin: 17px 0 0;
+}
+#gateManual label {
+  font-size: 0.86rem;
+  font-weight: 730;
+  margin-bottom: 7px;
+}
+#gateManual .bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#gateManual button {
+  min-height: 44px;
+}
+#gateCode {
+  font: 560 1rem/1.4 var(--mono);
+  padding: 10px 12px;
+}
+#gateFeedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 13px;
+  padding: 12px 14px;
+  margin: 14px 0 0;
+  background: var(--tint);
+  color: var(--accent);
+  border: 1px solid var(--stroke);
+}
+#gateFeedback:empty,
+#doorIssue:empty {
+  display: none;
+}
+#gateFeedback[data-type="new"] {
+  color: #06533d;
+  background: #dcfcee;
+  border-color: #99e9c7;
+}
+#gateFeedback[data-type="unknown"] {
+  color: #902641;
+  background: #fff3f4;
+  border-color: #ffd2da;
+}
+#gateFeedback[data-type="repeat"] {
+  color: #784218;
+  background: #fff3d7;
+  border-color: #f8d48f;
+}
+.gateMessage {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gateMessage b {
+  font-weight: 820;
+}
+.gateMessage small {
+  font: 530 0.77rem/1.4 var(--mono);
+  color: inherit;
+}
+.gateUndo {
+  font-size: 0.78rem;
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+#doorIssue {
+  color: var(--err);
+  font-size: 0.84rem;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+#doorGuests {
+  min-width: 0;
+  border-left: 1px solid var(--line);
+  padding: 23px 24px;
+}
+.rollTitle,
+.rollTools,
+.doorBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+#guestTitle {
+  font-size: 1.05rem;
+  margin: 0;
+}
+#doorNote,
+#guestRange {
+  font:
+    540 0.78rem/1.5 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  color: var(--muted);
+}
+.rollCount {
+  font: 550 1rem/1.4 var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+#arrivedCount {
+  color: var(--ink);
+  font-family: manrope, sans-serif;
+  letter-spacing: -0.05em;
+  font-size: 2.05rem;
+  line-height: 1.12;
+}
+#doorProgress {
+  appearance: none;
+  display: block;
+  margin: 14px 0 20px;
+  background: var(--soft);
+  width: 100%;
+  border: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  height: 8px;
+  color: #169d87;
+  accent-color: #169d87;
+}
+#doorProgress::-webkit-progress-bar {
+  background: var(--line);
+}
+#doorProgress::-webkit-progress-value {
+  background: linear-gradient(90deg, #129d8c, #65dcb1);
+}
+#doorProgress::-moz-progress-bar {
+  background: #169d87;
+}
+#guestSearch {
+  width: 150px;
+  min-width: 105px;
+  flex: 1;
+  min-height: 39px;
+  padding: 7px 11px;
+  font-size: 0.84rem;
+}
+.rollTools {
+  margin-bottom: 8px;
+}
+#guestRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.guestRow {
+  display: grid;
+  grid-template-columns: minmax(66px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 74px;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.guestRow.isHere .guestCode {
+  background: #defff2;
+  color: #105842;
+}
+.guestCode {
+  padding: 6px 8px;
+  min-width: 0;
+  max-width: 118px;
+  background: var(--soft);
+  font: 580 0.76rem/1.45 var(--mono);
+  border-radius: 7px;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.guestInfo {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.guestInfo b {
+  font-size: 0.91rem;
+  font-weight: 760;
+}
+.guestInfo small {
+  font:
+    540 0.79rem/1.45 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  color: var(--muted);
+}
+.guestClock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.guestClock time {
+  font: 640 0.75rem/1.35 var(--mono);
+  color: #087058;
+}
+[data-theme="night"] .guestClock time {
+  color: #8fefce;
+}
+.guestClock button {
+  font-size: 0.8rem;
+}
+.guestClock .checkGuest {
+  color: var(--accent);
+  background: var(--tint);
+  min-height: 38px;
+  border-color: var(--tint);
+}
+.guestClock .checkGuest:hover {
+  border-color: var(--accent);
+}
+.guestClock .reverseGuest {
+  min-height: 28px;
+  padding: 3px 9px;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.noGuest {
+  color: var(--muted);
+  margin-top: 32px;
+  text-align: center;
+}
+#guestPages {
+  margin-top: 13px;
+}
+#guestRange {
+  margin-right: auto;
+}
+#guestPages button {
+  width: 38px;
+  padding: 7px;
+}
+.doorBottom {
+  border-top: 1px solid var(--line);
+  padding: 15px 22px;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--paper);
+}
+#rollWarning {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0;
+}
+#rollWarning.pending {
+  color: var(--accent);
+  font-weight: 700;
+}
+.rollActions {
+  flex-shrink: 0;
+}
+.rollActions button {
+  min-height: 41px;
+}
+#rollChanges {
+  padding: 10px 15px;
+  border-radius: 10px;
+  background: var(--soft);
+}
+#rollChanges div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  padding: 7px 0;
+}
+#rollChanges b {
+  font: 620 0.98rem var(--mono);
+}
+#rollReview p {
+  overflow-wrap: anywhere;
+}
+.reviewRollActions {
+  justify-content: end;
+}
+#entryRoll {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--stroke);
+}
+#labelRoll {
+  color: var(--accent);
+}
+@media (max-width: 900px) {
+  #doorContent {
+    grid-template-columns: minmax(0, 0.89fr) minmax(0, 1fr);
+  }
+  #doorGuests,
+  .doorStation {
+    padding: 14px;
+  }
+  .doorScanner {
+    padding: 14px;
+  }
+  .cameraChoices button {
+    font-size: 0.78rem;
+    padding: 8px;
+  }
+  .rollTools {
+    flex-wrap: wrap;
+  }
+  #guestSearch {
+    min-width: 100%;
+    font-size: 1rem;
+  }
+  .doorBottom {
+    padding: 12px 15px;
+  }
+}
+@media (max-width: 760px) {
+  #door {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: none;
+    border-radius: 0;
+    scroll-padding: 66px 0 100px;
+  }
+  #door .doorTop {
+    padding: 9px 12px;
+  }
+  #doorContent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .doorStation {
+    background: var(--paper);
+    padding: 13px 15px;
+  }
+  .doorScanner {
+    padding: 13px;
+  }
+  #doorGuests {
+    border-left: 0;
+    padding: 7px 16px 17px;
+  }
+  #gateManual {
+    margin-top: 12px;
+  }
+  .doorBottom {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 14px max(11px, env(safe-area-inset-bottom));
+    gap: 7px;
+  }
+  #rollWarning {
+    font-size: 0.75rem;
+  }
+  .rollActions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .rollActions button {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.24;
+    font-size: 0.8rem;
+    padding: 7px;
+    gap: 5px;
+  }
+  .rollActions button:last-child {
+    flex: 1.2;
+  }
+  .rollTools > .seg {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .rollTools > .seg button {
+    flex: 1;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+  #doorProgress {
+    margin: 11px 0 14px;
+  }
+  .doorSquare {
+    margin: 7px 0 10px;
+  }
+  .doorScanner small {
+    margin-top: 9px;
+  }
+  .cameraChoices button {
+    font-size: 0.84rem;
+  }
+  .guestRow {
+    gap: 8px;
+  }
+  .guestCode {
+    max-width: 89px;
+  }
+  .guestClock button {
+    font-size: 0.76rem;
+  }
+  #entryBoard .entrySub > .bar:has(#entryRoll:not([hidden])) {
+    width: 100%;
+  }
+  #entryBoard #entryRoll {
+    margin-left: auto;
+  }
+  #entryBoard .entryFiles:has(#entryResume:not([hidden])) {
+    width: 100%;
+  }
+}
+@media (max-width: 540px) {
+  .layoutTop:has(#labelRoll:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .layoutTop:has(#labelRoll:not([hidden])) h2 {
+    grid-area: 1/1/2/3;
+  }
+  .layoutTop:has(#labelRoll:not([hidden])) #layoutClose {
+    grid-area: 1/3/2/4;
+  }
+  .layoutTop:has(#labelRoll:not([hidden])) #labelRoll {
+    grid-area: 2/1/3/2;
+  }
+  .layoutTop:has(#labelRoll:not([hidden])) #viewPass {
+    grid-area: 2/2/3/-1;
+  }
+  #labelRoll,
+  #viewPass {
+    padding: 8px;
+    font-size: 0.8rem;
+  }
+  .rollActions button .icon {
+    width: 15px;
+  }
+}
+@media (max-width: 415px) {
+  .rollActions button .icon {
+    display: none;
+  }
+  .cameraChoices button {
+    font-size: 0.79rem;
+  }
+  .doorStation {
+    padding: 10px;
+  }
+  #doorGuests {
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 355px) {
+  .cameraChoices button .icon,
+  .rollActions button .icon {
+    display: none;
+  }
+  .doorBottom {
+    padding: 9px 10px;
+  }
+  .guestClock .checkGuest {
+    padding: 7px;
+  }
+  .rollTools > .seg button {
+    padding: 4px 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #samplePass {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #gateFeedback[data-type="new"] .gateMessage {
+    animation: gateIn 0.2s ease-out both;
+  }
+  @keyframes gateIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  #doorProgress::-webkit-progress-value {
+    transition: width 0.24s ease-out;
+  }
+}
+
+#rollSize {
+  display: none;
+  color: var(--accent);
+  background: var(--tint);
+  font: 620 0.82rem var(--mono);
+  border-radius: 18px;
+  padding: 6px 11px;
+}
+@media (max-width: 760px) {
+  #rollSize {
+    display: block;
+  }
+}
+@media (min-width: 761px) {
+  #doorContent {
+    min-height: min(597px, 72dvh);
+  }
+  .doorStation {
+    padding-bottom: 14px;
+  }
+}
+
+@media (max-width: 430px) {
+  .doorTop:has(#rollSize.dense) #doorTitle .icon {
+    display: none;
+  }
+  .doorTop:has(#rollSize.dense) #doorTitle {
+    font-size: 1rem;
+  }
+  .doorTop:has(#rollSize.dense) #resetRoll .icon {
+    display: none;
+  }
+  #rollSize.dense {
+    font-size: 0.75rem;
+    padding: 6px 7px;
+  }
+  .rollTitle {
+    flex-wrap: wrap;
+  }
+}

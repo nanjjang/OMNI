@@ -35,6 +35,7 @@ export function entryDesk({
   commit,
   download,
   openLabels,
+  openRoll,
   share,
   showPass,
 }) {
@@ -347,6 +348,10 @@ export function entryDesk({
     $("entrySearch").placeholder = tr("Search entries", "명단 찾기");
     $("entrySearch").hidden = !count;
     $("entryResume").hidden = !!count;
+    $("entryRoll").hidden = !get().layout?.qr;
+    $("entryRollText").textContent = count
+      ? tr("Attendance", "출석부")
+      : tr("Open attendance", "출석부 열기");
     for (const id of ["entrySource", "entryPrint", "entryExport"])
       $(id).hidden = !count;
     const q = norm($("entrySearch").value);
@@ -446,6 +451,13 @@ export function entryDesk({
   }
   $("lastPass").onclick = () => pass(saved);
   $("entryPrint").onclick = () => openLabels();
+  $("entryRoll").onclick = () => {
+    try {
+      openRoll(get());
+    } catch (e) {
+      notice(jobMessage(e));
+    }
+  };
   $("labels").addEventListener("close", () => {
     if (!board.hidden) {
       preview();
@@ -580,6 +592,44 @@ export function entryDesk({
   document.fonts.ready.then(() => preview());
   return {
     sync,
+    demo() {
+      const names = tr(
+        [
+          "Ari Silva",
+          "Jun Kim",
+          "Maya Chen",
+          "Sami Park",
+          "Alex Lee",
+          "Noa Costa",
+          "Alex Park",
+          "Ava Kim",
+        ],
+        [
+          "최윤서",
+          "이서진",
+          "김하늘",
+          "배하진",
+          "류가을",
+          "한솔",
+          "이하늘",
+          "박지수",
+        ],
+      );
+      const teams = form.fields[1].choices;
+      const rows = names.map((name, i) => [
+        name,
+        teams[[2, 1, 0, 3, 1, 3, 0, 2][i]],
+        "A-00" + (i + 1),
+      ]);
+      apply(
+        form.fields.map((f) => f.key),
+        rows,
+        2,
+      );
+      dirty = false;
+      sync();
+      openRoll(get(), true);
+    },
     pending,
     leave: () => window.removeEventListener("beforeunload", warn),
   };
