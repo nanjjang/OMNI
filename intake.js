@@ -317,14 +317,43 @@ export function sourceCell(plan, row, column) {
   };
 }
 export function replaceCell(plan, row, column, value) {
-  if (/[\n\r]/.test(value))
-    error("Keep this value on one line.", "한 줄 안에서 값을 바꾸세요.");
-  const { start, end } = sourceCell(plan, row, column);
-  const next = intake(
-    plan.source.slice(0, start) + value + plan.source.slice(end),
-    { kind: plan.kind },
-  );
+  return replaceCells(plan, [{ row, column, value }]);
+}
+
+// Apply edits against one immutable parse. Sort once in source order: an
+// earlier replacement can be longer, and fields can appear in any order.
+// Parse the combined text again before exposing any part of the result.
+export function replaceCells(plan, changes) {
   const { keys, rows } = plan.table;
+  const expected = new Map();
+  const edits = [];
+  let length = plan.source.length;
+  for (const { row, column, value } of changes) {
+    if (typeof value !== "string" || /[\r\n]/.test(value))
+      error("Keep this value on one line.", "한 줄 안에서 값을 바꾸세요.");
+    const location = sourceCell(plan, row, column);
+    const id = row * keys.length + column;
+    if (expected.has(id))
+      error("Choose one edit per cell.", "한 칸에는 하나의 수정만 선택하세요.");
+    expected.set(id, value);
+    const { start, end } = location;
+    length += value.length - (end - start);
+    edits.push({ start, end, value });
+  }
+  if (length > 2000000)
+    error(
+      "These edits would exceed two million characters.",
+      "수정 후 원문이 200만 자를 넘어요.",
+    );
+  const parts = [];
+  let previous = 0;
+  for (const { start, end, value } of edits.sort((a, b) => a.start - b.start)) {
+    if (start < previous) error("Two edits overlap.", "수정할 범위가 겹쳐요.");
+    parts.push(plan.source.slice(previous, start), value);
+    previous = end;
+  }
+  parts.push(plan.source.slice(previous));
+  const next = intake(parts.join(""), { kind: plan.kind });
   if (
     !next ||
     next.table.keys.length !== keys.length ||
@@ -334,7 +363,7 @@ export function replaceCell(plan, row, column, value) {
     rows.some((r, i) =>
       r.some(
         (v, j) =>
-          next.table.rows[i][j] !== (i === row && j === column ? value : v),
+          next.table.rows[i][j] !== (expected.get(i * keys.length + j) ?? v),
       ),
     )
   )
