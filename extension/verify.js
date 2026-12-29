@@ -5,7 +5,9 @@ import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const server = createServer((req, res) => {
   res.setHeader("content-type", "text/html; charset=utf-8");
-  res.end("<textarea>City,ID\nSeoul,001\nBusan,002</textarea>");
+  res.end(
+    "<textarea>City,ID\nSeoul,001\nBusan,002</textarea><textarea>City,ID\nSeoul,001\nBusan,002</textarea>",
+  );
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const path = resolve("work/extension-test");
@@ -29,7 +31,7 @@ try {
   await ui.goto(worker.url().replace("worker.js", "popup.html"));
   const page = await ctx.newPage();
   await page.goto("http://127.0.0.1:" + server.address().port);
-  const field = page.locator("textarea");
+  const field = page.locator("textarea").first();
   await field.selectText();
   async function transform() {
     for (let attempt = 0; attempt < 10; attempt++) {
@@ -75,6 +77,20 @@ try {
   }
   const expected = "001 — Seoul\n002 — Busan";
   assert.equal(await transform(), expected);
+  const layout = await ui.evaluate(() => {
+    const popup = chrome.extension.getViews({ type: "popup" })[0];
+    const rect = (sel) =>
+      popup.document.querySelector(sel).getBoundingClientRect();
+    return {
+      menuBottom: rect("header nav").bottom,
+      statusTop: rect("#selectionStatus").top,
+      resultTop: rect("#out").top,
+    };
+  });
+  assert.ok(
+    layout.menuBottom <= layout.statusTop && layout.resultTop < 550,
+    JSON.stringify(layout),
+  );
   await replace();
   assert.equal(await field.inputValue(), expected);
   await ui.evaluate(() =>
@@ -91,6 +107,22 @@ try {
   });
   await replace();
   assert.equal(await field.inputValue(), "New draft");
+  await ui.evaluate(() =>
+    chrome.extension.getViews({ type: "popup" })[0].close(),
+  );
+  await field.evaluate((el) => {
+    el.value = "City,ID\nSeoul,001\nBusan,002";
+    el.select();
+  });
+  assert.equal(await transform(), expected);
+  const other = page.locator("textarea").last();
+  await other.selectText();
+  await replace();
+  assert.equal(
+    await other.inputValue(),
+    "City,ID\nSeoul,001\nBusan,002",
+    "An identical selection in a different field must not be overwritten",
+  );
   console.log(
     "Isolated extension popup transformed the table and refused a stale selection.",
   );

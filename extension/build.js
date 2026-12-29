@@ -13,12 +13,9 @@ const page = html
   .replace("script-src 'unsafe-inline'", "script-src 'self'")
   .replace(
     "<main>",
-    '<div class="extension"><small id="selectionStatus"></small><button id="replace" hidden>Replace selection</button></div><main>',
+    '<div class="extension"><small role="status" id="selectionStatus"></small><button class="dark" id="replace" hidden>Replace selection</button></div><main>',
   )
-  .replace(
-    "</style>",
-    "body{width:780px}#nodeTool,.jump,.flow,.introcopy,.utility,.actions,#pack,footer{display:none!important}.nav{min-height:42px}.sourcebody{padding:6px}.top{padding:6px}.grid{grid-template-columns:1fr 1fr}.intro{display:none}.editbody{gap:4px;padding:6px}.extension{display:flex;align-items:center;justify-content:space-between;padding:4px 20px}.intro>div:first-child,#pack,footer,header a{display:none}.intro{margin:4px 0}header{height:44px}.grid{gap:8px}article{padding:9px}button,select{padding:5px 7px}#raw{height:105px}textarea{height:50px}#out{max-height:130px}</style>",
-  );
+  .replace("</style>", () => read("extension/popup.css", "utf8") + "</style>");
 write(root + "popup.html", page);
 await build({
   stdin: {
@@ -32,6 +29,7 @@ await build({
 const files = {};
 for (const name of [
   "manifest.json",
+  ...Object.values(JSON.parse(read("extension/manifest.json", "utf8")).icons),
   "worker.js",
   "LICENSE",
   "NOTICE",
@@ -42,7 +40,7 @@ for (const name of [
     write(
       root + name,
       read(
-        name.endsWith("json") || name.endsWith(".js")
+        name.endsWith("json") || name.endsWith(".js") || name.endsWith(".png")
           ? "extension/" + name
           : name,
       ),

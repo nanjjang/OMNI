@@ -1,0 +1,209 @@
+body {
+  width: 780px;
+  font-size: 13px;
+}
+header .nav,
+main,
+.extension {
+  width: calc(100% - 24px);
+  margin-inline: auto;
+}
+header .nav {
+  min-height: 46px;
+  gap: 16px;
+  flex-wrap: nowrap;
+  padding-block: 4px;
+}
+.brand {
+  font-size: 1.12rem;
+  gap: 6px;
+}
+.brand svg {
+  width: 28px;
+  height: 28px;
+}
+header .nav nav {
+  order: 0;
+  width: auto;
+  display: flex;
+  gap: 5px;
+  border: 0;
+  padding: 0;
+}
+header .nav nav .icon {
+  display: inline;
+}
+#nodeTool,
+.jump,
+.intro,
+footer,
+header a,
+#palette,
+#pack,
+#demo {
+  display: none !important;
+}
+#night {
+  height: 30px;
+  width: 30px;
+}
+.extension {
+  display: flex;
+  gap: 10px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+}
+#selectionStatus {
+  color: var(--muted);
+  font:
+    600 12px/1.4 manrope,
+    system-ui;
+}
+#replace {
+  min-height: 32px;
+  flex: none;
+}
+.grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+article {
+  border-radius: 12px;
+}
+.sourcebody,
+.editbody {
+  padding: 8px 10px;
+  gap: 6px;
+}
+.top,
+.result .top {
+  padding: 6px 10px;
+  min-height: 43px;
+  gap: 5px;
+}
+.bar {
+  gap: 5px;
+}
+.bar h2 {
+  font-size: 14px;
+  gap: 5px;
+}
+.bar button,
+.bar select,
+header button,
+.bar button:has(> .icon:first-child),
+.nav nav button {
+  font-size: 11.5px;
+  min-height: 28px;
+  padding: 5px 8px;
+}
+.bar .icon,
+header .icon {
+  width: 15px;
+  height: 15px;
+}
+#sheet,
+#raw {
+  height: 180px;
+  min-height: 155px;
+  font-size: 12px;
+}
+#sheet table,
+td:first-child,
+th:first-child {
+  font-size: 12px;
+}
+#sheet td,
+#sheet th {
+  padding: 6px 8px;
+  max-width: 160px;
+}
+#sheet td button {
+  min-height: 20px;
+  min-width: 20px;
+  padding: 2px;
+}
+#sheet td:first-child,
+#sheet th:first-child {
+  width: 32px;
+}
+.seg {
+  padding: 1px;
+}
+#example,
+#rule {
+  height: 45px;
+  min-height: 42px;
+  font-size: 12px;
+  padding: 7px 9px;
+}
+#settings,
+#undo,
+#redo,
+#prev,
+#next,
+#expand,
+#editRow,
+#findNext {
+  width: 28px;
+  padding: 0;
+}
+#find {
+  padding: 4px 8px;
+  min-height: 29px;
+  height: 29px;
+  font-size: 12px;
+}
+#hint,
+.prompt label,
+#index,
+#count,
+small {
+  font-size: 11.5px;
+}
+#fields {
+  max-height: 48px;
+  flex-wrap: nowrap;
+  gap: 4px;
+  scrollbar-width: thin;
+}
+#fields button {
+  padding: 4px 7px;
+  min-height: 26px;
+  flex: none;
+  white-space: nowrap;
+  font-size: 11px;
+}
+#fields small {
+  font-size: 10px;
+}
+#tabs {
+  gap: 4px;
+}
+.result {
+  margin: 9px 0;
+}
+#out {
+  max-height: 105px;
+  min-height: 85px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+dialog {
+  max-height: 94vh;
+}
+#choices {
+  gap: 3px;
+  padding: 6px;
+}
+.choiceCards {
+  max-height: 92px;
+  padding: 3px;
+}
+
+.result .top #summary {
+  min-width: 0;
+  font-size: 11px;
+}

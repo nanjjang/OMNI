@@ -6,6 +6,7 @@
 <ImplicitUsings>enable</ImplicitUsings>
 <Nullable>enable</Nullable>
 <AssemblyName>OMNI-Lens</AssemblyName>
+<ApplicationIcon>omni.ico</ApplicationIcon>
 <Version>0.7.0</Version>
 </PropertyGroup>
 </Project>

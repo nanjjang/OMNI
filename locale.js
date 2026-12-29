@@ -1,5 +1,6 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Replace selection": "선택 영역 바꾸기",
   "Choose a worksheet": "시트 선택",
   "Only visible worksheets are listed. Dates may appear as serial numbers.":
     "표시된 시트만 선택할 수 있습니다. 날짜는 일련번호일 수 있습니다.",

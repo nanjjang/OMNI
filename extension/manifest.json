@@ -1,11 +1,38 @@
 {
- "manifest_version":3,
- "name":"OMNI Selection",
- "version":"0.7.0",
- "description":"Transform selected table text locally. Preview before replacing text in a plain textarea.",
- "permissions":["activeTab","scripting","contextMenus"],
- "action":{"default_title":"Open selected text in OMNI","default_popup":"popup.html"},
- "background":{"service_worker":"worker.js"},
- "commands":{"_execute_action":{"suggested_key":{"default":"Alt+Shift+O"},"description":"Open selected content"}}
+  "manifest_version": 3,
+  "name": "OMNI Selection",
+  "version": "0.7.0",
+  "description": "Transform selected table text locally. Preview before replacing text in a plain textarea.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus"
+  ],
+  "action": {
+    "default_title": "Open selected text in OMNI",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "omni16.png",
+      "32": "omni32.png",
+      "48": "omni48.png",
+      "128": "omni128.png"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      },
+      "description": "Open selected content"
+    }
+  },
+  "icons": {
+    "16": "omni16.png",
+    "32": "omni32.png",
+    "48": "omni48.png",
+    "128": "omni128.png"
+  }
 }
-

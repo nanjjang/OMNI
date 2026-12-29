@@ -1,5 +1,7 @@
 // This function is serialized by chrome.scripting and runs in the isolated world.
 export function selection(action = "read", expected = "", replacement = "") {
+  const origin = Symbol.for("omni.selection.origin");
+  if (action === "read") delete globalThis[origin];
   const el = document.activeElement;
   const editable = el instanceof HTMLTextAreaElement;
   if (el instanceof HTMLInputElement)
@@ -8,9 +10,21 @@ export function selection(action = "read", expected = "", replacement = "") {
     const { selectionStart: start, selectionEnd: end } = el;
     const text = el.value.slice(start, end);
     if (!text) return { error: "Select table text first." };
-    if (action === "read")
+    if (action === "read") {
+      if (!el.readOnly && !el.disabled)
+        globalThis[origin] = { field: new WeakRef(el), start, end };
       return { text, editable: !el.readOnly && !el.disabled };
-    if (el.readOnly || el.disabled || expected !== text)
+    }
+    const original = globalThis[origin];
+    delete globalThis[origin];
+    if (
+      el.readOnly ||
+      el.disabled ||
+      expected !== text ||
+      original?.field.deref() !== el ||
+      original.start !== start ||
+      original.end !== end
+    )
       return { error: "Selection changed. Nothing replaced." };
     el.setRangeText(replacement, start, end, "select");
     el.dispatchEvent(new Event("input", { bubbles: true }));
