@@ -1,0 +1,122 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #121836;
+  font-family: manrope, "Malgun Gothic", system-ui, sans-serif;
+}
+main {
+  width: 1120px;
+  height: 560px;
+  overflow: hidden;
+  position: relative;
+  background:
+    radial-gradient(ellipse 44% 74% at 87% 118%, #c3f2ed, transparent),
+    radial-gradient(ellipse 50% 80% at 79% 25%, #d6dcff, transparent),
+    linear-gradient(115deg, #fbfcff, #e7ebff);
+}
+aside {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#7a8cca77 1px, transparent 1.2px) 0 0/19px 19px;
+  mask-image: linear-gradient(90deg, transparent 33%, black 66%, #0008);
+}
+header,
+footer,
+section {
+  position: absolute;
+  left: 48px;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  top: 40px;
+  letter-spacing: -1.8px;
+  font-size: 30px;
+  font-weight: 830;
+}
+header svg {
+  width: 43px;
+  height: 43px;
+}
+section {
+  top: 157px;
+  width: 375px;
+}
+h1 {
+  font-size: 59px;
+  font-weight: 830;
+  letter-spacing: -0.065em;
+  line-height: 1.07;
+  margin: 0;
+}
+em {
+  font-style: normal;
+  color: #464ae5;
+}
+p {
+  font-size: 25px;
+  font-weight: 610;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+  margin: 27px 0 0;
+  max-width: 329px;
+  color: #394466;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+html[lang="ko"] h1 {
+  line-height: 1.18;
+  font-size: 53px;
+  letter-spacing: -0.06em;
+}
+html[lang="ko"] p {
+  font-size: 23px;
+  line-height: 1.55;
+  max-width: 302px;
+  letter-spacing: -0.045em;
+}
+footer {
+  bottom: 51px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+i {
+  width: 29px;
+  height: 6px;
+  border-radius: 9px;
+  background: #c5ccec;
+}
+i.on {
+  width: 53px;
+  background: #484dee;
+}
+img {
+  position: absolute;
+  display: block;
+  border-radius: 22px;
+  outline: 1px solid #10143513;
+  box-shadow:
+    0 24px 46px -22px #2c316666,
+    0 7px 14px -6px #20265b1a;
+}
+#input,
+#output {
+  border-radius: 17px;
+}
+#cursor {
+  position: absolute;
+  filter: drop-shadow(0 3px 4px #10143345);
+  transform-origin: 3px 3px;
+}
+#tap {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 6px solid #4e4fff;
+  background: #eaeaff6c;
+}

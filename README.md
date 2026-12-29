@@ -1,12 +1,31 @@
 # OMNI
 
-**Turn one example into a tool you can share.** Paste a table or mark the parts that change in a list of messages. Show OMNI the output you want for one record. Check the rule, then share a link or a single HTML file that works offline.
+**Turn one example into a tool you can share.** Give OMNI a table and one example of the result you want. Click any part of the output to see where it came from, check the other rows and take your tool offline as a single HTML file.
 
-[Open Studio](https://nanjjang.github.io/OMNI/) · [Try a live example](https://nanjjang.github.io/OMNI/#teach) · [Download offline](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html) · [한국어](README.ko.md) · [MIT](LICENSE)
+[Open Studio](https://nanjjang.github.io/OMNI/) · [Edit a live example](https://nanjjang.github.io/OMNI/#trace) · [Download offline](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html) · [한국어](README.ko.md) · [MIT](LICENSE)
 
-[![Choose the right source column, share the rule and transform another table](docs/walkthrough.gif)](https://nanjjang.github.io/OMNI/#routes)
+[![Follow an extra digit back to its source, fix one of seven labels and run the saved tool on a new table](docs/visual.gif)](https://nanjjang.github.io/OMNI/#trace)
 
-[19-second walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.7.0/OMNI-Share.mp4) · [Static preview](docs/preview.png) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip) · [All releases](https://github.com/nanjjang/OMNI/releases)
+[Watch the 16-second demo](https://github.com/nanjjang/OMNI/releases/download/v0.17.0/OMNI-Visual-en.mp4) · [Static preview](docs/visual.png) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip) · [All releases](https://github.com/nanjjang/OMNI/releases)
+
+## Where did that extra digit come from?
+
+The code `A2-03064-INK` should print as **#03064 · LIMA**. Extracting every digit also picks up the 2 in A2. Six other labels look right with either rule.
+
+1. [Open the working rule](https://nanjjang.github.io/OMNI/#trace). Row 4 shows the second part of the code. Change **Split by separator** to **All digits** to reproduce the mistake.
+2. Choose **Changes only**. The preview highlights the extra 2 and shows the single affected row. Choose **Apply edits** to try it on the whole table.
+3. Click **203064** in the live preview. Choose **Split by separator**, part **2**, separator **-**. Check the highlighted source, apply the fix and select **Export mini app**.
+
+[Download the finished tool](https://github.com/nanjjang/OMNI/releases/download/v0.17.0/OMNI-Label-Desk.html) and paste this into it. The fields have changed places. The first label should read **#00007 · OSLO**.
+
+```csv
+City,SKU
+Oslo,A9-00007-RED-L
+Paris,P5-0273-OS-11
+Lisbon,K1-9903-GRY
+```
+
+Drag a part to reorder it, use the arrow controls on a phone or press **Alt + ← / →** on a focused part. Changes stay in the editor until you apply them. **Undo** restores the previous rule. Input rows stay on your device. Check fixed text and column names before sharing a tool.
 
 ## What if two examples fit four rules?
 
@@ -70,6 +89,8 @@ Use the cloud button on the hosted Studio. **Save for offline use** keeps the ap
 Browser storage can be cleared. **Download HTML** gives you a separate file you can keep and move between computers. Both options save a clean Studio with sample data. To keep your own work, save the recipe and original data separately. **Remove copy** leaves your gallery alone. Installing an app shortcut is optional and depends on your browser.
 
 ## Choose the right field
+
+[See how to disambiguate two matching cities](docs/walkthrough.gif) · [Watch the 19-second video](https://github.com/nanjjang/OMNI/releases/download/v0.7.0/OMNI-Share.mp4) · [Studio overview](docs/preview.png)
 
 Suppose a parcel starts and ends in Seoul. Typing `0001 → Seoul` leaves two plausible rules. OMNI looks for a record where the columns disagree and shows what each choice would produce. [Open the example](https://nanjjang.github.io/OMNI/#routes) and choose **To**. The third label should read **0003 → Paris** in the English example.
 

@@ -1,12 +1,31 @@
 # OMNI 한국어 안내
 
-[웹 앱 실행](https://nanjjang.github.io/OMNI/) · [Windows 패키지](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip) · [오프라인 HTML](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html)
+**표에서 원하는 결과 한 줄을 보여 주세요.** 결과를 누르면 원본의 어느 부분에서 왔는지 볼 수 있어요. 다른 행에 적용될 내용을 확인한 뒤 인터넷 없이 쓸 수 있는 HTML 도구로 저장하세요.
 
-**표나 반복되는 문장에서 원하는 결과 한 줄을 보여 주세요.** 추론한 규칙을 확인한 뒤 링크로 나누거나 인터넷 없이 쓸 수 있는 HTML 도구로 저장할 수 있습니다.
+[웹 앱 실행](https://nanjjang.github.io/OMNI/) · [직접 편집해 보기](https://nanjjang.github.io/OMNI/#trace) · [오프라인 HTML](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html) · [Windows 패키지](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip) · [English](README.md)
 
-[두 열 구분 예시 실행](https://nanjjang.github.io/OMNI/#routes) · [19초 시연 영상](https://github.com/nanjjang/OMNI/releases/download/v0.7.0/OMNI-Share.mp4)
+[![결과를 눌러서 잘못 들어간 숫자 하나를 찾아 고치고 새 표에 적용하는 과정](docs/visual-ko.gif)](https://nanjjang.github.io/OMNI/#trace)
 
-첫 주문의 출발지와 도착지가 모두 서울이면 어느 열을 써야 할지 알 수 없습니다. 한국어 예시에서 세 번째 주문의 **도착지**를 선택해 보세요. 화면에 `0003 → 부산`이 나타납니다.
+[16초 한국어 영상](https://github.com/nanjjang/OMNI/releases/download/v0.17.0/OMNI-Visual-ko.mp4) · [모바일 화면](docs/visual-mobile.png) · [전체 편집 화면](docs/visual.png)
+
+## 숫자 하나가 어디서 더 붙었을까요?
+
+`A2-03064-INK`에서 필요한 건 **#03064 · 제주**예요. 숫자를 전부 모으면 앞의 A2에서 2까지 딸려 와요. 나머지 여섯 줄은 두 방법 모두 같은 결과가 나와요.
+
+1. [완성된 규칙 열기](https://nanjjang.github.io/OMNI/#trace)에서 네 번째 행을 확인하세요. **구분자로 나누기**를 **숫자만**으로 바꾸면 문제가 나타납니다.
+2. **변경만 보기**를 누르세요. 영향을 받는 한 행과 추가된 2가 표시됩니다. **변경 적용**을 누르세요.
+3. 결과 미리보기에서 **203064**를 누르고 **구분자로 나누기**를 선택하세요. 부분 번호는 **2**, 구분자는 **-**예요. 원본에서 강조한 부분을 확인하고 **변경 적용**을 누른 뒤 **미니 앱 만들기**로 저장하세요.
+
+저장한 앱을 열고 아래 표를 붙여 넣어 보세요. 열 순서가 바뀌어도 첫 라벨은 **#00007 · 강릉**으로 나와요.
+
+```csv
+도시,상품코드
+강릉,A9-00007-RED-L
+전주,P5-0273-OS-11
+울산,K1-9903-GRY
+```
+
+결과의 각 부분을 드래그하면 순서를 바꿀 수 있어요. 휴대폰에서는 화살표 버튼을, 키보드에서는 **Alt + ← / →**를 이용하세요. 편집 중에는 취소할 수 있고 적용한 뒤에도 실행 취소가 가능해요. 공유 전에는 규칙에 넣은 문구와 열 이름에 개인 정보가 없는지 확인하세요.
 
 ## 두 가지 예시로 규칙 찾기
 
@@ -93,6 +112,12 @@ A4나 미국 레터 용지를 선택하세요. 인쇄 배율을 100%로 맞추�
 **미니 앱 만들기 → QR 카드 → PNG 저장**을 선택하면 규칙이 담긴 이미지가 생깁니다. 휴대폰 카메라로 스캔하면 공개 웹 앱에서 열립니다. 도구 이름, 열 이름, 고정한 문구와 포함한 라벨 디자인은 누구나 읽을 수 있습니다. 규칙이 길면 HTML을 쓰세요.
 
 오프라인에서도 `.omni.png` 파일을 OMNI로 끌어놓을 수 있어요. 이름을 바꾼 이미지나 화면 캡처는 **갤러리 → 도구 카드 읽기**에서 여세요. QR을 기기에서 읽으므로 인터넷 없이 규칙을 확인한 뒤 새 탭에서 열거나 HTML로 저장할 수 있습니다. 지금 작업 중인 표는 그대로 유지됩니다.
+
+## 두 열의 값이 같을 때
+
+[두 열 구분 예시 실행](https://nanjjang.github.io/OMNI/#routes) · [19초 시연 영상](https://github.com/nanjjang/OMNI/releases/download/v0.7.0/OMNI-Share.mp4)
+
+첫 주문의 출발지와 도착지가 모두 서울이면 어느 열을 써야 할지 알 수 없습니다. 한국어 예시에서 세 번째 주문의 **도착지**를 선택해 보세요. 화면에 `0003 → 부산`이 나타납니다.
 
 ## 내 표의 열 이름이 다를 때
 

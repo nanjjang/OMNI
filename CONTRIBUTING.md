@@ -25,6 +25,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - Run `npm run verify:package` to install the tarball in isolation without registry access and verify its command, programmatic import and worker. Run `node verify-offline.js` with Chromium to exercise saved HTML, mixed-release updates, offline replay and scoped removal.
 - Run `npm test` for table integrity, conversion routes, local HTTP and CLI behavior.
 - Install Chromium with `npx playwright install chromium`. Run `node verify.js` for offline replay, recipe exports and large tables.
+- Run `node verify-visual.js` to edit one occurrence of a repeated field, change part order and undo the change, check a failure past row 2,100 and open a saved tool without the private source. Pass an app URL and `firefox` or `webkit` to use those engines.
 - Run `node verify-teach.js` to distinguish overlapping patterns, block stale and conflicting answers, preserve already-filled cells, and replay a taught column on new input.
 - Run `node verify-extract.js` for a full round trip from sample lines through browser, saved recipe, offline tool, CLI and ZIP conversion.
 - Run `node verify-encoding.js` for a mixed-encoding batch, two versions of a Korean CSV, a corrupt byte past the preview and the exported Node and HTML tools. Pass firefox or webkit to verify another engine.
@@ -47,3 +48,7 @@ After the label check, run `node demo-print.js --proof` to inspect representativ
 ## Record the rule-finding walkthrough
 
 After a build, run `node demo-teach.js --proof` for the English storyboard or add `--ko` for Korean. Remove `--proof` to render the silent video with FFmpeg and Chromium. The script derives the opening choices from the app, downloads a working HTML tool and runs it offline on a second table before recording. Release edits include original music.
+
+## Record the visual editor walkthrough
+
+After a build, run `node demo-visual.js --proof` for the storyboard. Add `--ko` to exercise the Korean example and UI. Omit `--proof` to encode a 16-second silent MP4 with FFmpeg. The script follows the extra digit to its source, changes the rule, reviews the one affected row and checks the downloaded app on a second table with the browser offline.
