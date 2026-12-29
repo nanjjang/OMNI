@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><title>OMNI · Data by example</title><style>/*STYLE*/</style>
+<header><strong><i>✳</i> OMNI</strong><span class="status">● &nbsp; On device</span><a href="https://github.com/nanjjang/OMNI" target="_blank" rel="noopener">GitHub ↗</a></header>
+<main><section class="intro"><div><small>01 — DATA BY EXAMPLE</small><h1>Show it once<span>.</span></h1><p>Write one example. Turn every row into the same format.</p></div>
+<div class="actions"><button id="load">Open recipe</button><button id="save">Save recipe</button><button class="dark" id="pack">Export mini app ↗</button></div></section>
+<div class="grid"><article><div class="bar"><b>Source</b><select id="demo" aria-label="Examples"><option value="">Try a sample</option><option>Launch list</option><option>Product links</option><option>배송 라벨</option></select><button id="open">Import</button></div>
+<textarea id="raw" aria-label="Source data" spellcheck="false" placeholder="Paste or drop CSV, TSV or JSON"></textarea>
+<div class="bar"><small id="count"></small><button id="prev" aria-label="Previous row">←</button><span id="index"></span><button id="next" aria-label="Next row">→</button></div><div id="fields"></div>
+</article>
+<article><div class="bar"><b>Transform</b><button id="all">Keep source</button><button id="add">+ Column</button></div>
+<div id="tabs"></div>
+<label>Column name<input id="name"></label>
+<label>Example output<textarea id="example" placeholder="Use values from the selected record"></textarea></label>
+<div class="bar"><small>Learned rule · editable</small><select aria-label="Insert operation" id="op"></select></div>
+<textarea id="rule" spellcheck="false" aria-label="Rule"></textarea>
+<div id="hint"></div><button id="remove">Remove column</button>
+</article></div>
+<article class="result"><div class="bar"><b id="summary">Result</b><select id="format" aria-label="Output format"><option value="txt">Text</option><option value="csv">CSV</option><option value="tsv">TSV</option><option value="json">JSON</option><option value="md">Markdown</option></select><button id="download">Download</button><button class="dark" id="copy">Copy result</button></div>
+<pre id="out" aria-live="polite"></pre></article>
+<footer>OMNI / Local workspace &nbsp; · &nbsp; Text values only &nbsp; · &nbsp; CSV and TSV guard formula prefixes &nbsp; · &nbsp; Review rules before sharing</footer></main>
+<dialog><h2>Share the tool</h2><p>Only these rules and column names travel with the app. Check them for private literals. Original rows are excluded.</p><pre id="review"></pre><form method="dialog"><button>Cancel</button><button id="confirm" class="dark">Download HTML</button></form></dialog>
+<input hidden type="file" id="file"><script type="application/json" id="seed">null</script><script>/*APP*/</script></html>

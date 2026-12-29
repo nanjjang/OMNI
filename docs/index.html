@@ -1,0 +1,350 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><title>OMNI · Data by example</title><style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #182c27;
+  background: #f4f5ef;
+  font:
+    15px "Segoe UI",
+    sans-serif;
+}
+header,
+main {
+  width: min(1180px, 94%);
+  margin: auto;
+}
+header,
+.bar,
+.intro,
+.actions,
+#tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  height: 70px;
+  border-bottom: 1px solid #d6ddd5;
+}
+strong {
+  font-size: 24px;
+  letter-spacing: -1px;
+  margin-right: auto;
+}
+i {
+  font: 32px Arial;
+  vertical-align: middle;
+  color: #057b58;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  margin-left: 16px;
+}
+.status,
+small,
+footer,
+#hint {
+  font:
+    13px Consolas,
+    monospace;
+  color: #487062;
+}
+.intro {
+  justify-content: space-between;
+  margin: 34px 0 24px;
+  flex-wrap: wrap;
+}
+h1 {
+  font-size: clamp(42px, 5vw, 72px);
+  letter-spacing: -0.065em;
+  margin: 4px 0 0;
+  line-height: 1.1;
+}
+h1 span {
+  color: #0b996e;
+}
+p {
+  margin: 8px 0;
+  color: #4a655d;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+article,
+dialog {
+  background: #fff;
+  border: 1px solid #d6ddd5;
+  border-radius: 20px;
+  padding: 20px;
+  min-width: 0;
+}
+dialog {
+  max-width: min(600px, 95%);
+}
+dialog::backdrop {
+  background: #14281f88;
+}
+.bar b,
+.bar small {
+  margin-right: auto;
+}
+b {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+button,
+select {
+  cursor: pointer;
+  background: #f3f5f1;
+  color: inherit;
+  font:
+    600 14px "Segoe UI",
+    sans-serif;
+  padding: 9px 13px;
+  border: none;
+  border-radius: 9px;
+}
+button:hover,
+select:hover,
+.active {
+  background: #c0fa80;
+  color: #142a23;
+}
+.dark {
+  background: #163e32;
+  color: white;
+}
+textarea,
+input,
+pre {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  border: 1px solid #dee5df;
+  border-radius: 10px;
+  padding: 12px;
+  font:
+    15px/1.5 Consolas,
+    monospace;
+  color: inherit;
+  background: #f9faf7;
+  margin: 7px 0 12px;
+}
+textarea {
+  height: 66px;
+}
+#raw {
+  height: 156px;
+  white-space: pre;
+  overflow: auto;
+  margin-top: 16px;
+}
+#rule {
+  background: #e8f9ef;
+  color: #075338;
+}
+label {
+  font-weight: 600;
+  font-size: 13px;
+}
+#fields,
+#tabs,
+.actions,
+.bar {
+  flex-wrap: wrap;
+}
+#fields {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  max-height: 178px;
+  overflow: auto;
+}
+#fields button {
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#fields small {
+  display: block;
+  margin-bottom: 5px;
+}
+#tabs {
+  margin: 12px 0;
+  max-height: 85px;
+  overflow: auto;
+}
+#tabs button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#hint {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+#remove {
+  font-size: 12px;
+  padding: 5px 8px;
+}
+.result {
+  background: #143c32;
+  color: white;
+  margin-top: 18px;
+}
+.result button,
+.result select {
+  color: #132e24;
+}
+#copy {
+  background: #c0fa80;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 300px;
+}
+#out {
+  background: transparent;
+  border: none;
+  padding: 0;
+  line-height: 1.65;
+  margin: 12px 0 0;
+}
+.error {
+  color: #ffce96;
+}
+footer {
+  padding: 24px 0;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #429a77;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  article {
+    padding: 14px;
+  }
+  .intro {
+    margin: 20px 0;
+  }
+  button,
+  select {
+    font-size: 13px;
+    padding: 8px;
+  }
+  header {
+    height: 56px;
+  }
+}
+</style>
+<header><strong><i>✳</i> OMNI</strong><span class="status">● &nbsp; On device</span><a href="https://github.com/nanjjang/OMNI" target="_blank" rel="noopener">GitHub ↗</a></header>
+<main><section class="intro"><div><small>01 — DATA BY EXAMPLE</small><h1>Show it once<span>.</span></h1><p>Write one example. Turn every row into the same format.</p></div>
+<div class="actions"><button id="load">Open recipe</button><button id="save">Save recipe</button><button class="dark" id="pack">Export mini app ↗</button></div></section>
+<div class="grid"><article><div class="bar"><b>Source</b><select id="demo" aria-label="Examples"><option value="">Try a sample</option><option>Launch list</option><option>Product links</option><option>배송 라벨</option></select><button id="open">Import</button></div>
+<textarea id="raw" aria-label="Source data" spellcheck="false" placeholder="Paste or drop CSV, TSV or JSON"></textarea>
+<div class="bar"><small id="count"></small><button id="prev" aria-label="Previous row">←</button><span id="index"></span><button id="next" aria-label="Next row">→</button></div><div id="fields"></div>
+</article>
+<article><div class="bar"><b>Transform</b><button id="all">Keep source</button><button id="add">+ Column</button></div>
+<div id="tabs"></div>
+<label>Column name<input id="name"></label>
+<label>Example output<textarea id="example" placeholder="Use values from the selected record"></textarea></label>
+<div class="bar"><small>Learned rule · editable</small><select aria-label="Insert operation" id="op"></select></div>
+<textarea id="rule" spellcheck="false" aria-label="Rule"></textarea>
+<div id="hint"></div><button id="remove">Remove column</button>
+</article></div>
+<article class="result"><div class="bar"><b id="summary">Result</b><select id="format" aria-label="Output format"><option value="txt">Text</option><option value="csv">CSV</option><option value="tsv">TSV</option><option value="json">JSON</option><option value="md">Markdown</option></select><button id="download">Download</button><button class="dark" id="copy">Copy result</button></div>
+<pre id="out" aria-live="polite"></pre></article>
+<footer>OMNI / Local workspace &nbsp; · &nbsp; Text values only &nbsp; · &nbsp; CSV and TSV guard formula prefixes &nbsp; · &nbsp; Review rules before sharing</footer></main>
+<dialog><h2>Share the tool</h2><p>Only these rules and column names travel with the app. Check them for private literals. Original rows are excluded.</p><pre id="review"></pre><form method="dialog"><button>Cancel</button><button id="confirm" class="dark">Download HTML</button></form></dialog>
+<input hidden type="file" id="file"><script type="application/json" id="seed">null</script><script>(()=>{var $e=Object.create;var Me=Object.defineProperty;var Qe=Object.getOwnPropertyDescriptor;var Ge=Object.getOwnPropertyNames;var Ze=Object.getPrototypeOf,Ve=Object.prototype.hasOwnProperty;var Ye=(r,i)=>()=>{try{return i||r((i={exports:{}}).exports,i),i.exports}catch(s){throw i=0,s}};var Xe=(r,i,s,d)=>{if(i&&typeof i=="object"||typeof i=="function")for(let f of Ge(i))!Ve.call(r,f)&&f!==s&&Me(r,f,{get:()=>i[f],enumerable:!(d=Qe(i,f))||d.enumerable});return r};var et=(r,i,s)=>(s=r!=null?$e(Ze(r)):{},Xe(i||!r||!r.__esModule?Me(s,"default",{value:r,enumerable:!0}):s,r));var Ue=Ye((xe,Ce)=>{((r,i)=>{typeof define=="function"&&define.amd?define([],i):typeof Ce=="object"&&typeof xe<"u"?Ce.exports=i():r.Papa=i()})(xe,function r(){var i=typeof self<"u"?self:typeof window<"u"?window:i!==void 0?i:{},s=!i.document&&!!i.postMessage,d=i.IS_PAPA_WORKER||!1,f={},b=0,l={};function D(t){return t.charCodeAt(0)===65279?t.slice(1):t}function x(t){this._handle=null,this._finished=!1,this._completed=!1,this._halted=!1,this._input=null,this._baseIndex=0,this._partialLine="",this._rowCount=0,this._start=0,this._nextChunk=null,this.isFirstChunk=!0,this._completeResults={data:[],errors:[],meta:{}},function(e){var n=ve(e);n.chunkSize=parseInt(n.chunkSize),e.step||e.chunk||(n.chunkSize=null),this._handle=new _e(n),(this._handle.streamer=this)._config=n}.call(this,t),this.parseChunk=function(e,n){var h=parseInt(this._config.skipFirstNLines)||0;if(this.isFirstChunk&&0<h){let v=this._config.newline;v||(o=this._config.quoteChar||'"',v=this._handle.guessLineEndings(e,o)),e=[...e.split(v).slice(h)].join(v)}this.isFirstChunk&&A(this._config.beforeFirstChunk)&&(o=this._config.beforeFirstChunk(e))!==void 0&&(e=o),this.isFirstChunk=!1,this._halted=!1;var h=this._partialLine+e,o=(this._partialLine="",this._handle.parse(h,this._baseIndex,!this._finished));if(!this._handle.paused()&&!this._handle.aborted()){if(e=o.meta.cursor,h=(this._finished||(this._partialLine=h.substring(e-this._baseIndex),this._baseIndex=e),o&&o.data&&(this._rowCount+=o.data.length),this._finished||this._config.preview&&this._rowCount>=this._config.preview),d)i.postMessage({results:o,workerId:l.WORKER_ID,finished:h});else if(A(this._config.chunk)&&!n){if(this._config.chunk(o,this._handle),this._handle.paused()||this._handle.aborted())return void(this._halted=!0);this._completeResults=o=void 0}return this._config.step||this._config.chunk||(this._completeResults.data=this._completeResults.data.concat(o.data),this._completeResults.errors=this._completeResults.errors.concat(o.errors),this._completeResults.meta=o.meta),this._completed||!h||!A(this._config.complete)||o&&o.meta.aborted||(this._config.complete(this._completeResults,this._input),this._completed=!0),h||o&&o.meta.paused||this._nextChunk(),o}this._halted=!0},this._sendError=function(e){A(this._config.error)?this._config.error(e):d&&this._config.error&&i.postMessage({workerId:l.WORKER_ID,error:e,finished:!1})}}function j(t){var e;(t=t||{}).chunkSize||(t.chunkSize=l.RemoteChunkSize),x.call(this,t),this._nextChunk=s?function(){this._readChunk(),this._chunkLoaded()}:function(){this._readChunk()},this.stream=function(n){this._input=n,this._nextChunk()},this._readChunk=function(){if(this._finished)this._chunkLoaded();else{if(e=new XMLHttpRequest,this._config.withCredentials&&(e.withCredentials=this._config.withCredentials),s||(e.onload=ae(this._chunkLoaded,this),e.onerror=ae(this._chunkError,this)),e.ontimeout=ae(this._chunkTimeout,this),e.open(this._config.downloadRequestBody?"POST":"GET",this._input,!s),this._config.downloadTimeout&&!s&&(e.timeout=this._config.downloadTimeout),this._config.downloadRequestHeaders){var n,h=this._config.downloadRequestHeaders;for(n in h)e.setRequestHeader(n,h[n])}var o;this._config.chunkSize&&(o=this._start+this._config.chunkSize-1,e.setRequestHeader("Range","bytes="+this._start+"-"+o));try{e.send(this._config.downloadRequestBody)}catch(v){this._chunkError(v.message)}s&&e.status===0&&this._chunkError()}},this._chunkLoaded=function(){e.readyState===4&&(e.status<200||400<=e.status?this._chunkError():(this._start+=this._config.chunkSize||e.responseText.length,this._finished=!this._config.chunkSize||this._start>=(n=>(n=n.getResponseHeader("Content-Range"))!==null?parseInt(n.substring(n.lastIndexOf("/")+1)):-1)(e),this.parseChunk(e.responseText)))},this._chunkError=function(n){n=e.statusText||n,this._sendError(new Error(n))},this._chunkTimeout=function(){this._chunkError("Request timed out after "+this._config.downloadTimeout+"ms")}}function H(t){(t=t||{}).chunkSize||(t.chunkSize=l.LocalChunkSize),x.call(this,t);var e,n,h=typeof FileReader<"u";this.stream=function(o){this._input=o,n=o.slice||o.webkitSlice||o.mozSlice,h?((e=new FileReader).onload=ae(this._chunkLoaded,this),e.onerror=ae(this._chunkError,this)):e=new FileReaderSync,this._nextChunk()},this._nextChunk=function(){this._finished||this._config.preview&&!(this._rowCount<this._config.preview)||this._readChunk()},this._readChunk=function(){var o=this._input,v=(this._config.chunkSize&&(v=Math.min(this._start+this._config.chunkSize,this._input.size),o=n.call(o,this._start,v)),e.readAsText(o,this._config.encoding));h||this._chunkLoaded({target:{result:v}})},this._chunkLoaded=function(o){this._start+=this._config.chunkSize,this._finished=!this._config.chunkSize||this._start>=this._input.size,this.parseChunk(o.target.result)},this._chunkError=function(){this._sendError(e.error)}}function G(t){var e;x.call(this,t=t||{}),this.stream=function(n){return e=n,this._nextChunk()},this._nextChunk=function(){var n,h;if(!this._finished)return n=this._config.chunkSize,e=n?(h=e.substring(0,n),e.substring(n)):(h=e,""),this._finished=!e,this.parseChunk(h)}}function Z(t){x.call(this,t=t||{});var e=[],n=!0,h=!1;this.pause=function(){x.prototype.pause.apply(this,arguments),this._input.pause()},this.resume=function(){x.prototype.resume.apply(this,arguments),this._input.resume()},this.stream=function(o){this._input=o,this._input.on("data",this._streamData),this._input.on("end",this._streamEnd),this._input.on("error",this._streamError)},this._checkIsFinished=function(){h&&e.length===1&&(this._finished=!0)},this._nextChunk=function(){this._checkIsFinished(),e.length?this.parseChunk(e.shift()):n=!0},this._streamData=ae(function(o){try{e.push(typeof o=="string"?o:o.toString(this._config.encoding)),n&&(n=!1,this._checkIsFinished(),this.parseChunk(e.shift()))}catch(v){this._streamError(v)}},this),this._streamError=ae(function(o){this._streamCleanUp(),this._sendError(o)},this),this._streamEnd=ae(function(){this._streamCleanUp(),h=!0,this._streamData("")},this),this._streamCleanUp=ae(function(){this._input.removeListener("data",this._streamData),this._input.removeListener("end",this._streamEnd),this._input.removeListener("error",this._streamError)},this)}function _e(t){var e,n,h,o,v=Math.pow(2,53),K=-v,X=/^\s*-?(\d+\.?|\.\d+|\d+\.\d+)([eE][-+]?\d+)?\s*$/,ee=/^((\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z)))$/,C=this,J=0,c=0,W=!1,p=!1,_=[],u={data:[],errors:[],meta:{}};function N(w){return t.skipEmptyLines==="greedy"?w.join("").trim()==="":w.length===1&&w[0].length===0}function S(){if(u&&h&&(V("Delimiter","UndetectableDelimiter","Unable to auto-detect delimiting character; defaulted to '"+l.DefaultDelimiter+"'"),h=!1),t.skipEmptyLines&&(u.data=u.data.filter(function(R){return!N(R)})),L()){let R=function(P){_.push(P)};var m=R;if(u)if(Array.isArray(u.data[0])){for(var w=0;L()&&w<u.data.length;w++)u.data[w].forEach(R);u.data.splice(0,1)}else u.data.forEach(R)}function y(R,P){for(var I=t.header?{}:[],k=0;k<R.length;k++){var g=k,q=R[k],q=((E,O)=>(F=>(t.dynamicTypingFunction&&t.dynamicTyping[F]===void 0&&(t.dynamicTyping[F]=t.dynamicTypingFunction(F)),(t.dynamicTyping[F]||t.dynamicTyping)===!0))(E)?O==="true"||O==="TRUE"||O!=="false"&&O!=="FALSE"&&((F=>{if(X.test(F)&&(F=parseFloat(F),K<F&&F<v))return 1})(O)?parseFloat(O):ee.test(O)?new Date(O):O===""?null:O):O)(g=t.header?k>=_.length?"__parsed_extra":_[k]:g,q=t.transform?t.transform(q,g):q);g==="__parsed_extra"?(I[g]=I[g]||[],I[g].push(q)):I[g]=q}return t.header&&(k>_.length?V("FieldMismatch","TooManyFields","Too many fields: expected "+_.length+" fields but parsed "+k,c+P):k<_.length&&V("FieldMismatch","TooFewFields","Too few fields: expected "+_.length+" fields but parsed "+k,c+P)),I}var T;u&&(t.header||t.dynamicTyping||t.transform)&&(T=1,!u.data.length||Array.isArray(u.data[0])?(u.data=u.data.map(y),T=u.data.length):u.data=y(u.data,0),t.header&&u.meta&&(u.meta.fields=_),c+=T)}function L(){return t.header&&_.length===0}function V(w,y,T,m){w={type:w,code:y,message:T},m!==void 0&&(w.row=m),u.errors.push(w)}A(t.step)&&(o=t.step,t.step=function(w){u=w,L()?S():(S(),u.data.length!==0&&(J+=w.data.length,t.preview&&J>t.preview?n.abort():(u.data=u.data[0],o(u,C))))}),this.parse=function(w,y,T){var m=t.quoteChar||'"',m=(t.newline||(t.newline=this.guessLineEndings(w,m)),h=!1,t.delimiter?A(t.delimiter)&&(t.delimiter=t.delimiter(w),u.meta.delimiter=t.delimiter):((m=((R,P,I,k,g)=>{var q,E,O,F;g=g||[",","	","|",";",l.RECORD_SEP,l.UNIT_SEP];for(var de=0;de<g.length;de++){for(var te,pe=g[de],z=0,ne=0,M=0,$=(O=void 0,new ke({comments:k,delimiter:pe,newline:P,preview:10}).parse(R)),oe=0;oe<$.data.length;oe++)I&&N($.data[oe])?M++:(te=$.data[oe].length,ne+=te,O===void 0?O=te:0<te&&(z+=Math.abs(te-O),O=te));0<$.data.length&&(ne/=$.data.length-M),1.99<ne&&(E===void 0||z<E||z===E&&F<ne)&&(E=z,q=pe,F=ne)}return{successful:!!(t.delimiter=q),bestDelimiter:q}})(w,t.newline,t.skipEmptyLines,t.comments,t.delimitersToGuess)).successful?t.delimiter=m.bestDelimiter:(h=!0,t.delimiter=l.DefaultDelimiter),u.meta.delimiter=t.delimiter),ve(t));return m.header=L(),t.preview&&t.header&&m.preview++,e=w,n=new ke(m),u=n.parse(e,y,T),S(),W?{meta:{paused:!0}}:u||{meta:{paused:!1}}},this.paused=function(){return W},this.pause=function(){W=!0,n.abort(),e=A(t.chunk)?"":e.substring(n.getCharIndex())},this.resume=function(){C.streamer._halted?(W=!1,C.streamer.parseChunk(e,!0)):setTimeout(C.resume,3)},this.aborted=function(){return p},this.abort=function(){p=!0,n.abort(),u.meta.aborted=!0,A(t.complete)&&t.complete(u),e=""},this.guessLineEndings=function(R,m){R=R.substring(0,1048576);var m=new RegExp(ue(m)+"([^]*?)"+ue(m),"gm"),T=(R=R.replace(m,"")).split("\r"),m=R.split(`
+`),R=1<m.length&&m[0].length<T[0].length;if(T.length===1||R)return`
+`;for(var P=0,I=0;I<T.length;I++)T[I][0]===`
+`&&P++;return P>=T.length/2?`\r
+`:"\r"}}function ue(t){return t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}function ke(t){var e=(t=t||{}).delimiter,n=t.newline,h=t.comments,o=t.step,v=t.preview,K=t.fastMode,X=null,ee=!1,C=t.quoteChar==null?'"':t.quoteChar,J=C;if(t.escapeChar!==void 0&&(J=t.escapeChar),(typeof e!="string"||e===""||-1<l.BAD_DELIMITERS.indexOf(e))&&(e=","),h===e)throw new Error("Comment character same as delimiter");h===!0?h="#":(typeof h!="string"||-1<l.BAD_DELIMITERS.indexOf(h))&&(h=!1),n!==`
+`&&n!=="\r"&&n!==`\r
+`&&(n=`
+`);var c=0,W=!1;this.parse=function(p,_,u){if(typeof p!="string")throw new Error("Input must be a string");var N=p.length,S=e.length,L=n.length,V=h.length,w=A(o),y=[],T=[],m=[],R=c=0;if(!p)return z();if(K||K!==!1&&p.indexOf(C)===-1){for(var P=p.split(n),I=0;I<P.length;I++){if(m=P[I],c+=m.length,I!==P.length-1)c+=n.length;else if(u)return z();if(!h||m.substring(0,V)!==h){if(w){if(y=[],F(m.split(e)),ne(),W)return z()}else F(m.split(e));if(v&&v<=I)return y=y.slice(0,v),z(!0)}}return z()}for(var k=p.indexOf(e,c),g=p.indexOf(n,c),q=new RegExp(ue(J)+ue(C),"g"),E=p.indexOf(C,c);;)if(p[c]===C)for(E=c,c++;;){if((E=p.indexOf(C,E+1))===-1)return u||T.push({type:"Quotes",code:"MissingQuotes",message:"Quoted field unterminated",row:y.length,index:c}),te();if(E===N-1)return te(p.substring(c,E).replace(q,C));if(C===J&&p[E+1]===J)E++;else if(C===J||E===0||p[E-1]!==J){k!==-1&&k<E+1&&(k=p.indexOf(e,E+1));var O=de((g=g!==-1&&g<E+1?p.indexOf(n,E+1):g)===-1?k:Math.min(k,g));if(p.substr(E+1+O,S)===e){m.push(p.substring(c,E).replace(q,C)),p[c=E+1+O+S]!==C&&(E=p.indexOf(C,c)),k!==-1&&k<c&&(k=p.indexOf(e,c)),g!==-1&&g<c&&(g=p.indexOf(n,c));break}if(O=de(g),p.substring(E+1+O,E+1+O+L)===n){if(m.push(p.substring(c,E).replace(q,C)),pe(E+1+O+L),k!==-1&&k<c&&(k=p.indexOf(e,c)),E=p.indexOf(C,c),w&&(ne(),W))return z();if(v&&y.length>=v)return z(!0);break}T.push({type:"Quotes",code:"InvalidQuotes",message:"Trailing quote on quoted field is malformed",row:y.length,index:c}),E++}}else if(h&&m.length===0&&p.substring(c,c+V)===h){if(g===-1)return z();c=g+L,g=p.indexOf(n,c),k!==-1&&k<c&&(k=p.indexOf(e,c))}else if(k!==-1&&(k<g||g===-1))m.push(p.substring(c,k)),c=k+S,k=p.indexOf(e,c);else{if(g===-1)break;if(m.push(p.substring(c,g)),pe(g+L),w&&(ne(),W))return z();if(v&&y.length>=v)return z(!0)}return te();function F(M){y.push(M),R=c}function de(M){var $=0;return $=M!==-1&&(M=p.substring(E+1,M))&&M.trimStart()===""?M.length:$}function te(M){return u||(M===void 0&&(M=p.substring(c)),m.push(M),c=N,F(m),w&&ne()),z()}function pe(M){c=M,F(m),m=[],g=p.indexOf(n,c)}function z(M){if(t.header&&!_&&y.length&&!ee){var $=y[0],oe=Object.create(null),be=new Set($);let Fe=!1;for(let ce=0;ce<$.length;ce++){let re=D($[ce]);if(oe[re=A(t.transformHeader)?t.transformHeader(re,ce):re]){let ge,Ee=oe[re];for(;ge=re+"_"+Ee,Ee++,be.has(ge););be.add(ge),$[ce]=ge,oe[re]=Ee,Fe=!0,(X=X===null?{}:X)[ge]=re}else oe[re]=1,$[ce]=re;be.add(re)}Fe&&console.warn("Duplicate headers found and renamed."),ee=!0}return{data:y,errors:T,meta:{delimiter:e,linebreak:n,aborted:W,truncated:!!M,cursor:R+(_||0),renamedHeaders:X}}}function ne(){o(z()),y=[],T=[]}},this.abort=function(){W=!0},this.getCharIndex=function(){return c}}function Je(t){var e=t.data,n=f[e.workerId],h=!1;if(e.error)n.userError(e.error,e.file);else if(e.results&&e.results.data){var o={abort:function(){h=!0,De(e.workerId,{data:[],errors:[],meta:{aborted:!0}})},pause:je,resume:je};if(A(n.userStep)){for(var v=0;v<e.results.data.length&&(n.userStep({data:e.results.data[v],errors:e.results.errors,meta:e.results.meta},o),!h);v++);delete e.results}else A(n.userChunk)&&(n.userChunk(e.results,o,e.file),delete e.results)}e.finished&&!h&&De(e.workerId,e.results)}function De(t,e){var n=f[t];A(n.userComplete)&&n.userComplete(e),n.terminate(),delete f[t]}function je(){throw new Error("Not implemented.")}function ve(t){if(typeof t!="object"||t===null)return t;var e,n=Array.isArray(t)?[]:{};for(e in t)n[e]=ve(t[e]);return n}function ae(t,e){return function(){t.apply(e,arguments)}}function A(t){return typeof t=="function"}return l.parse=function(t,e){var n=(e=e||{}).dynamicTyping||!1;if(A(n)&&(e.dynamicTypingFunction=n,n={}),e.dynamicTyping=n,e.transform=!!A(e.transform)&&e.transform,e.downloadTimeout!==void 0){var n=parseInt(e.downloadTimeout);if(isNaN(n))throw new Error("Config downloadTimeout value ("+e.downloadTimeout+") not parsable by parseInt(val).");e.downloadTimeout=n}if(!e.worker||!l.WORKERS_SUPPORTED)return n=null,l.NODE_STREAM_INPUT,typeof t=="string"?(t=D(t),n=new(e.download?j:G)(e)):t.readable===!0&&A(t.read)&&A(t.on)?n=new Z(e):(i.File&&t instanceof File||t instanceof Object)&&(n=new H(e)),n.stream(t);(n=(()=>{var h;return!!l.WORKERS_SUPPORTED&&(h=(()=>{var o=i.URL||i.webkitURL||null,v=r.toString();return l.BLOB_URL||(l.BLOB_URL=o.createObjectURL(new Blob(["var global = (function() { if (typeof self !== 'undefined') { return self; } if (typeof window !== 'undefined') { return window; } if (typeof global !== 'undefined') { return global; } return {}; })(); global.IS_PAPA_WORKER=true; ","(",v,")();"],{type:"text/javascript"})))})(),(h=new i.Worker(h)).onmessage=Je,h.id=b++,f[h.id]=h)})()).userStep=e.step,n.userChunk=e.chunk,n.userComplete=e.complete,n.userError=e.error,e.step=A(e.step),e.chunk=A(e.chunk),e.complete=A(e.complete),e.error=A(e.error),delete e.worker,n.postMessage({input:t,config:e,workerId:n.id})},l.unparse=function(t,e){var n=!1,h=!0,o=",",v=`\r
+`,K='"',X=K+K,ee=!1,C=null,J=!1,c=((()=>{if(typeof e=="object"){if(typeof e.delimiter!="string"||l.BAD_DELIMITERS.filter(function(_){return e.delimiter.indexOf(_)!==-1}).length||(o=e.delimiter),typeof e.quotes!="boolean"&&typeof e.quotes!="function"&&!Array.isArray(e.quotes)||(n=e.quotes),typeof e.skipEmptyLines!="boolean"&&typeof e.skipEmptyLines!="string"||(ee=e.skipEmptyLines),typeof e.newline=="string"&&(v=e.newline),typeof e.quoteChar=="string"&&(K=e.quoteChar,X=K+K),typeof e.header=="boolean"&&(h=e.header),Array.isArray(e.columns)){if(e.columns.length===0)throw new Error("Option columns is empty");C=e.columns}e.escapeChar!==void 0&&(X=e.escapeChar+K),e.escapeFormulae instanceof RegExp?J=e.escapeFormulae:typeof e.escapeFormulae=="boolean"&&e.escapeFormulae&&(J=/^[=+\-@\t\r].*$/)}})(),new RegExp(ue(K),"g"));if(typeof t=="string"&&(t=JSON.parse(t)),Array.isArray(t)){if(!t.length)return W(C,t,ee);if(Array.isArray(t[0]))return W(null,t,ee);if(typeof t[0]=="object")return W(C||Object.keys(t[0]),t,ee)}else if(typeof t=="object")return typeof t.data=="string"&&(t.data=JSON.parse(t.data)),Array.isArray(t.data)&&(t.fields||(t.fields=t.meta&&t.meta.fields||C),t.fields||(t.fields=Array.isArray(t.data[0])?t.fields:typeof t.data[0]=="object"?Object.keys(t.data[0]):[]),Array.isArray(t.data[0])||typeof t.data[0]=="object"||(t.data=[t.data])),W(t.fields||[],t.data||[],ee);throw new Error("Unable to serialize unrecognized input");function W(_,u,N){var S="",L=(typeof _=="string"&&(_=JSON.parse(_)),typeof u=="string"&&(u=JSON.parse(u)),Array.isArray(_)&&0<_.length),V=!Array.isArray(u[0]);if(L&&h){for(var w=0;w<_.length;w++)0<w&&(S+=o),S+=p(_[w],w);0<u.length&&(S+=v)}for(var y=0;y<u.length;y++){var T=(L?_:u[y]).length,m=!1,R=L?Object.keys(u[y]).length===0:u[y].length===0;if(N&&!L&&(m=N==="greedy"?u[y].join("").trim()==="":u[y].length===1&&(u[y][0]==null||u[y][0].length===0)),N==="greedy"&&L){for(var P=[],I=0;I<T;I++){var k=V?_[I]:I;P.push(u[y][k])}m=P.join("").trim()===""}if(!m){for(var g=0;g<T;g++){0<g&&!R&&(S+=o);var q=L&&V?_[g]:g;S+=p(u[y][q],g)}y<u.length-1&&(!N||0<T&&!R)&&(S+=v)}}return S}function p(_,u){var N,S,L;return _==null?"":_.constructor===Date?isNaN(_.getTime())?"":_.toISOString():(L=!1,N=_.toString(),J&&typeof _!="number"&&typeof _!="bigint"&&typeof _!="boolean"&&J.test(N)&&(_=N="'"+N,L=!0),S=N.replace(c,X),(L=L||n===!0||typeof n=="function"&&n(_,u)||Array.isArray(n)&&n[u]||((V,w)=>{for(var y=0;y<w.length;y++)if(-1<V.indexOf(w[y]))return!0;return!1})(S,l.BAD_DELIMITERS)||-1<S.indexOf(o)||-1<N.indexOf(K)||S.charAt(0)===" "||S.charAt(S.length-1)===" ")?K+S+K:S)}},l.RECORD_SEP="",l.UNIT_SEP="",l.BYTE_ORDER_MARK="\uFEFF",l.BAD_DELIMITERS=["\r",`
+`,'"',l.BYTE_ORDER_MARK],l.WORKERS_SUPPORTED=!s&&!!i.Worker,l.NODE_STREAM_INPUT=1,l.LocalChunkSize=10485760,l.RemoteChunkSize=5242880,l.DefaultDelimiter=",",l.Parser=ke,l.ParserHandle=_e,l.NetworkStreamer=j,l.FileStreamer=H,l.StringStreamer=G,l.ReadableStreamStreamer=Z,d&&(i.onmessage=function(t){t=t.data,l.WORKER_ID===void 0&&t&&(l.WORKER_ID=t.workerId),typeof t.input=="string"?i.postMessage({workerId:l.WORKER_ID,results:l.parse(t.input,t.config),finished:!0}):(i.File&&t.input instanceof File||t.input instanceof Object)&&(t=l.parse(t.input,t.config))&&i.postMessage({workerId:l.WORKER_ID,results:t,finished:!0})}),(j.prototype=Object.create(x.prototype)).constructor=j,(H.prototype=Object.create(x.prototype)).constructor=H,(G.prototype=Object.create(G.prototype)).constructor=G,(Z.prototype=Object.create(x.prototype)).constructor=Z,l})});var Se=et(Ue(),1),ie=r=>{throw Error(r)};function Ne(r){let i=r.replace(/^\uFEFF/,"").trimEnd();i.trim()||ie("Paste CSV, TSV or a JSON array to begin.");let s,d;if(/^\s*[\[{]/.test(i)){let b=JSON.parse(i),l=Array.isArray(b)?b:[b];l.every(D=>D&&typeof D=="object"&&!Array.isArray(D))||ie("Expected JSON objects."),s=[...new Set(l.flatMap(Object.keys))],d=l.map(D=>s.map(x=>!Object.hasOwn(D,x)||D[x]==null?"":typeof D[x]=="object"?JSON.stringify(D[x]):String(D[x])))}else{let b=Se.default.parse(i,{skipEmptyLines:!0,delimitersToGuess:[",","	",";","|"]}),l=b.errors.find(D=>D.code!=="UndetectableDelimiter");l&&ie(l.message),[s,...d]=b.data}(!d.length||!s.length)&&ie("Include a header and at least one record."),(s.some(b=>!b.trim()||/[{}\r\n|]/.test(b))||new Set(s).size!==s.length)&&ie("Use unique nonempty headers without braces, pipes or line breaks.");let f=d.findIndex(b=>b.length!==s.length);return f>=0&&ie("Record "+(f+1)+" has "+d[f].length+" fields. Expected "+s.length+"."),{keys:s,rows:d}}var me={raw:r=>r,upper:r=>r.toUpperCase(),lower:r=>r.toLowerCase(),trim:r=>r.trim(),slug:r=>r.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,""),url:r=>encodeURIComponent(r),first:r=>r.trim().split(/\s+/)[0],last:r=>r.trim().split(/\s+/).at(-1)};function ze({keys:r,rows:i},s,d=0){let f=new Map;i[d].forEach((x,j)=>{for(let[H,G]of Object.entries(me)){let Z=G(x);if(!Z||Z.length<2||!s.includes(Z))continue;let _e="{{"+r[j]+(H==="raw"?"":"|"+H)+"}}";f.has(Z)||f.set(Z,new Map);let ue=f.get(Z);ue.has(j)||ue.set(j,_e)}});let b="",l=new Set,D=[...f.keys()].sort((x,j)=>j.length-x.length);for(let x=0;x<s.length;){let j=D.find(G=>s.startsWith(G,x));if(!j){b+=s[x++];continue}let H=[...f.get(j).values()];H.length>1?(l.add("Ambiguous \u201C"+j+"\u201D \u2192 "+H.join(" or ")),b+=j):b+=H[0],x+=j.length}return{template:b,warnings:[...l]}}function Re({keys:r,rows:i},s){let d=/\{\{([^{}]+)\}\}/g;/[{}]{2}/.test(s.replace(d,""))&&ie("Incomplete field reference.");let f=new Map;for(let[b,l]of s.matchAll(d)){let[D,x="raw",j]=l.split("|"),H=r.indexOf(D);(H<0||!Object.hasOwn(me,x)||j!==void 0)&&ie("Unknown field or operation in "+b),f.set(b,G=>me[x](G[H]))}return i.map(b=>s.replace(d,l=>f.get(l)(b)))}function Oe(r,i){(!Array.isArray(i)||!i.length||i.some(d=>typeof d?.name!="string"||!d.name.trim()||typeof d.template!="string")||new Set(i.map(d=>d.name)).size!==i.length)&&ie("Use one or more unique named columns.");let s=i.map(d=>Re(r,d.template));return{keys:i.map(d=>d.name),rows:r.rows.map((d,f)=>s.map(b=>b[f]))}}function Pe({keys:r,rows:i},s){return s==="json"?JSON.stringify(i.map(d=>Object.fromEntries(r.map((f,b)=>[f,d[b]]))),null,2):s==="md"?[r,r.map(()=>"---"),...i].map(d=>"| "+d.map(f=>f.replaceAll("\\","\\\\").replaceAll("|","\\|").replace(/\r\n?|\n/g,"<br>")).join(" | ")+" |").join(`
+`):s==="txt"?i.map(d=>d.join("	")).join(`
+`):(["tsv","csv"].includes(s)||ie("Unknown format."),Se.default.unparse([r,...i],{delimiter:s==="csv"?",":"	",escapeFormulae:/^[\s]*[=+\-@]|^[\t\r\n]/}))}var a=r=>document.getElementById(r),tt="<!doctype html>"+document.documentElement.outerHTML,Te=JSON.parse(a("seed").textContent),nt=[[`Name,Team,City,Code
+Maya Chen,Design,Taipei,D-042
+Alex Kim,Research,Seoul,R-018
+Noah Silva,Engineering,Lisbon,E-037
+Aiko Mori,Product,Kyoto,P-029
+Mina Ali,Operations,Cairo,O-064`,"Badge","D-042  /  Maya Chen  \xB7  DESIGN"],[`Product,SKU,Price
+Cedar Lamp,LT302,129
+Cloud Chair,CH217,290
+Wave Desk,DK201,410`,"URL","https://example.org/cedar-lamp?sku=LT302"],[`\uC774\uB984	\uB3C4\uC2DC	\uC0C1\uD488	\uBC88\uD638
+\uAE40\uD558\uB298	\uC11C\uC6B8	\uBB34\uC120 \uD0A4\uBCF4\uB4DC	0021
+\uBC15\uC9C0\uC6B0	\uB300\uC804	\uC2A4\uD53C\uCEE4	0022
+\uC774\uC720\uC9C4	\uBD80\uC0B0	\uB9C8\uC6B0\uC2A4	0023`,"\uBC30\uC1A1","[0021] \uAE40\uD558\uB298 \uB2D8 | \uC11C\uC6B8 \xB7 \uBB34\uC120 \uD0A4\uBCF4\uB4DC"]],ye=!Te;function qe(){ye&&(se=0,B=[{name:"Result",template:""}],ye=!1)}var B=Te||[],se=0,Q=0,U,le,Ie=[],Y=()=>B[se],Be=(r,i)=>{let s=document.createElement("button");return s.textContent=r,s.onclick=i,s};for(let r of Object.keys(me))a("op").add(new Option(r,r));function Ke(){a("tabs").replaceChildren(...B.map((r,i)=>{let s=Be(r.name||"Untitled",()=>{se=i,he()});return i===se&&(s.className="active"),s})),a("remove").disabled=B.length===1}function we(){le=null,a("out").className="",a("summary").textContent="Result";try{if(!U)throw Error(a("count").textContent);let r=B.flatMap(s=>s.warnings||[]);if(r.length)throw Error(r.join(`
+`)+" \u2014 choose a field in the rule.");let i=Oe(U,B);le=Pe(i,a("format").value),a("summary").textContent=i.rows.length+" records \xB7 "+i.keys.length+(i.keys.length===1?" field":" fields"),a("out").textContent=le.length>16e3?le.slice(0,16e3)+`
+\u2026 preview only`:le}catch(r){a("out").textContent=r.message,a("out").className="error"}for(let r of["copy","download","save","pack"])a(r).disabled=le===null;a("hint").textContent=Ie.join(" ")||(Y().template.includes("{{")?"Click a source field to insert it. Check each inferred rule.":"Static text repeats on every row.")}function he(){Ie=Y().warnings||[],Ke(),a("name").value=Y().name,a("rule").value=Y().template;try{a("example").value=Re({keys:U.keys,rows:[U.rows[Q]]},Y().template)[0]}catch{a("example").value=""}we()}function fe(){U=null,a("fields").replaceChildren(),a("index").textContent="";try{U=Ne(a("raw").value),Q=Math.min(Q,U.rows.length-1),a("count").textContent=U.rows.length+" records",a("index").textContent=Q+1+" / "+U.rows.length,U.keys.forEach((r,i)=>{let s=Be(U.rows[Q][i]||"\u2014",()=>{let f=a("rule"),b=a("op").value;f.setRangeText("{{"+r+(b==="raw"?"":"|"+b)+"}}",f.selectionStart,f.selectionEnd,"end"),f.oninput(),f.focus()}),d=document.createElement("small");d.textContent=r,s.prepend(d),a("fields").append(s)})}catch(r){a("count").textContent=r.message}a("prev").disabled=!U||!Q,a("next").disabled=!U||Q>=U.rows.length-1,a("all").disabled=!U,a("example").disabled=!U,he()}a("prev").onclick=()=>{Q--,fe()};a("next").onclick=()=>{Q++,fe()};a("raw").oninput=()=>{qe(),Q=0,fe()};a("name").oninput=()=>{Y().name=a("name").value,Ke(),we()};a("rule").oninput=()=>{Y().template=a("rule").value,delete Y().warnings,he()};a("example").oninput=()=>{let r=a("example").value;Object.assign(Y(),ze(U,r,Q)),Ie=Y().warnings,a("rule").value=Y().template,we()};a("add").onclick=()=>{se=B.push({name:"Field "+(B.length+1),template:""})-1,he(),a("example").focus()};a("all").onclick=()=>{B=[...U.keys.filter(r=>!B.some(i=>i.name===r)).map(r=>({name:r,template:"{{"+r+"}}"})),...B],se=B.length-1,he()};a("remove").onclick=()=>{B.splice(se,1),se=0,he()};a("format").onchange=we;function We(r){ye=!0;let[i,s,d]=nt[r];a("raw").value=i,Q=se=0,B=[{name:s,template:""}],fe(),a("example").value=d,a("example").oninput()}a("demo").onchange=()=>{a("demo").selectedIndex&&We(a("demo").selectedIndex-1),a("demo").selectedIndex=0};function Ae(r,i){let s=document.createElement("a");s.href=URL.createObjectURL(new Blob([r],{type:"application/octet-stream"})),s.download=i,s.click(),setTimeout(()=>URL.revokeObjectURL(s.href),3e4)}var Le=()=>JSON.stringify(B.map(({name:r,template:i})=>({name:r,template:i})),null,2);a("save").onclick=()=>Ae(Le(),"recipe.json");a("download").onclick=()=>Ae(le,"omni."+a("format").value);a("copy").onclick=async()=>{try{await navigator.clipboard.writeText(le),a("copy").textContent="Copied \u2713",setTimeout(()=>a("copy").textContent="Copy result",1500)}catch{prompt("Copy this result",le)}};a("pack").onclick=()=>{a("review").textContent=Le(),document.querySelector("dialog").showModal()};a("confirm").onclick=()=>Ae(tt.replace(/(<script type="application\/json" id="seed">)[\s\S]*?(<\/script>)/,(r,i,s)=>i+Le().replaceAll("<","\\u003c")+s),"omni-tool.html");async function He(r,i=!1){if(r)try{let s=await r.text();if(i){let d=JSON.parse(s);if(Oe({keys:[],rows:[]},d.map(f=>({name:f.name,template:""}))),d.some(f=>typeof f.template!="string"))throw Error("Invalid recipe");ye=!1,B=d.map(({name:f,template:b})=>({name:f,template:b})),se=0,he()}else a("raw").value=s,qe(),Q=0,fe()}catch(s){alert(s.message)}}for(let r of["open","load"])a(r).onclick=()=>{let i=a("file");i.value="",i.onchange=()=>He(i.files[0],r==="load"),i.click()};document.ondragover=r=>{r.dataTransfer.types.includes("Files")&&r.preventDefault()};document.ondrop=r=>{r.dataTransfer.files.length&&(r.preventDefault(),He(r.dataTransfer.files[0]))};Te?fe():We(0);})();
+/*! Bundled license information:
+
+papaparse/papaparse.min.js:
+  (* @license
+  Papa Parse
+  v5.7.2
+  https://github.com/mholt/PapaParse
+  License: MIT
+  *)
+*/
+
+/*
+The MIT License (MIT)
+
+Copyright (c) 2026 nanjjang and OMNI contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+The MIT License (MIT)
+
+Copyright (c) 2015 Matthew Holt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+*/</script></html>
