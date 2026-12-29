@@ -27,6 +27,15 @@
 
 [![Dispatch 10행의 창구로 Pickup 1행의 수령 시간을 찾는 과정](docs/origin-ko.png)](https://nanjjang.github.io/OMNI/#origin)
 
+[23초 영상으로 보기](https://github.com/nanjjang/OMNI/releases/download/v0.19.0/OMNI-Origin-ko.mp4) · **연결 확인 → 참조 표 바꾸기**에서 아래 시간표 전체를 붙여 넣으세요. **붙여넣은 표 사용 → 표 연결**을 누르면 A1이 3행으로 이동해요. 주문 0460을 포함한 다섯 건만 오후 5시 30분으로 바뀝니다.
+
+```csv
+Desk,Pickup time,Collection point
+B3,10:30 to 11:30,"West entrance, third floor"
+C2,14:00 to 15:00,"South hall, second floor"
+A1,17:30 to 18:30,"North hall, first floor"
+```
+
 1. 창을 닫고 **결과**에서 **행**과 돋보기를 차례로 누르세요. **부산**을 입력하고 Enter를 누른 뒤 강조된 **#0004 / 부산**을 선택합니다.
 2. **0004**를 누르면 상품 코드에서 가져온 부분이, **부산**을 누르면 도시 이름이 표시돼요. **원본 행**을 누르면 사용한 칸으로 이동해요. **결과 직접 편집**을 누르면 선택한 부분의 규칙을 고칠 수 있어요.
 3. **CSV**로 전환하면 따옴표가 들어가는 위치까지 볼 수 있어요. 검색은 파일로 저장하기 전의 값을 기준으로 해요. **값 복사**는 스프레드시트에서 수식으로 읽힐 수 있는 값 앞에 작은따옴표를 붙여요. **결과 복사**에는 선택한 파일 형식이 적용됩니다.

@@ -27,6 +27,15 @@ Drag a part to reorder it, use the arrow controls on a phone or press **Alt + �
 
 [![The tenth order uses the first entry in the directory](docs/origin.png)](https://nanjjang.github.io/OMNI/#origin)
 
+[Watch the 23-second walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.19.0/OMNI-Origin-en.mp4). Choose **Review link → Change reference** and paste the new schedule below. Select **Use pasted table → Link tables**. A1 moves to row 3. Only the five orders for A1, including 0460, change to 17:30.
+
+```csv
+Desk,Pickup time,Collection point
+B3,10:30 to 11:30,"West entrance, third floor"
+C2,14:00 to 15:00,"South hall, second floor"
+A1,17:30 to 18:30,"North hall, first floor"
+```
+
 1. Close the detail view. In **Output**, choose **Rows**, then the search icon. Type **부산** and press Enter. Select the highlighted **#0004 / 부산**.
 2. Choose **0004** to see which characters came from the original SKU. Choose **부산** to see the city instead. **Source row** returns to the selected field. **Edit visually** opens that exact part of the rule in Studio.
 3. Switch to **CSV** to check quoting. The search checks values before formatting. **Copy value** adds an apostrophe before a possible spreadsheet formula. Copying a complete result follows the selected format.
