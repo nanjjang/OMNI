@@ -15,13 +15,19 @@
 <header><div class="nav"><strong class="brand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40"><path fill="#4d52f4" d="M2 18Q2 12 8 9L21 2Q26 0 30 4L36 10 17 21Q11 24 10 31Z"/><path fill="#17beac" d="M38 22Q38 28 32 31L19 38Q14 40 10 36L4 30 23 19Q29 16 30 9Z"/><path fill="#191a44" d="M4 30 17 21 30 9Q34 15 29 20L14 33Q8 37 4 30Z"/></svg>OMNI</strong>
 <nav aria-label="Tools"><button id="extract">@icon(TextSelect)Extract</button><button id="batchOpen">@icon(Layers)Batch</button><button id="image">@icon(Image)Image fit</button><button id="recipes">@icon(LayoutGrid)Gallery</button></nav>
 <button id="toggleTool" hidden>@icon(SlidersHorizontal)<span id="toggleText"></span></button><div class="utility"><button id="palette" aria-label="Commands" title="Commands (Ctrl / Cmd + K)">@icon(Search)<kbd>⌘ K</kbd></button><button id="lang">한국어</button><button hidden id="offlineOpen" title="Use offline" aria-label="Use offline">@icon(CloudDownload)</button><button id="night" title="Theme" aria-label="Switch color theme">@icon(Moon)@icon(Sun)</button><a href="https://github.com/nanjjang/OMNI" rel="noopener" target="_blank">GitHub @icon(ArrowUpRight)</a></div></div></header>
-<main><p role="alert" id="linkError" hidden>This tool link is incomplete or unsupported. The sample workspace is open.</p><section id="toolHero" hidden><div class="toolmeta"><div class="eyebrow"><span class="online"></span><small id="offlineLabel">Offline tool</small><small id="sharedLabel" hidden>Shared tool</small></div><h1 id="toolName"></h1><p id="toolHint"></p><details hidden id="sharedInfo"><summary>Review shared rules</summary><pre id="sharedRecipe"></pre></details><div class="bar toolFields"><div id="schema"></div><button id="copyHeaders">@icon(Copy)<span id="headersText">Copy CSV header</span></button><button id="toolMatch" hidden>@icon(Columns2)Match columns</button><button id="restoreNames" hidden>@icon(Undo2)Original rules</button></div></div><div class="toolArt" aria-hidden="true"></div></section><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.16</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
-<div class="flow" aria-hidden="true">@wave</div>
+<main><p role="alert" id="linkError" hidden>This tool link is incomplete or unsupported. The sample workspace is open.</p><section id="toolHero" hidden><div class="toolmeta"><div class="eyebrow"><span class="online"></span><small id="offlineLabel">Offline tool</small><small id="sharedLabel" hidden>Shared tool</small></div><h1 id="toolName"></h1><p id="toolHint"></p><details hidden id="sharedInfo"><summary>Review shared rules</summary><pre id="sharedRecipe"></pre></details><div class="bar toolFields"><div id="schema"></div><button id="copyHeaders">@icon(Copy)<span id="headersText">Copy CSV header</span></button><button id="toolMatch" hidden>@icon(Columns2)Match columns</button><button id="restoreNames" hidden>@icon(Undo2)Original rules</button></div></div><div class="toolArt" aria-hidden="true"></div></section><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.17</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
+<section id="livePane" aria-label="Live preview">
+  <div class="flow" aria-hidden="true">@wave</div>
+  <div class="liveTop"><div class="liveLabel"><i></i><small>Live preview</small><span> / </span><b id="liveColumn" dir="auto"></b></div>
+   <div class="livePager"><button id="livePrevious" aria-label="Previous row" title="Previous row">@icon(ChevronLeft)</button><span id="liveCount"></span><button id="liveNext" aria-label="Next row" title="Next row">@icon(ChevronRight)</button></div></div>
+  <div id="liveValue" class="traceStrip"></div>
+  <div class="liveBottom"><small id="liveHint"></small><button id="liveEdit">@icon(PencilLine)Edit visually</button></div>
+</section>
 <div class="actions"><button id="load">@icon(FolderOpen)Open recipe</button><button id="save">@icon(Bookmark)Save recipe</button><button class="dark" id="pack">@icon(Box)Export mini app</button></div></section>
 <nav class="jump" aria-label="Jump to"><button id="go-source">@icon(Table2)Source</button><button id="go-editor">@icon(WandSparkles)Transform</button><button id="go-result">@icon(Braces)Output</button></nav><div id="workspace" class="grid"><article class="source">
 <div class="bar top"><h2 tabindex="-1">@icon(Table2)Source</h2><div class="seg"><button id="tableView" aria-pressed="true">Table</button><button id="rawView" aria-pressed="false">Paste / edit</button></div><button id="open" title="Import">@icon(Upload)Import</button></div>
 <div class="sourcebody">
-<div class="bar sub"><span id="count"></span><button id="compare">@icon(Columns2)Compare</button><select id="demo" aria-label="Examples"><option value="">Try a sample</option><option>Launch list</option><option>Product links</option><option>배송 라벨</option><option>Similar columns</option><option value="dispatch">Fill an Excel workbook</option><option value="teach">Teach with rows</option><option value="review">Review two tables</option><option value="badges">Visitor badges</option><option value="pieces">Product codes</option><option value="match">Different headers</option><option value="duplicates">Duplicate labels</option></select><button id="clearSource">@icon(Eraser)Clear input</button><button id="blank" title="New">@icon(FilePlus)New</button></div>
+<div class="bar sub"><span id="count"></span><button id="compare">@icon(Columns2)Compare</button><select id="demo" aria-label="Examples"><option value="">Try a sample</option><option>Launch list</option><option>Product links</option><option>배송 라벨</option><option>Similar columns</option><option value="trace">Edit the result</option><option value="dispatch">Fill an Excel workbook</option><option value="teach">Teach with rows</option><option value="review">Review two tables</option><option value="badges">Visitor badges</option><option value="pieces">Product codes</option><option value="match">Different headers</option><option value="duplicates">Duplicate labels</option></select><button id="clearSource">@icon(Eraser)Clear input</button><button id="blank" title="New">@icon(FilePlus)New</button></div>
 <div id="inputPattern" hidden><div><b>Line pattern</b><code id="patternText"></code></div><button id="toCSV">Switch to table</button></div>
 <div id="sheet" tabindex="0" role="region" aria-label="Source table"></div>
 <textarea id="raw" hidden aria-label="Source data" spellcheck="false" placeholder="Paste CSV, TSV or JSON · Drop XLSX"></textarea>
@@ -42,6 +48,35 @@
 <div class="wbStrip" id="bookActions" hidden>@icon(Sheet)<div><b id="wbSource" dir="auto"></b><small id="wbActionHint"></small></div><button id="copyBook">@icon(Files)Save a workbook copy</button></div>
 <pre id="out" tabindex="0" aria-label="Output preview"></pre></article>
 <footer><span>@icon(ShieldCheck) <small>Processed on this device</small></span><span><small>CSV and TSV guard formula prefixes</small></span><a href="https://github.com/nanjjang/OMNI#readme" target="_blank" rel="noopener">Docs @icon(ArrowUpRight)</a></footer></main>
+<dialog id="visual" aria-labelledby="visualTitle">
+ <div class="bar visualHead"><h2 id="visualTitle">@icon(Combine)Edit visually</h2><strong id="visualName" dir="auto"></strong><button id="visualRestore" title="Reset edits">@icon(RotateCcw)Reset edits</button><button data-close="visual" aria-label="Close">@icon(X)</button></div>
+ <div class="traceCanvas">
+  <div class="bar"><b>Choose a part to edit</b><div class="livePager"><button id="tracePrevious" aria-label="Previous row" title="Previous row">@icon(ChevronLeft)</button><span id="traceCount"></span><button id="traceNext" aria-label="Next row" title="Next row">@icon(ChevronRight)</button></div></div>
+  <div id="traceParts" class="traceStrip"></div>
+  <div class="bar traceActions"><button id="traceField">@icon(Plus)Add field</button><button id="traceText">@icon(Type)Add text</button>
+   <div class="traceMove"><button id="traceLeft" aria-label="Move part left" title="Move part left">@icon(ArrowLeft)</button><button id="traceRight" aria-label="Move part right" title="Move part right">@icon(ArrowRight)</button><button id="traceRemove" aria-label="Remove part" title="Remove part">@icon(Trash2)</button></div></div>
+ </div>
+ <div class="visualBody">
+  <section class="traceSettings">
+   <div id="traceFieldPanel">
+    <label>Source field<select id="traceSource"></select></label>
+    <div class="traceOriginal"><small id="traceSourceTag"></small><div id="traceOrigin" dir="auto"></div></div>
+    <div class="bar traceStepTitle"><b>Operations</b><button id="stepAdd">@icon(Plus)Add step</button></div>
+    <div id="traceSteps"></div><p id="noSteps">This part uses the original value.</p>
+   </div>
+   <div id="traceTextPanel" hidden><label>Fixed text<textarea id="traceLiteral" spellcheck="false" maxlength="8192" rows="3"></textarea></label><div id="tracePunctuation"></div>
+    <p>Every record gets this text. It will be included in any shared tool.</p></div>
+   <details id="traceDetails"><summary>View result and rule</summary><pre id="traceFull" tabindex="0"></pre><pre id="traceCode" tabindex="0"></pre></details>
+  </section>
+  <section class="traceReview" aria-label="Review edits">
+   <div class="bar visualCounts"><strong id="traceSummary" role="status"></strong><button id="traceFilter" aria-pressed="true">Changes only</button></div>
+   <div id="traceRows"></div>
+   <div id="tracePages" class="bar"><span id="tracePageLabel"></span><button id="tracePagePrev" aria-label="Previous changes">@icon(ChevronLeft)</button><button id="tracePageNext" aria-label="Next changes">@icon(ChevronRight)</button></div>
+   <p id="traceProblem" role="alert"></p><button id="traceReveal" hidden>@icon(ScanSearch)Show problem row</button>
+  </section>
+ </div>
+ <div class="bar visualBottom"><small id="visualAdvice"></small><button data-close="visual" id="visualCancel">Cancel</button><button id="traceApply" class="dark" disabled>@icon(Check)Apply edits</button></div>
+</dialog>
 <dialog id="copyDialog" aria-labelledby="copyTitle">
  <div class="bar wbTop"><h2 id="copyTitle">@icon(Files)Save a workbook copy</h2><button data-close="copyDialog" aria-label="Close">@icon(X)</button></div>
  <div class="wbBody">

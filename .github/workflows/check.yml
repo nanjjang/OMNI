@@ -35,6 +35,7 @@ jobs:
       - run: node verify-extract.js
       - run: node verify-inspector.js
       - run: node verify-teach.js
+      - run: node verify-visual.js
       - run: node verify-pieces.js
       - run: node verify-match.js
       - run: node verify-gallery.js

@@ -1,3 +1,4 @@
+import { visualEditor } from "./visual-ui.js";
 import { workbookStudio } from "./workbook-ui.js";
 import { inferColumn } from "./completion.js";
 import { teachByExample } from "./teach-ui.js";
@@ -143,6 +144,32 @@ function forgetExamples() {
 }
 let fileRevision = 0,
   primaryBook = null;
+const visual = visualEditor({
+  get: () => ({
+    table,
+    columns: table ? rules() : [],
+    active,
+    row,
+    spec,
+    valid: result !== null,
+  }),
+  navigate: (delta) => {
+    if (!table || row + delta < 0 || row + delta >= table.rows.length) return;
+    row += delta;
+    source();
+  },
+  apply: (planned, column, record) => {
+    remember();
+    fresh = false;
+    spec = planned;
+    active = column;
+    row = record;
+    source();
+    refreshTool?.();
+    $("liveEdit").focus({ preventScroll: true });
+    $("livePane").scrollIntoView({ block: "nearest" });
+  },
+});
 const copies = workbookStudio({
   get: () => ({
     book: !input && primaryBook?.table === table ? primaryBook : null,
@@ -320,6 +347,7 @@ function draw() {
   ])
     $(id).disabled = result === null;
   copies.refresh(result !== null);
+  visual.refresh();
   $("hint").textContent =
     (col().conflicts?.length
       ? tr(
@@ -563,6 +591,7 @@ function sample(i) {
   gridView.mode(false);
 }
 const sampleLaunchers = {
+  trace: traceDemo,
   dispatch: dispatchDemo,
   teach: teachDemo,
   review: reviewDemo,
@@ -1484,6 +1513,30 @@ const teacher = teachByExample({
     $("out").scrollIntoView({ block: "nearest" });
   },
 });
+function traceDemo() {
+  newSource();
+  input = null;
+  fresh = false;
+  row = 3;
+  active = 0;
+  $("raw").value = tr(
+    "SKU,City,Desk\nKR-0042-NAVY,Seoul,A1\nJP-10527-WHITE,Tokyo,A1\nUK-816-ICE-XL,London,B3\nA2-03064-INK,Lima,C2\nPT-018-SAND,Porto,B3\nUS-8993-GREEN,Denver,C2\nBR-00432-BLK,Recife,C2",
+    "상품코드,도시,창구\nKR-0042-NAVY,서울,A1\nJP-10527-WHITE,부산,A1\nUK-816-ICE-XL,광주,B3\nA2-03064-INK,제주,C2\nPT-018-SAND,강릉,B3\nUS-8993-GREEN,대구,C2\nBR-00432-BLK,인천,C2",
+  );
+  spec = [
+    {
+      name: tr("Label", "라벨"),
+      template: tr(
+        "#{{SKU|part:2:-}} · {{City|upper}}",
+        "#{{상품코드|part:2:-}} · {{도시}}",
+      ),
+    },
+  ];
+  $("format").value = "txt";
+  source();
+  gridView.mode(false);
+  visual.open(0, row, 1);
+}
 async function dispatchDemo() {
   const revision = ++fileRevision;
   try {

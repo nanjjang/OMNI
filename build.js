@@ -50,7 +50,8 @@ writeFileSync(
         text("encoding.css") +
         text("compare.css") +
         text("teach.css") +
-        text("workbook.css"),
+        text("workbook.css") +
+        text("visual.css"),
     )
     .replace(
       "/*APP*/",

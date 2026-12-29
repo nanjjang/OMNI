@@ -2,8 +2,24 @@ import { operation } from "./operations.js";
 
 // Mark only source text we can locate exactly, even when a part repeats.
 // If multiple rules give this answer, don't imply one origin is certain.
-function locate(text, steps) {
+export function locate(text, steps) {
   const [op, n, d] = (steps[0] || "raw").split(":");
+  if (op === "take") {
+    const chars = Array.from(text);
+    const start = Number(n) - 1;
+    const stop = start + Number(d);
+    if (stop > chars.length) return [];
+    return [
+      [
+        chars.slice(0, start).join("").length,
+        chars.slice(0, stop).join("").length,
+      ],
+    ];
+  }
+  if (op === "trim")
+    return text.trim()
+      ? [[text.length - text.trimStart().length, text.trimEnd().length]]
+      : [];
   if (op === "digits")
     return Array.from(text.matchAll(/[0-9]+/g), (m) => [
       m.index,

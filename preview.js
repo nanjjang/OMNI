@@ -59,13 +59,23 @@ export function paintOutput(
     line.className = i + offset === active ? "selectedLine" : "outputLine";
     parts.forEach((column, j) => {
       if (j) line.append("\t");
+      let index = 0;
       for (const piece of column) {
         if (typeof piece === "string") {
-          if (piece) line.append(piece);
+          if (piece) {
+            line.append(piece);
+            index++;
+          }
           continue;
         }
         const span = document.createElement("span");
         span.dataset.field = piece.index;
+        if (column.length <= 129 && spec[j].template.length <= 8192) {
+          span.dataset.segment = index;
+          span.dataset.column = j;
+          span.dataset.record = offset + i;
+        }
+        index++;
         span.style.setProperty("--tone", String(piece.index % 5));
         span.className = "token tone" + (piece.index % 5);
         span.title = piece.key + " · " + piece.op;

@@ -1,0 +1,1172 @@
+/* The current result belongs next to the example, even on a phone. */
+body:not(.runner) .intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  grid-template-areas: "message preview" "actions preview";
+  gap: 13px 34px;
+  align-items: center;
+  justify-items: stretch;
+  padding: 25px 0 23px;
+}
+.introcopy {
+  grid-area: message;
+  min-width: 0;
+}
+.introcopy .eyebrow {
+  font: 550 0.72rem var(--mono);
+  color: var(--muted);
+}
+body:not(.runner) .intro h1 {
+  font-size: clamp(1.85rem, 3vw, 2.98rem);
+  letter-spacing: -0.059em;
+  font-weight: 830;
+  margin: 7px 0;
+}
+.introcopy p {
+  font-size: 0.9rem;
+  text-wrap: pretty;
+}
+.intro .actions {
+  grid-area: actions;
+  justify-content: flex-start;
+  max-width: none;
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.intro .actions button {
+  min-height: 36px;
+  font-size: 0.81rem;
+}
+#livePane,
+.traceCanvas {
+  --night-line: #454b6e;
+  --night-text: #e7e9ff;
+  --night-dim: #bec5e6;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background: #151a33;
+}
+#livePane {
+  grid-area: preview;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 13px 19px 13px 23px;
+  border: 1px solid #343958;
+  border-radius: 19px;
+  box-shadow: 0 5px 18px #1b254112;
+}
+:root[data-theme="night"] #livePane {
+  background: #161d37;
+  border-color: #384260;
+}
+#livePane .flow {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  width: 60%;
+  left: auto;
+  right: -9%;
+  top: 54%;
+  transform: translateY(-50%) rotate(-14deg);
+  opacity: 0.55;
+  mask-image: linear-gradient(90deg, transparent, #000 88%);
+}
+#livePane .flow svg {
+  display: block;
+  width: 100%;
+}
+.liveTop,
+.liveBottom,
+.liveLabel,
+.livePager {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.liveLabel i {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #54edc8;
+  box-shadow: 0 0 0 4px #3bcfaf19;
+}
+.liveLabel small,
+.liveLabel b,
+.liveTop span,
+.liveBottom small,
+.livePager span,
+.traceCanvas small {
+  color: var(--night-dim);
+  font: 520 0.74rem/1.45 var(--mono);
+}
+.liveLabel small {
+  white-space: nowrap;
+  color: #70e7cd;
+}
+.liveLabel b {
+  color: var(--night-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.livePager {
+  margin-left: auto;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.livePager span {
+  min-width: 3rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #e8eafd;
+  white-space: nowrap;
+}
+#livePane button,
+.traceCanvas button {
+  border: 1px solid var(--night-line);
+  background: #232947;
+  color: var(--night-text);
+  box-shadow: none;
+}
+#livePane button:is(:hover, :focus-visible):not(:disabled),
+.traceCanvas button:is(:hover, :focus-visible):not(:disabled) {
+  border-color: #afaaff;
+  background: #373e64;
+  color: white;
+}
+#livePane .livePager button,
+.traceCanvas .livePager button,
+.traceCanvas .traceMove button {
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+  border-radius: 8px;
+  flex: none;
+}
+#livePane .livePager .icon,
+.traceCanvas .livePager .icon,
+.traceMove .icon {
+  width: 15px;
+  height: 15px;
+}
+#livePane button:focus-visible,
+.traceCanvas button:focus-visible {
+  outline: 2px solid #b3ccff;
+  outline-offset: 2px;
+}
+.traceStrip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #62698a transparent;
+  padding: 5px 4px 7px;
+  margin-inline: -4px;
+  min-height: 52px;
+}
+#liveValue {
+  color: var(--night-text);
+  font-size: 1.14rem;
+  line-height: 1.3;
+  font-weight: 680;
+}
+.traceStrip .tone0 {
+  --token: #9ed5ff;
+}
+.traceStrip .tone1 {
+  --token: #5ee7cc;
+}
+.traceStrip .tone2 {
+  --token: #ffcc91;
+}
+.traceStrip .tone3 {
+  --token: #c1b3ff;
+}
+.traceStrip .tone4 {
+  --token: #f7a6cf;
+}
+.traceStrip .literal {
+  --token: #ced4f3;
+}
+.traceStrip .traceMissing {
+  --token: #ffad95;
+}
+#livePane .tracePiece,
+.traceCanvas .tracePiece {
+  color: var(--token);
+  background: color-mix(in srgb, var(--token) 10%, #171b33);
+  border-color: color-mix(in srgb, var(--token) 25%, #171b33);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  font: 610 clamp(0.95rem, 1.25vw, 1.26rem)/1.4 var(--mono);
+  flex: 0 0 auto;
+  min-width: 27px;
+  max-width: min(310px, 85%);
+  overflow: hidden;
+  padding: 7px 11px;
+  border-radius: 9px;
+  min-height: 40px;
+  letter-spacing: -0.04em;
+}
+#livePane .tracePiece.literal {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 0;
+  align-items: center;
+}
+#livePane .tracePiece.related,
+.traceCanvas .tracePiece.related,
+#livePane .tracePiece:is(:hover, :focus-visible):not(:disabled),
+.traceCanvas .tracePiece:is(:hover, :focus-visible):not(:disabled) {
+  background: color-mix(in srgb, var(--token) 21%, #171b33);
+  border-color: var(--token);
+  color: var(--token);
+}
+.tracePieceText,
+.traceTag {
+  display: block;
+  max-width: 100%;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.liveBottom {
+  justify-content: space-between;
+}
+.liveBottom small {
+  font:
+    535 0.78rem/1.38 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+#livePane #liveEdit {
+  min-height: 32px;
+  padding: 5px 10px;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  border-radius: 8px;
+  background: #2b3154;
+  border-color: #4d567c;
+}
+#livePane #liveEdit:hover {
+  background: #3f4876;
+}
+#livePane #liveEdit .icon {
+  width: 15px;
+  height: 15px;
+}
+body:not(.runner) #out [data-segment] {
+  cursor: pointer;
+  text-underline-offset: 4px;
+}
+body:not(.runner) #out [data-segment]:hover {
+  text-decoration: underline;
+}
+@media (min-width: 961px) and (max-height: 850px) {
+  body:not(.runner) .intro {
+    padding: 15px 0;
+    row-gap: 9px;
+  }
+  .intro h1 {
+    margin: 4px 0;
+  }
+  .introcopy .eyebrow {
+    display: none;
+  }
+  #livePane {
+    padding: 10px 14px 10px 19px;
+    gap: 2px;
+  }
+}
+@media (max-width: 1120px) and (min-width: 961px) {
+  body:not(.runner) .intro {
+    gap: 11px 15px;
+  }
+  .intro .actions button:has(> .icon:first-child) {
+    font-size: 0.785rem;
+    padding: 6px 9px;
+  }
+  #livePane {
+    padding-inline: 16px;
+    gap: 5px;
+  }
+  .introcopy p {
+    font-size: 0.83rem;
+  }
+  .liveBottom small {
+    font-size: 0.74rem;
+  }
+}
+@media (max-width: 960px) {
+  body:not(.runner) .intro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "message" "preview" "actions";
+    gap: 13px;
+    padding: 19px 0 13px;
+  }
+  .introcopy .eyebrow {
+    display: none;
+  }
+  body:not(.runner) .intro h1 {
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    margin: 0 0 5px;
+  }
+  .introcopy p {
+    font-size: 0.845rem;
+    line-height: 1.4;
+  }
+  #livePane {
+    padding: 11px 16px;
+    gap: 4px;
+  }
+  .intro .actions button {
+    flex: auto;
+  }
+  #livePane .tracePiece {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 540px) {
+  body:not(.runner) .intro {
+    padding-top: 15px;
+    gap: 11px;
+  }
+  body:not(.runner) .intro h1 {
+    font-size: clamp(1.42rem, 6.7vw, 2rem);
+    letter-spacing: -0.056em;
+  }
+  #livePane {
+    padding: 9px 13px 10px;
+    border-radius: 15px;
+    gap: 3px;
+  }
+  .liveLabel,
+  .liveTop,
+  .liveBottom {
+    gap: 7px;
+  }
+  .liveLabel small,
+  .liveLabel b,
+  .liveTop span,
+  .livePager span {
+    font-size: 0.69rem;
+  }
+  .liveLabel i {
+    width: 6px;
+    height: 6px;
+  }
+  .livePager {
+    gap: 3px;
+  }
+  .liveBottom small {
+    font-size: 0.71rem;
+  }
+  #livePane .tracePiece {
+    padding: 6px 8px;
+    min-height: 36px;
+    font-size: 0.905rem;
+  }
+  #livePane .tracePiece.literal {
+    min-width: 15px;
+  }
+  #livePane #liveEdit {
+    font-size: 0.75rem;
+    min-height: 32px;
+    padding: 6px 8px;
+  }
+  .intro .actions {
+    gap: 5px;
+  }
+  .intro .actions button:has(> .icon:first-child) {
+    min-height: 38px;
+    padding: 6px 6px;
+    font-size: 0.765rem;
+    letter-spacing: -0.03em;
+  }
+  #livePane .flow {
+    width: 76%;
+    right: -16%;
+  }
+  #liveValue {
+    gap: 3px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 360px) {
+  #livePane #liveEdit .icon {
+    display: none;
+  }
+  .liveLabel b {
+    max-width: 68px;
+  }
+  .liveBottom small {
+    font-size: 0.69rem;
+  }
+  #livePane .tracePiece {
+    font-size: 0.835rem;
+    padding: 6px;
+  }
+  .intro .actions button:has(> .icon:first-child) {
+    font-size: 0.73rem;
+  }
+}
+
+@media (min-width: 961px) {
+  body:not(.runner) .intro {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    column-gap: 18px;
+  }
+}
+#liveValue {
+  flex-wrap: wrap;
+  max-height: 110px;
+  min-width: 0;
+  overflow: auto;
+  align-content: safe center;
+}
+#livePane .tracePiece {
+  max-width: 100%;
+}
+#livePane .tracePiece.literal {
+  padding-inline: 2px;
+  min-width: 10px;
+}
+#livePane .tracePiece.literal .tracePieceText {
+  white-space: nowrap;
+}
+#livePane .livePager {
+  padding: 1px 3px;
+  border-radius: 9px;
+  background: #171b36d6;
+}
+@media (max-width: 540px) {
+  #livePane .tracePiece.literal {
+    padding-inline: 1px;
+  }
+  #liveValue {
+    gap: 3px 4px;
+  }
+}
+#visual {
+  width: min(958px, 96vw);
+  padding: 0;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  scroll-padding: 76px 0 85px;
+}
+#visual > * {
+  margin: 0;
+}
+.visualHead,
+.visualBottom {
+  position: sticky;
+  z-index: 3;
+  background: var(--paper);
+  padding: 15px 23px;
+}
+.visualHead {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+.visualHead h2 {
+  font-size: 1.17rem;
+  margin-right: 0;
+  white-space: nowrap;
+}
+#visualName {
+  font: 570 0.79rem var(--mono);
+  color: var(--accent);
+  background: var(--tint);
+  padding: 5px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+#visualRestore {
+  color: var(--muted);
+  margin-left: auto;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.traceCanvas {
+  padding: 14px 24px 18px;
+  background-image: radial-gradient(#6473aa39 0.8px, transparent 0.9px);
+  background-size: 16px 16px;
+  background-position: 0 0;
+}
+.traceCanvas .bar > b {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--night-dim);
+}
+#traceParts {
+  gap: 7px;
+  max-height: 204px;
+  flex-wrap: wrap;
+  overflow: auto;
+  padding: 7px 5px 13px;
+  margin-inline: -5px;
+}
+.traceCanvas .tracePiece {
+  font: 615 1.18rem/1.3 var(--mono);
+  max-width: 100%;
+  padding: 9px 13px;
+  min-height: 68px;
+  text-align: left;
+  border-radius: 11px;
+}
+.traceCanvas .tracePiece.literal {
+  background: #202742;
+  color: #e7e9ff;
+  font-weight: 515;
+}
+.traceCanvas .tracePiece .traceTag {
+  font:
+    675 0.74rem/1.5 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  letter-spacing: 0;
+}
+.traceCanvas .tracePiece[aria-pressed="true"],
+.traceCanvas
+  .tracePiece[aria-pressed="true"]:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--token);
+  border-color: var(--token);
+  color: #161a34;
+  box-shadow: 0 2px 11px #0002;
+}
+.traceCanvas .tracePiece[aria-pressed="true"]:focus-visible {
+  outline: 1px solid white;
+  outline-offset: 3px;
+}
+.traceActions {
+  gap: 7px;
+}
+.traceActions button:has(> .icon:first-child) {
+  min-height: 32px;
+  font-weight: 630;
+  font-size: 0.78rem;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #232947;
+}
+.traceActions button .icon {
+  width: 15px;
+  height: 15px;
+}
+.traceMove {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+}
+.traceCanvas .traceMove button {
+  min-height: 32px;
+  width: 34px;
+  padding: 0;
+}
+#traceRemove:is(:hover, :focus-visible):not(:disabled) {
+  color: #ffbaa1;
+  background: #4a2931;
+  border-color: #99525f;
+}
+.visualBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.2fr);
+}
+.traceSettings,
+.traceReview {
+  padding: 21px 24px;
+  min-width: 0;
+}
+.traceSettings {
+  border-right: 1px solid var(--line);
+}
+.traceSettings select {
+  min-width: 0;
+  width: 100%;
+  font-weight: 610;
+  min-height: 37px;
+  padding: 6px 9px;
+  text-overflow: ellipsis;
+  display: block;
+}
+.traceSettings label {
+  color: var(--ink);
+  font-size: 0.815rem;
+}
+#traceSource,
+#traceLiteral {
+  margin-top: 6px;
+}
+.traceOriginal {
+  margin-top: 10px;
+  border-radius: 10px;
+  background: var(--soft);
+  padding: 10px 13px;
+}
+#traceSourceTag {
+  display: block;
+  font: 610 0.705rem var(--mono);
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+#traceOrigin {
+  color: var(--ink);
+  font: 560 0.91rem/1.68 var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-height: 118px;
+  overflow: auto;
+}
+#traceOrigin mark {
+  background: #a2f3dd;
+  color: #102f37;
+  padding: 2px 1px;
+  border-radius: 4px;
+  font-weight: 720;
+}
+.traceStepTitle {
+  justify-content: space-between;
+  margin-top: 14px;
+  font-size: 0.855rem;
+}
+#stepAdd,
+#traceFilter {
+  min-height: 32px;
+  gap: 4px;
+  padding: 5px 8px;
+  font-size: 0.76rem;
+  border-radius: 8px;
+  color: var(--muted);
+}
+#stepAdd {
+  color: var(--accent);
+  background: var(--tint);
+  border: 1px solid transparent;
+}
+#stepAdd .icon {
+  width: 15px;
+  height: 15px;
+}
+#stepAdd:hover,
+#traceFilter:hover {
+  border-color: var(--stroke);
+}
+.traceOperation {
+  margin-top: 8px;
+  padding: 10px 11px 0;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.traceOperationHead {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 30px;
+  gap: 7px;
+  align-items: center;
+}
+.traceStepN {
+  font: 675 0.745rem var(--mono);
+  color: var(--muted);
+  text-align: center;
+}
+.traceDrop {
+  font-size: 1.25rem;
+  font-weight: 520;
+  color: var(--muted);
+  padding: 0;
+  min-height: 30px;
+  border-color: transparent;
+  background: transparent;
+}
+.traceArgs {
+  display: flex;
+  gap: 9px;
+  margin-top: 8px;
+}
+#visual .traceParameter {
+  min-width: 0;
+  flex: 1;
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.traceParameter select,
+.traceParameter input {
+  margin: 5px 0 0;
+  padding: 6px 9px;
+  min-height: 34px;
+  color: var(--ink);
+  font: 560 0.865rem var(--mono);
+}
+.traceParameter input[aria-invalid="true"] {
+  border-color: var(--err);
+}
+.traceHelp {
+  display: block;
+  font:
+    550 0.75rem/1.4 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  color: var(--muted);
+  margin-top: 7px;
+}
+.traceResult {
+  border-top: 1px solid var(--line);
+  padding: 8px 1px;
+  margin-top: 9px;
+  font: 635 0.82rem/1.45 var(--mono);
+  color: var(--accent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.traceResult:before {
+  content: "↳  ";
+  color: var(--muted);
+}
+.traceResult.error {
+  color: var(--err);
+}
+.traceSettings p {
+  font-size: 0.81rem;
+  margin-top: 10px;
+}
+#tracePunctuation {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+#tracePunctuation button {
+  min-height: 33px;
+  font-size: 0.8rem;
+  min-width: 34px;
+  padding: 6px 8px;
+}
+#traceDetails {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+#traceDetails summary {
+  font-size: 0.81rem;
+  font-weight: 690;
+  cursor: pointer;
+  color: var(--muted);
+}
+#traceFull {
+  font-size: 0.81rem;
+  background: var(--soft);
+  margin-top: 9px;
+  max-height: 168px;
+}
+#traceCode {
+  font-size: 0.8rem;
+  margin-top: 7px;
+  color: var(--accent);
+}
+.traceReview {
+  background: var(--soft);
+}
+.visualCounts {
+  min-height: 32px;
+  justify-content: space-between;
+  gap: 6px;
+}
+#traceSummary {
+  font-size: 0.96rem;
+  letter-spacing: -0.02em;
+}
+#traceFilter[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--stroke);
+  color: var(--accent);
+}
+#traceRows:not(:empty) {
+  overflow: hidden;
+  background: var(--paper);
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  margin-top: 13px;
+}
+.impactLine,
+.traceCaptions {
+  display: grid;
+  grid-template-columns: minmax(32px, max-content) minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 12px;
+}
+.traceCaptions {
+  font:
+    700 0.75rem/1.25 manrope,
+    sans-serif;
+  color: var(--muted);
+  padding-block: 10px;
+}
+.impactLine {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  font: 530 0.787rem/1.52 var(--mono);
+  min-height: 54px;
+  box-shadow: inset 3px 0 transparent;
+}
+.impactLine[aria-pressed="true"] {
+  background: var(--tint);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.impactLine .oldValue {
+  color: var(--muted);
+}
+.impactLine.different .newValue {
+  color: var(--accent);
+  font-weight: 650;
+}
+.impactLine:focus-visible {
+  outline-offset: -3px;
+}
+.traceNumber {
+  color: var(--muted);
+  font-size: 0.735rem;
+}
+.impactLine[aria-pressed="true"] .traceNumber {
+  color: var(--accent);
+  font-weight: 750;
+}
+.impactLine bdi {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#tracePages {
+  margin-top: 10px;
+  gap: 6px;
+}
+#tracePageLabel {
+  margin-right: auto;
+  font: 540 0.75rem var(--mono);
+  color: var(--muted);
+}
+#tracePagePrev,
+#tracePageNext {
+  padding: 0;
+  min-height: 32px;
+  width: 32px;
+}
+#traceProblem:not(:empty) {
+  padding: 14px;
+  background: color-mix(in srgb, var(--err) 6%, var(--paper));
+  color: var(--err);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+  font-size: 0.86rem;
+}
+.visualBottom {
+  bottom: 0;
+  border-top: 1px solid var(--line);
+}
+#visualAdvice {
+  font:
+    550 0.8rem/1.5 manrope,
+    "Malgun Gothic",
+    sans-serif;
+  color: var(--muted);
+  margin-right: auto;
+  min-width: 0;
+  flex: 1;
+  text-wrap: pretty;
+}
+#visualCancel,
+#traceApply {
+  padding: 9px 16px;
+  min-height: 40px;
+  font-size: 0.84rem;
+  width: auto;
+}
+@media (max-width: 780px) {
+  .visualBody {
+    grid-template-columns: 100%;
+  }
+  .traceSettings {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .visualHead,
+  .visualBottom {
+    padding: 13px 16px;
+  }
+  .traceCanvas {
+    padding: 12px 16px 14px;
+  }
+  .traceSettings,
+  .traceReview {
+    padding: 16px;
+  }
+  .visualHead {
+    gap: 7px;
+  }
+  .visualHead h2 {
+    font-size: 1rem;
+    gap: 6px;
+  }
+  #visualRestore {
+    font-size: 0;
+    gap: 0;
+    width: 34px;
+    padding: 0;
+  }
+  .traceCanvas .tracePiece {
+    font-size: 0.98rem;
+    padding: 7px 10px;
+    min-height: 56px;
+  }
+  #traceParts {
+    gap: 6px;
+    padding-block: 8px 12px;
+    max-height: 160px;
+  }
+  #traceDetails {
+    margin-top: 10px;
+  }
+  .traceSettings select,
+  .traceParameter input,
+  #traceLiteral {
+    font-size: 1rem;
+  }
+  .traceMove {
+    gap: 4px;
+  }
+  .traceCanvas .traceMove button {
+    width: 32px;
+    min-height: 34px;
+  }
+  .traceActions button:has(> .icon:first-child) {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    gap: 4px;
+  }
+  #visual .traceCanvas .traceMove button {
+    padding: 0;
+  }
+  .visualCounts {
+    gap: 6px;
+  }
+  .visualBottom {
+    gap: 7px;
+  }
+  #visualAdvice {
+    font-size: 0.745rem;
+    line-height: 1.4;
+  }
+  .impactLine,
+  .traceCaptions {
+    grid-template-columns: 31px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    padding: 9px;
+  }
+  .impactLine {
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 490px) {
+  #visual {
+    width: 98vw;
+    max-width: 98vw;
+    max-height: 96dvh;
+    border-radius: 15px;
+    scroll-padding-bottom: 110px;
+  }
+  #visualAdvice {
+    flex-basis: 100%;
+  }
+  #visualAdvice:empty {
+    display: none;
+  }
+  #traceApply {
+    flex: 1;
+  }
+  #visualCancel {
+    min-width: 27%;
+  }
+  .visualHead,
+  .visualBottom {
+    padding: 10px 13px;
+  }
+  .traceSettings,
+  .traceReview {
+    padding: 14px;
+  }
+  .traceCanvas {
+    padding: 10px 13px 13px;
+  }
+  .traceCanvas .bar > b {
+    font-size: 0.765rem;
+  }
+  .traceOriginal {
+    padding: 8px 11px;
+  }
+  .traceOperation {
+    padding: 9px 10px 0;
+  }
+  #traceSourceTag {
+    font-size: 0.675rem;
+  }
+  #visualName {
+    font-size: 0.745rem;
+  }
+  #visual .tracePiece {
+    font-size: 0.92rem;
+  }
+  .traceStepTitle {
+    margin-top: 10px;
+  }
+  .traceActions {
+    gap: 5px;
+  }
+  .traceCanvas .traceMove button {
+    width: 30px;
+  }
+  #traceOrigin {
+    max-height: 81px;
+  }
+}
+@media (max-width: 375px) {
+  .traceActions button:has(> .icon:first-child) {
+    padding: 6px;
+    font-size: 0.74rem;
+  }
+  .traceActions > button .icon {
+    display: none;
+  }
+  .visualHead h2 .icon {
+    display: none;
+  }
+  .traceCanvas .bar > b {
+    font-size: 0.735rem;
+  }
+  .traceCanvas .livePager span {
+    font-size: 0.67rem;
+    min-width: 2.5rem;
+  }
+  #traceSummary {
+    font-size: 0.86rem;
+  }
+  #visualName {
+    max-width: 80px;
+  }
+}
+
+.traceCaptions bdi {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.impactLine mark {
+  border-radius: 3px;
+  background: #aaf3df;
+  color: #133c38;
+  font-weight: 700;
+}
+.beforeEdit .impactLine .oldValue mark {
+  background: var(--tint);
+  color: var(--accent);
+}
+.impactLine .oldValue mark {
+  background: #ffdacd;
+  color: #822e18;
+}
+.impactLine .newValue mark {
+  box-shadow:
+    1px 0 #aaf3df,
+    -1px 0 #aaf3df;
+}
+.beforeEdit .impactLine[aria-pressed="true"] .oldValue mark {
+  background: var(--paper);
+}
+#traceParts .tracePiece {
+  cursor: grab;
+}
+#traceParts .tracePiece:active {
+  cursor: grabbing;
+}
+#traceParts [data-drop="left"] {
+  box-shadow: -4px 0 #50efcf;
+}
+#traceParts [data-drop="right"] {
+  box-shadow: 4px 0 #50efcf;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #traceParts .tracePiece,
+  #livePane .tracePiece {
+    transition:
+      color 0.14s,
+      background 0.14s,
+      border-color 0.14s,
+      transform 0.14s;
+  }
+  #livePane .tracePiece:not(:active):hover {
+    transform: translateY(-1px);
+  }
+  #visual[open] {
+    animation: visualOpen 0.19s cubic-bezier(0.2, 0.68, 0.24, 1);
+  }
+  @keyframes visualOpen {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.992);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (min-width: 781px) and (max-height: 835px) {
+  .visualHead,
+  .visualBottom {
+    padding-block: 10px;
+  }
+  .traceCanvas {
+    padding-block: 11px;
+  }
+  .traceSettings,
+  .traceReview {
+    padding-block: 15px;
+  }
+  .traceCanvas .tracePiece {
+    min-height: 59px;
+    padding-block: 6px;
+  }
+  .impactLine {
+    min-height: 48px;
+    padding-block: 9px;
+  }
+}
