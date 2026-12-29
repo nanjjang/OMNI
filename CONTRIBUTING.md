@@ -32,3 +32,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - On Windows with .NET 10, build using `windows/package.ps1`. Run the Korean OCR fixture only with the corresponding language pack. Manually verify your actual screenshot separately.
 
 A change is ready when the affected real workflow works, including an input that ought to be rejected. Explain remaining limitations in the pull request.
+
+## Record the print demo
+
+After the label check, run `node demo-print.js --proof` to inspect representative frames before a full render. Add `--ko` for the Korean cut. With ffmpeg installed, omit `--proof` to encode a silent 26-second product walkthrough at 1280 × 1280. The stage uses real screenshots and output sheets from the offline app. The two published videos add the same original instrumental generated for OMNI with Sound. Audio is not part of the application or required for the build.

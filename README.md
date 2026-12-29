@@ -18,7 +18,7 @@ No sign-in, model download or API key is required. Data processing runs on your 
 
 [![Print Studio showing a badge and its output field assignments](docs/print-studio.png)](https://nanjjang.github.io/OMNI/#badges)
 
-[Try eight visitor badges](https://nanjjang.github.io/OMNI/#badges) · [Download the badge maker](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.html) · [Preview an A4 sheet](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.pdf)
+[Try eight visitor badges](https://nanjjang.github.io/OMNI/#badges) · [Watch the 26-second demo](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/OMNI-Print-en.mp4) · [Download the badge maker](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.html) · [Preview an A4 sheet](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.pdf)
 
 Choose **Labels** in Output. Map output columns to a headline, details, a printed code and an optional QR value. Set a header, accent color, paper size and row range. All selected records are checked for text overflow and missing QR values before generating a sheet. If a row fails, choose a larger design or shorten that field. Print up to 500 rows per run.
 

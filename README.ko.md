@@ -10,7 +10,7 @@
 
 ## QR 명찰과 인쇄용 라벨
 
-[방문자 명찰 예시](https://nanjjang.github.io/OMNI/#badges) · [명찰 만들기 미니 앱](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.html) · [A4 인쇄 예시](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.pdf)
+[방문자 명찰 예시](https://nanjjang.github.io/OMNI/#badges) · [한국어 26초 영상](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/OMNI-Print-ko.mp4) · [명찰 만들기 미니 앱](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.html) · [A4 인쇄 예시](https://github.com/nanjjang/OMNI/releases/download/v0.9.0/Visitor-Badges.pdf)
 
 결과에서 **라벨**을 열고 제목, 상세 내용, 코드, QR에 들어갈 열을 고르세요. 명찰은 90 × 60mm로 한 장에 8개, 배송 라벨은 90 × 46mm로 10개, 소형은 60 × 34mm로 21개 들어갑니다. 한 번에 최대 500행까지 출력할 수 있습니다. 인쇄하기 전에 선택한 모든 행에서 글자가 잘리거나 QR 값이 빠졌는지 확인합니다.
 
