@@ -36,3 +36,26 @@ test("final empty TSV cells and spaces survive", () => {
     ["02", ""],
   ]);
 });
+
+import { inspect } from "../audit.js";
+test("no rounding of JSON identifiers, decimals or nested numeric tokens", () => {
+  const t = read(
+    '[{"id":9223372036854775807,"amount":43.900,"child":{"code":999999999999999999999}}]',
+  );
+  assert.equal(t.rows[0][0], "9223372036854775807");
+  assert.equal(t.rows[0][1], "43.900");
+  assert.ok(t.rows[0][2].includes("999999999999999999999"));
+});
+test("audit finds two source rows collapsed to a single label and flags hazards beyond preview", () => {
+  const rows = Array.from({ length: 200 }, (_, i) => [String(i), "ID" + i]);
+  rows.push(["200", "id0"], ["201", ""], ["202", "=100"]);
+  const report = inspect({ keys: ["number", "label"], rows }, [
+    { name: "name", template: "{{label|lower}}" },
+  ]);
+  assert.deepEqual(report.omitted, ["number"]);
+  assert.deepEqual(report.issues, [
+    { record: 201, type: "duplicate", matches: 1 },
+    { record: 202, type: "empty", field: "name" },
+    { record: 203, type: "formula", field: "name" },
+  ]);
+});

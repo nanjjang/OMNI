@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
@@ -17,6 +18,19 @@ try {
   await p.fill("#example", "Hello Jane (003)");
   assert.equal(await p.innerText("#out"), "Hello Jane (003)\nHello Lisa (012)");
   await p.click("#pack");
+  const serverFile = p.waitForEvent("download");
+  await p.click("#nodeTool");
+  await (await serverFile).saveAs("work/omni-tool.mjs");
+  const file = readFileSync("work/omni-tool.mjs", "utf8");
+  assert.ok(!file.includes("PRIVATE-INPUT-712"));
+  const run = spawnSync(process.execPath, ["work/omni-tool.mjs", "json"], {
+    input: "ID,Name\n007,Mel Kim",
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(run.status, 0, run.stderr.slice(-500));
+  assert.deepEqual(JSON.parse(run.stdout), [{ Result: "Hello Mel (007)" }]);
+  await p.click("#pack");
   const d = p.waitForEvent("download");
   await p.click("#confirm");
   await (await d).saveAs("work/tool.html");
@@ -30,6 +44,9 @@ try {
   await p.fill("#rule", "{{ID}} / {{Name|upper}}");
   assert.equal(await p.innerText("#out"), "007 / MEL KIM");
   await p.click("#reset");
+  await p.click("#undo");
+  assert.equal(await p.innerText("#out"), "007 / MEL KIM");
+  await p.click("#redo");
   await p.fill("#raw", "from,to\nNY,NY\nLA,TX\nPDX,SF");
   await p.fill("#example", "To NY");
   assert.equal(await p.isDisabled("#download"), true);
@@ -51,6 +68,12 @@ try {
   });
   await p.getByText("10001 records", { exact: true }).waitFor();
   await p.fill("#rule", "{{city|upper}}");
+  await p.click("#inspect");
+  assert.match(
+    await p.innerText("#auditNote"),
+    /10001 records.*Unused fields: id/,
+  );
+  await p.click("#auditClose");
   const all = p.waitForEvent("download");
   await p.click("#download");
   const content = readFileSync(await (await all).path(), "utf8");

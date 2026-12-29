@@ -1,21 +1,54 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
-import { read, project, output } from "./engine.js";
+import { readFileSync, writeFileSync } from "node:fs";
+import { transform, formats } from "./runtime.js";
+import { service } from "./service.js";
+const usage =
+  "omni <recipe.json|-> [format] [input-file] [output-file]\nomni serve <recipe.json|-> [port]\nFormats: " +
+  Object.keys(formats).join(", ") +
+  ". Use - to preserve all fields.";
+const recipe = (path) => {
+  if (path === "-") return null;
+  if (!path) throw Error(usage);
+  const parsed = JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
+  if (
+    !Array.isArray(parsed) ||
+    !parsed.length ||
+    parsed.some(
+      (c) => typeof c?.name !== "string" || typeof c.template !== "string",
+    )
+  )
+    throw Error("Invalid recipe");
+  return parsed;
+};
 try {
-  const [recipe, format = "txt"] = process.argv.slice(2);
-  if (!recipe)
-    throw Error(
-      "Usage: omni recipe.json [txt|csv|tsv|json|jsonl|html|md] < data.csv",
-    );
-  console.log(
-    output(
-      project(
-        read(readFileSync(0, "utf8")),
-        JSON.parse(readFileSync(recipe, "utf8")),
+  const [action, arg, input, out] = process.argv.slice(2);
+  if (action === "serve") {
+    const port = Number(input ?? 7341);
+    if (!Number.isInteger(port) || port < 1 || port > 65535)
+      throw Error("Invalid port");
+    const server = service(recipe(arg));
+    server.once("error", (e) => {
+      console.error(e.message);
+      process.exitCode = 1;
+    });
+    server.listen(port, "127.0.0.1", () =>
+      console.error(
+        "OMNI listening on http://127.0.0.1:" +
+          port +
+          "/v1/convert/{format} · Ctrl+C to stop",
       ),
-      format,
-    ),
-  );
+    );
+  } else if (action === "--help") console.log(usage);
+  else {
+    const spec = recipe(action);
+    const { bytes } = transform(
+      readFileSync(input || 0, "utf8"),
+      spec,
+      arg || "txt",
+    );
+    if (out) writeFileSync(out, bytes, { flag: "wx" });
+    else process.stdout.write(bytes);
+  }
 } catch (e) {
   console.error(e.message);
   process.exitCode = 1;

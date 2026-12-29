@@ -1,3 +1,4 @@
+import { inspect } from "./audit.js";
 import { initLocale, tr } from "./locale.js";
 import { convertFiles } from "./batch.js";
 import { workbook, importBook } from "./xlsx.js";
@@ -46,6 +47,52 @@ const button = (text, fn) => {
   return b;
 };
 for (const name of Object.keys(ops)) $("op").add(new Option(name, name));
+// Keep structural edits reversible in memory. Never persist input rows.
+const past = [],
+  future = [];
+function current() {
+  return structuredClone({ spec, active, fresh });
+}
+function historyButtons() {
+  $("undo").disabled = !past.length;
+  $("redo").disabled = !future.length;
+}
+function remember() {
+  past.push(current());
+  if (past.length > 20) past.shift();
+  future.length = 0;
+  historyButtons();
+}
+function restore(from, to) {
+  if (!from.length) return;
+  to.push(current());
+  const state = from.pop();
+  spec = state.spec;
+  active = state.active;
+  fresh = state.fresh;
+  sync();
+  historyButtons();
+}
+function newSource() {
+  past.length = 0;
+  future.length = 0;
+  historyButtons();
+}
+$("undo").onclick = () => restore(past, future);
+$("redo").onclick = () => restore(future, past);
+historyButtons();
+for (const id of ["name", "example", "rule"]) {
+  $(id).addEventListener("beforeinput", () => {
+    if (document.activeElement !== $(id)) return;
+    if (!$(id).dataset.editing) {
+      remember();
+      $(id).dataset.editing = "1";
+    }
+    fresh = false;
+  });
+  $(id).addEventListener("blur", () => delete $(id).dataset.editing);
+}
+
 function tabs() {
   $("tabs").replaceChildren(
     ...spec.map((c, i) => {
@@ -98,7 +145,7 @@ function draw() {
     $("out").textContent = e.message;
     $("out").className = "error";
   }
-  for (const id of ["copy", "download", "save", "pack", "excel"])
+  for (const id of ["copy", "download", "save", "pack", "excel", "inspect"])
     $(id).disabled = result === null;
   $("hint").textContent =
     warnings.join(" ") ||
@@ -146,6 +193,8 @@ function source() {
       let b = button(table.rows[row][i] || "—", () => {
         let el = $("rule"),
           op = $("op").value;
+        remember();
+        fresh = false;
         el.setRangeText(
           "{{" + k + (op === "raw" ? "" : "|" + op) + "}}",
           el.selectionStart,
@@ -178,6 +227,7 @@ $("next").onclick = () => {
   source();
 };
 $("raw").oninput = () => {
+  newSource();
   $("book").textContent = "";
   spec.forEach((c) => delete c.examples);
   resetSample();
@@ -215,6 +265,8 @@ function pinStatus() {
   $("clear").hidden = !count;
 }
 $("pin").onclick = () => {
+  remember();
+  fresh = false;
   const c = col();
   c.examples = { ...c.examples, [row]: $("example").value };
   for (let i = 1; i < table.rows.length; i++) {
@@ -229,17 +281,23 @@ $("pin").onclick = () => {
   $("example").select();
 };
 $("clear").onclick = () => {
+  remember();
+  fresh = false;
   delete col().examples;
   pinStatus();
   $("example").oninput();
 };
 
 $("add").onclick = () => {
+  remember();
+  fresh = false;
   active = spec.push({ name: "Field " + (spec.length + 1), template: "" }) - 1;
   sync();
   $("example").focus();
 };
 $("all").onclick = () => {
+  remember();
+  fresh = false;
   if (spec.length === 1 && !col().template) spec = [];
   spec = [
     ...table.keys
@@ -251,12 +309,15 @@ $("all").onclick = () => {
   sync();
 };
 $("remove").onclick = () => {
+  remember();
+  fresh = false;
   spec.splice(active, 1);
   active = 0;
   sync();
 };
 $("format").onchange = draw;
 function sample(i) {
+  newSource();
   $("book").textContent = "";
   fresh = true;
   const [raw, name, example] = samples[i];
@@ -268,7 +329,18 @@ function sample(i) {
   $("example").oninput();
 }
 $("demo").onchange = () => {
-  if ($("demo").selectedIndex) sample($("demo").selectedIndex - 1);
+  if (
+    $("demo").selectedIndex &&
+    (fresh ||
+      !$("raw").value ||
+      confirm(
+        tr(
+          "Replace current data and rules with this example?",
+          "현재 데이터와 규칙을 예시로 교체할까요?",
+        ),
+      ))
+  )
+    sample($("demo").selectedIndex - 1);
   $("demo").selectedIndex = 0;
 };
 function download(content, name) {
@@ -304,6 +376,13 @@ $("pack").onclick = () => {
   $("review").textContent = recipe();
   $("share").showModal();
 };
+$("nodeTool").onclick = () =>
+  download(
+    __OMNI_RUNTIME__.replace('"__OMNI_EMBEDDED_RECIPE__"', () =>
+      JSON.stringify(recipe()),
+    ),
+    "omni-tool.mjs",
+  );
 $("confirm").onclick = () =>
   download(
     original.replace(
@@ -336,12 +415,14 @@ async function openFile(file, isRecipe = false) {
       );
       if (next.some((c) => typeof c.template !== "string"))
         throw Error("Invalid recipe");
+      remember();
       fresh = false;
       spec = next.map(({ name, template }) => ({ name, template }));
       active = 0;
       sync();
     } else {
       spec.forEach((c) => delete c.examples);
+      newSource();
       $("raw").value = text;
       resetSample();
       row = 0;
@@ -373,6 +454,8 @@ $("raw").addEventListener("paste", (e) => {
   if (fresh && e.clipboardData.getData("text/plain")) $("raw").select();
 });
 $("reset").onclick = () => {
+  remember();
+  fresh = false;
   fresh = true;
   resetSample();
   source();
@@ -529,3 +612,66 @@ $("runBatch").onclick = async () => {
 };
 if (globalThis.chrome?.runtime?.id)
   window.omniResult = () => (result === null ? null : complete());
+
+$("inspect").onclick = () => {
+  const report = inspect(table, rules());
+  const ko = document.documentElement.lang === "ko";
+  $("auditTitle").textContent = ko ? "결과 검사" : "Inspect output";
+  $("auditNote").textContent = ko
+    ? "전체 " +
+      report.records +
+      "행 · 중복 결과 " +
+      report.duplicates +
+      "행 · 사용하지 않은 열 " +
+      (report.omitted.join(", ") || "없음")
+    : "Across " +
+      report.records +
+      " records · " +
+      report.duplicates +
+      " duplicate outputs · Unused fields: " +
+      (report.omitted.join(", ") || "none");
+  $("auditRules").textContent = report.fields
+    .map(
+      (f) =>
+        f.output +
+        " ← " +
+        f.rule +
+        "\n" +
+        (ko ? "빈 값 " : "Empty ") +
+        f.empty +
+        "  ·  " +
+        (ko ? "수식 주의 " : "Formula prefix ") +
+        f.formula,
+    )
+    .join("\n\n");
+  const list = $("auditIssues");
+  list.replaceChildren();
+  for (const issue of report.issues.slice(0, 80)) {
+    const kind = ko
+      ? { empty: "빈 값", duplicate: "중복", formula: "수식 주의" }[issue.type]
+      : issue.type;
+    const b = button(
+      "#" +
+        issue.record +
+        "  ·  " +
+        kind +
+        "  ·  " +
+        (issue.field || "#" + issue.matches),
+      () => {
+        row = issue.record - 1;
+        if (issue.field) {
+          const idx = spec.findIndex((c) => c.name === issue.field);
+          if (idx >= 0) active = idx;
+        }
+        $("audit").close();
+        source();
+        $("fields").scrollIntoView({ block: "center" });
+      },
+    );
+    list.append(b);
+  }
+  $("auditDownload").onclick = () =>
+    download(JSON.stringify(report, null, 2), "omni-review.json");
+  $("audit").showModal();
+};
+$("auditClose").onclick = () => $("audit").close();

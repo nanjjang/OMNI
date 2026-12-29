@@ -9,17 +9,19 @@ export function read(raw) {
   if (/^\s*[\[{]/.test(s)) {
     let data;
     try {
-      data = JSON.parse(s);
+      data = parseJSON(s);
     } catch (error) {
       const lines = s.split(/\r?\n/).filter((l) => l.trim());
       if (lines.length < 2 || !lines.every((l) => l.trim().startsWith("{")))
         throw error;
-      data = lines.map((l) => JSON.parse(l));
+      data = lines.map((l) => parseJSON(l));
     }
     const records = Array.isArray(data) ? data : [data];
     if (!records.every((x) => x && typeof x === "object" && !Array.isArray(x)))
       fail("Expected JSON objects.");
     keys = [...new Set(records.flatMap(Object.keys))];
+    if (records.length * keys.length > 2000000)
+      fail("JSON expands to more than two million cells.");
     rows = records.map((r) =>
       keys.map((k) =>
         !Object.hasOwn(r, k) || r[k] == null
@@ -286,4 +288,23 @@ function parseMarkdown(s) {
   if (!separator.length || !separator.every((x) => /^:?-{3,}:?$/.test(x)))
     return null;
   return [cells(lines[0]), ...lines.slice(2).map(cells)];
+}
+
+function parseJSON(s) {
+  return JSON.parse(s, (_, value, context) => {
+    if (typeof value !== "number") return value;
+    if (context?.source !== undefined) {
+      if (typeof JSON.rawJSON === "function")
+        return JSON.rawJSON(context.source);
+      return context.source;
+    }
+    if (
+      !Number.isFinite(value) ||
+      (Number.isInteger(value) && !Number.isSafeInteger(value))
+    )
+      fail(
+        "Quote large JSON numbers or use a browser with JSON source support.",
+      );
+    return value;
+  });
 }

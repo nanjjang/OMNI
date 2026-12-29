@@ -10,6 +10,34 @@
 
 [한국어 설명](README.ko.md) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip)
 
+## From example to API
+
+**Inspect** scans all records, even those beyond the preview. See which fields disappear, find blank outputs, spot spreadsheet formula prefixes and jump to duplicate results. The downloadable report includes column names, literal rule text and row numbers. Keep it private when appropriate.
+
+In **Export mini app**, choose **Node CLI + API** for a single runnable module. Requires Node 22+ with no package installation. Run only code you trust. For the shipping example in the video, use a CSV with the same headers as the original.
+
+```sh
+node omni-tool.mjs json input.csv
+node omni-tool.mjs xlsx input.csv result.xlsx
+node omni-tool.mjs serve 7341
+```
+
+With a checkout and `npm ci`, the equivalent workflow is:
+
+```sh
+node cli.js examples/links.json json examples/items.csv
+node cli.js serve examples/links.json 7341
+```
+
+In a second terminal:
+
+```sh
+curl -H "X-OMNI: 1" --data-binary @examples/items.csv http://127.0.0.1:7341/v1/convert/json
+```
+
+Use `curl.exe` on Windows. The endpoint accepts a UTF-8 table body and returns csv, tsv, json, jsonl, md, html, txt or xlsx. Use the format as the last URL segment. This service binds to IPv4 loopback and rejects Origin headers. It has **no client authentication**. Use only on a trusted single-user computer. Never expose it to a network. Stop with Ctrl+C. Limits are two conversions at once, 2 MB requests, 16 MB responses and six seconds per worker.
+
+
 ## Convert a folder of exports
 
 Drop multiple table files into the app. Choose a format, enable **Apply current rules** to reuse your example, then download a ZIP with a conversion report. You can also batch resize still images to a WebP or JPEG size limit. Batches accept up to 100 files and 50 MB combined, with a 100 MB output cap. Reports contain original file names. One bad file stops the batch.

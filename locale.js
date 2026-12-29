@@ -1,5 +1,13 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  Undo: "실행 취소",
+  Redo: "다시 실행",
+  Inspect: "검사",
+  "First 80 flags shown. Select one to see the source. Full report contains rules and record numbers.":
+    "처음 80건을 표시합니다. 항목을 선택하면 원본 행이 열립니다. 보고서에는 규칙과 행 번호가 포함됩니다.",
+  "Download report": "보고서 저장",
+  "HTML opens in a browser. Node CLI + API requires Node 22+ and runs trusted code on your computer.":
+    "HTML은 브라우저에서 열 수 있어요. CLI와 API는 Node 22 이상에서 실행됩니다. 신뢰하는 코드만 실행하세요.",
   Batch: "일괄 변환",
   "Image fit": "이미지 압축",
   "Show it once": "한 줄로 시작해요",

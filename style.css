@@ -316,3 +316,18 @@ fieldset {
 [hidden] {
   display: none !important;
 }
+
+#auditIssues {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  overflow: auto;
+  max-height: 25vh;
+}
+#auditIssues button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+dialog {
+  max-height: 88vh;
+}
