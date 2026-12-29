@@ -26,6 +26,7 @@ The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit w
 
 | Start with | Try it in Studio |
 | --- | --- |
+| Two people changed the same schedule | [Choose which edits to keep](https://nanjjang.github.io/OMNI/#roundtrip) · [Two Excel files and offline editor](https://github.com/nanjjang/OMNI/releases/download/v0.24.0/OMNI-Review-Kit.zip) · [How it works](GUIDE.md#reconcile-a-returned-workbook-with-notes) |
 | A workshop schedule with internal notes | [Pick your own timetable](https://nanjjang.github.io/OMNI/guide/) · [Build a public guide](https://nanjjang.github.io/OMNI/#guide) |
 | Two desks have no Wi-Fi | [Combine four check-ins into three guests](https://nanjjang.github.io/OMNI/#twodesks) · [Scan a pass](https://nanjjang.github.io/OMNI/#arrivals) · [24s film](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrivals-en.mp4) · [Offline kit](GUIDE.md#check-in-at-two-desks) |
 | Visitors arrive one at a time | [Issue a mobile QR pass and save the list](https://nanjjang.github.io/OMNI/#checkin) · [Blank offline form](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/Event-Check-In.html) |

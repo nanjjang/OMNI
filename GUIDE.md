@@ -2,6 +2,33 @@
 
 [Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
 
+## Reconcile a returned workbook with notes
+
+[Open the three-way comparison](https://nanjjang.github.io/OMNI/#roundtrip) · [Download both workbooks and the offline editor](https://github.com/nanjjang/OMNI/releases/download/v0.24.0/OMNI-Review-Kit.zip)
+
+You sent your workshop schedule to a teammate on Monday. On Tuesday you both changed the room for session `0136`. Wednesday's workbook comes back with different row and column orders. There are three versions of that room.
+
+| Session | Sent | Your notes now | Returned | With simple edits selected |
+| --- | --- | --- | --- | --- |
+| 0042 | 08:50 | 09:00 | 08:50 | 09:00 |
+| 0058 | East studio at 09:45 | East studio at 09:45 | Lab 2 at 09:55 | Lab 2 at 09:55 |
+| 0136 | Rain garden | Listening room | Roof terrace | Listening room |
+
+[![The room, time and conflict in a three-way comparison](docs/roundtrip.png)](https://nanjjang.github.io/OMNI/#roundtrip)
+
+1. Click **Kept 1 local edit** to see why the first workshop still starts at 09:00. Click it again to go back.
+2. **Select simple edits** picks the two edits to `0058`. Choose **Conflicts** to inspect `0136` and expand **View line 12**. Leave it unchecked to keep Listening room, or check it to accept Roof terrace. [Phone view](docs/roundtrip-phone.png)
+3. **Apply** uses the selected edits across all pages. Save **TXT** before closing. **Undo** restores the entire preceding text in one step. In the kit, the results are `Keep-local-room.txt` and `Use-returned-room.txt`.
+
+### Try a handoff with your team
+
+- Open **Paste data**. Paste labelled cards or repeated messages. Choose **Review Excel edits → Prepare file**. Pick one unique and stable ID, or combine two fields. Check the columns to send. The new workbook includes the ID columns and the columns you chose, for **every** record. Review these values for sensitive details before sharing.
+- Keep a copy of what you send. Ask your teammate to edit cells as text and leave headers and ID values intact. A returned file can reorder or omit records and fields. Missing rows are left alone. Clearing a cell is a separate choice.
+- To bring changes back, paste the current notes, choose **Review Excel edits** and use the same ID fields. Add the returned file. Add the exact original workbook if your notes have changed. Without it, OMNI can only compare the current notes to the reply. It cannot tell who changed which field.
+- Choose **Compare**. Review matches before applying. Search works across IDs, field names, values and original line numbers. **Select simple edits** covers matching records across all pages. Conflicts, clears and multi-line values stay out of the bulk selection. A multi-line edit must be fixed in the file.
+- Use one text-only worksheet, with no merged cells, hidden rows or columns, errors or formulas. Each file must fit the reader limits of 16 MB, 32 MB of selected workbook data after expansion and 500,000 cells. A missing, repeated or unknown ID blocks the comparison. Changing an ID to another valid ID can pair a reply with the wrong note. Use IDs that never change and verify the proposed lines.
+- OMNI checks the whole proposed text again before applying. If a value changes the structure of a message or an unselected field, the text stays intact. Comparisons and undo states live in the tab. No sync service or account is involved.
+
 ## Edit a single line through a table
 
 [Try it](https://nanjjang.github.io/OMNI/#paste) · [Watch 28 seconds](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-en.mp4) · [Download the offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-Kit.zip)
@@ -229,9 +256,11 @@ Use ordinary XLSX files up to 16 MB. Import reads up to 32 MB of expanded worksh
 
 ## Start with a real task
 
-[![The gallery offers twelve interactive tasks and reusable rules](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
+[![Explore the featured walkthrough and examples by topic](docs/gallery.png)](https://nanjjang.github.io/OMNI/#gallery)
 
 [Find a rule](https://nanjjang.github.io/OMNI/#teach) · [Review two tables](https://nanjjang.github.io/OMNI/#review) · [Make badges](https://nanjjang.github.io/OMNI/#badges) · [Pick an ID](https://nanjjang.github.io/OMNI/#pieces) · [Split text](https://nanjjang.github.io/OMNI/#messages) · [Choose a city](https://nanjjang.github.io/OMNI/#routes) · [Match columns](https://nanjjang.github.io/OMNI/#match) · [Find duplicates](https://nanjjang.github.io/OMNI/#duplicates)
+
+Choose **Examples** and pick a topic such as **Spreadsheets**. A search like `excel conflict` opens a route to the three-way exercise. Press Enter to open a single match.
 
 Open **Gallery → Recipes** to see templates that fit your table. Matching templates are listed first. **Export mini app → Save to gallery** saves the same reviewed definition as a share link in this browser profile. A saved copy opens in a new tab with a blank input. Remove it under **Saved tools**. Download HTML for a portable copy, especially when using private browsing or opening OMNI as a local file.
 

@@ -26,6 +26,7 @@
 
 | 상황 | 바로 실행하기 |
 | --- | --- |
+| 둘이 같은 시간표를 다르게 고쳤어요 | [어느 값을 남길지 고르기](https://nanjjang.github.io/OMNI/#roundtrip) · [엑셀 2개와 오프라인 편집기](https://github.com/nanjjang/OMNI/releases/download/v0.24.0/OMNI-Review-Kit.zip) · [따라 하기](GUIDE.ko.md#동료가-돌려준-엑셀을-메모에-반영하기) |
 | 공개 수업과 내부 메모가 한 표에 있어요 | [나만의 시간표 만들기](https://nanjjang.github.io/OMNI/guide-ko/) · [안내서 편집하기](https://nanjjang.github.io/OMNI/#guide) |
 | 두 접수대 모두 인터넷이 끊겼어요 | [네 건을 합치면 왜 세 명일까요?](https://nanjjang.github.io/OMNI/#twodesks) · [패스 읽기](https://nanjjang.github.io/OMNI/#arrivals) · [24초 영상](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrivals-ko.mp4) · [실습 파일](GUIDE.ko.md#두-접수대에서-출석-확인하기) |
 | 행사장에서 바로 접수하고 싶어요 | [모바일 QR 패스 발급과 명단 저장](https://nanjjang.github.io/OMNI/#checkin) · [빈 양식 HTML](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/Event-Check-In-ko.html) |
