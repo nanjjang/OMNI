@@ -1,0 +1,263 @@
+import Papa from "papaparse";
+import { read, checkedTable, parseMarkdown } from "./engine.js";
+import { extract, pattern, suggest } from "./extract.js";
+import { tr } from "./locale.js";
+const error = (en, ko) => {
+  throw Error(tr(en, ko));
+};
+const limits = (count, columns) => {
+  if (columns > 500 || count > 100000 || count * columns > 1000000)
+    error(
+      "Paste up to 100,000 records, 500 columns and one million cells. Use Import for larger tables.",
+      "붙여넣기는 10만 행, 500열, 100만 셀까지 지원해요. 더 큰 표는 파일로 여세요.",
+    );
+};
+const prefix = /^\s*([^:=：{}\t|\n]{1,80}?)\s*[:=：][ \t]?(.*)$/u;
+const delimiter = { csv: ",", tsv: "\t", semi: ";", pipe: "|" };
+const nameAt = (i) => tr("Field ", "열 ") + (i + 1);
+
+// Explicit group boundaries prevent two partial reservations being
+// silently combined. Repeated values are legal. Repeated keys are not.
+export function cards(lines) {
+  const keys = [],
+    rows = [];
+  let first = 0;
+  const values = new Map();
+  function end() {
+    if (!values.size) return;
+    if (!keys.length) keys.push(...values.keys());
+    const missing = keys.find((k) => !values.has(k));
+    if (missing !== undefined)
+      error(
+        "Card at line " +
+          first +
+          " is missing “" +
+          missing +
+          "”. Add the label with an empty value if intentional.",
+        first +
+          "행에서 시작한 카드에 ‘" +
+          missing +
+          "’ 항목이 없어요. 비워 두려면 항목 이름만 적으세요.",
+      );
+    limits(rows.length + 1, keys.length);
+    rows.push(keys.map((k) => values.get(k)));
+    values.clear();
+  }
+  for (const [index, line] of lines.entries()) {
+    if (!line.trim()) {
+      end();
+      continue;
+    }
+    const n = index + 1;
+    if (!values.size) first = n;
+    const match = line.match(prefix);
+    if (!match || !match[1].trim())
+      error(
+        "Line " + n + " needs a label followed by a colon or equals sign.",
+        n + "행에 항목 이름과 콜론 또는 등호가 필요해요.",
+      );
+    const key = match[1].trim();
+    if (values.has(key))
+      error(
+        "“" +
+          key +
+          "” repeats on line " +
+          n +
+          ". Leave a blank line between cards.",
+        n + "행에 ‘" + key + "’ 항목이 겹쳐요. 카드 사이는 한 줄 비워 두세요.",
+      );
+    if (keys.length && !keys.includes(key))
+      error(
+        "New label “" +
+          key +
+          "” on line " +
+          n +
+          ". Use the same labels on each card.",
+        n +
+          "행에 새 항목 ‘" +
+          key +
+          "’이 있어요. 카드마다 같은 항목 이름을 쓰세요.",
+      );
+    values.set(key, match[2]);
+    limits(1, values.size);
+  }
+  end();
+  return checkedTable(keys, rows);
+}
+function looksLikeLabel(line) {
+  const match = line.match(prefix);
+  if (!match || !/\p{L}/u.test(match[1]) || /[,"]/.test(match[1])) return false;
+  if (/^(?:https?:\/\/|mailto:|file:|ftp:|tel:|[a-z]:[\\/])/i.test(line.trim()))
+    return false;
+  return !/\d:\d/.test(line.slice(0, match[1].length + 2));
+}
+function namedPattern(sample) {
+  const spans = suggest(sample);
+  if (spans.length < 2) return null;
+  try {
+    const rule = pattern(sample, spans);
+    return rule.literals.slice(0, -1).every((s) => /[:=]\s*$/.test(s))
+      ? rule
+      : null;
+  } catch {
+    return null;
+  }
+}
+function readNamed(text, rule) {
+  if (!rule)
+    error(
+      "Use labelled values separated by | on the first line.",
+      "첫 줄에 항목 이름과 값을 쓰고 | 기호로 구분하세요.",
+    );
+  const { keys, rows, issues } = extract(text, rule);
+  if (issues.length) {
+    const n = issues[0].line;
+    error(
+      "Line " +
+        n +
+        " does not match the first message unambiguously. Check the separators.",
+      n +
+        "행이 첫 메시지와 다르거나 해석이 여러 가지예요. 구분 기호를 확인하세요.",
+    );
+  }
+  return checkedTable(keys, rows);
+}
+const common = new Set(
+  "id name date time code sku email quantity qty price item room title session host track team department company place city country state order person first last address phone value amount description status note category 이름 성명 날짜 일자 시간 시각 번호 코드 금액 이메일 상품 상품명 가격 수량 장소 제목 수업 프로그램 진행 분야 팀 부서 회사 도시 지역 국가 주문번호 전화 주소 연락처 상태 메모 분류".split(
+    " ",
+  ),
+);
+function plausibleHeader(records) {
+  const head = records[0];
+  if (
+    records.length < 2 ||
+    !head.every((k) => k.length <= 72 && k.trim() && !/[{}|\r\n]/.test(k)) ||
+    new Set(head).size !== head.length
+  )
+    return false;
+  // A number, address or code in the first line is strong evidence for
+  // keeping it as data. Unknown language or structure also keeps the row.
+  if (head.some((k) => /[\d@=]/u.test(k))) return false;
+  return (
+    head.filter((k) => common.has(k.trim().toLowerCase())).length >=
+    Math.ceil(head.length * 0.6)
+  );
+}
+function delimited(text, kind, header) {
+  const parsed = Papa.parse(text, {
+    skipEmptyLines: true,
+    ...(kind !== "auto"
+      ? { delimiter: delimiter[kind] }
+      : { delimitersToGuess: [",", "\t", ";", "|"] }),
+  });
+  const issue = parsed.errors.find((x) => x.code !== "UndetectableDelimiter");
+  if (issue)
+    error(
+      "Check the quotes near record " + ((issue.row || 0) + 1) + ".",
+      (issue.row || 0) + 1 + "번째 항목 근처의 따옴표를 확인하세요.",
+    );
+  const data = parsed.data;
+  if (!data.length)
+    error("Paste at least one record.", "한 행 이상 붙여 넣으세요.");
+  limits(data.length - 1, data[0].length);
+  if (kind === "auto") {
+    kind =
+      Object.keys(delimiter).find(
+        (k) => delimiter[k] === parsed.meta.delimiter,
+      ) ?? "csv";
+    if (data.every((row) => row.length === 1) && !text.includes('"'))
+      kind = "lines";
+  }
+  const first = header ?? plausibleHeader(data);
+  const rows = first ? data.slice(1) : data;
+  const keys = first ? data[0] : data[0].map((_, i) => nameAt(i));
+  return { kind, header: first, table: checkedTable(keys, rows) };
+}
+export function intake(input, { kind = "auto", header = null } = {}) {
+  if (input.length > 2000000)
+    error(
+      "Paste up to two million characters or use Import.",
+      "200만 자 이내로 붙여 넣거나 파일로 여세요.",
+    );
+  const text = input
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\n+$/, "");
+  if (!text.trim()) return null;
+  const lines = text.split("\n"),
+    sample = lines.find((l) => l.trim());
+  if (lines.length > 200000)
+    error(
+      "Use Import for more than 200,000 lines.",
+      "20만 줄이 넘는 자료는 파일로 열어 주세요.",
+    );
+  const labels = namedPattern(sample);
+  if (kind === "auto") {
+    if (/^\s*[\[{]/.test(text)) kind = "json";
+    else if (text.includes("|") && parseMarkdown(text)) kind = "markdown";
+    else if (labels) kind = "messages";
+    else if (
+      looksLikeLabel(sample) &&
+      (/\n[ \t]*\n/.test(text) ||
+        (lines.length > 1 &&
+          lines.filter((l) => l.trim()).every(looksLikeLabel) &&
+          !text.includes("\t")))
+    )
+      kind = "cards";
+  }
+  let table,
+    rule = null,
+    first = null;
+  if (kind === "cards") table = cards(lines);
+  else if (kind === "messages") {
+    rule = labels;
+    table = readNamed(text, rule);
+  } else if (kind === "json") {
+    if (!/^\s*[\[{]/.test(text))
+      error(
+        "Start JSON with an object or an array.",
+        "JSON 객체나 배열을 붙여 넣으세요.",
+      );
+    table = read(text);
+  } else if (kind === "markdown") {
+    const parts = parseMarkdown(text);
+    if (!parts)
+      error(
+        "Check the Markdown divider row.",
+        "마크다운 표의 구분 행을 확인하세요.",
+      );
+    table = checkedTable(parts[0], parts.slice(1));
+  } else if (kind === "lines") {
+    first = header ?? false;
+    const rows = lines.filter((line) => line !== "").map((line) => [line]);
+    table = checkedTable(first ? rows.shift() : [nameAt(0)], rows);
+  } else {
+    const parsed = delimited(text, kind, header);
+    kind = parsed.kind;
+    table = parsed.table;
+    first = parsed.header;
+  }
+  limits(table.rows.length, table.keys.length);
+  return { text, kind, table, header: first, rule };
+}
+
+// Commit exactly the previewed cells. A candidate that would be read
+// differently by the normal editor cannot replace an existing draft.
+export function stageTransfer(plan) {
+  if (plan.rule || plan.kind === "json")
+    return { raw: plan.text, pattern: plan.rule };
+  const { keys, rows } = plan.table;
+  const raw = Papa.unparse([keys, ...rows], { quotes: true, newline: "\n" });
+  const actual = read(raw);
+  if (
+    actual.keys.length !== keys.length ||
+    actual.rows.length !== rows.length ||
+    actual.keys.some((k, i) => k !== keys[i]) ||
+    actual.rows.some((r, i) => r.some((cell, j) => cell !== rows[i][j]))
+  )
+    error(
+      "The editor could not preserve every cell. Save as Excel instead.",
+      "모든 셀을 그대로 옮길 수 없어요. 엑셀로 저장해 주세요.",
+    );
+  return { raw, pattern: null };
+}

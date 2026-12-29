@@ -50,6 +50,9 @@ export function read(raw) {
     if (error) fail(error.message);
     [keys, ...rows] = p.data;
   }
+  return checkedTable(keys, rows);
+}
+export function checkedTable(keys, rows) {
   if (rows.length * keys.length > 2_000_000)
     fail("Use a table with up to two million cells.");
   if (!rows.length || !keys.length)
@@ -349,7 +352,7 @@ export function solve({ keys, rows }, points) {
   return { template: rules[0], warnings: [] };
 }
 
-function parseMarkdown(s) {
+export function parseMarkdown(s) {
   const lines = s.trim().split(/\r?\n/);
   function cells(line) {
     const row = [""];
