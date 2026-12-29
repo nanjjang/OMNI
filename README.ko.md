@@ -20,6 +20,7 @@
 
 | 상황 | 바로 실행하기 |
 | --- | --- |
+| 공개 수업과 내부 메모가 한 표에 있어요 | [나만의 시간표 만들기](https://nanjjang.github.io/OMNI/guide-ko/) · [안내서 편집하기](https://nanjjang.github.io/OMNI/#guide) |
 | 두 접수대 모두 인터넷이 끊겼어요 | [네 건을 합치면 왜 세 명일까요?](https://nanjjang.github.io/OMNI/#twodesks) · [패스 읽기](https://nanjjang.github.io/OMNI/#arrivals) · [24초 영상](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrivals-ko.mp4) · [실습 파일](GUIDE.ko.md#두-접수대에서-출석-확인하기) |
 | 행사장에서 바로 접수하고 싶어요 | [모바일 QR 패스 발급과 명단 저장](https://nanjjang.github.io/OMNI/#checkin) · [빈 양식 HTML](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/Event-Check-In-ko.html) |
 | 예시에 맞는 규칙이 여러 개예요 | [답이 갈리는 행 찾기](https://nanjjang.github.io/OMNI/#teach) |

@@ -14,6 +14,7 @@ Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/inde
 | Review and reconcile files | compare.js, compare-ui.js |
 | Extract repeated text and export reusable tools | extract.js, extract-ui.js, recipe.js, tool.js |
 | Build an offline form or issue a mobile pass | entry-model.js, entry-builder.js, entry-fields.js, entry-store.js, entry-ui.js, pass.js |
+| Publish a filtered table as a standalone guide | guide-model.js, guide-ui.js, guide-data.js, guide-runtime.js, guide-reader.css |
 | Check attendance and reconcile two offline copies | attendance.js, door-ui.js, door-review.js, door-camera.js, qr-reader.js |
 | Print labels and hand off layouts | label-layout.js, label-ui.js, label-paper.js, label-sheet.css, share.js |
 | Change the workspace | index.html, style.css, app.js, grid.js, preview.js, locale.js |
@@ -33,6 +34,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - Run `node verify-encoding.js` for a mixed-encoding batch, two versions of a Korean CSV, a corrupt byte past the preview and the exported Node and HTML tools. Pass firefox or webkit to verify another engine.
 - Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.
 - With Pillow, openpyxl and zxing-cpp installed, run `node verify-entry.js` to issue, edit and remove passes, resume an Excel list, scan the rendered pass after recompression and verify private drafts stay out of both export formats. Run `node demo-entry.js` to produce both sample forms and replay them offline from their QR cards.
+- Run `node verify-guide.js` to check excluded data in both generations of a reader, the second page of identical titles in a 25,000-row CSV and a Korean search. Regenerate public workshop guides with `node demo-guide.js` after a build. `node demo-guide.js --check` compares both actual exports to the files in `docs/`.
 - Run `node verify-arrivals.js` with openpyxl to compare actual workbooks from two desks, check cancellation, reassigned numbers, reset recovery and exact duplicate times. Chromium also reads a rotated pass through a simulated camera and releases tracks if permission arrives late. No physical camera is invoked.
 - Run `node verify-results.js` to trace a label to its original characters and reference row, change the rule and undo it, then search a wide table and catch a failed lookup beyond the preview.
 - Run `node verify-lookup.js` with openpyxl to compare all pickup labels against the original sheets, check two-key repairs and unmatched exports, and replay separate, private inputs in HTML, a link and a Node tool.

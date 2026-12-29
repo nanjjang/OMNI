@@ -2,6 +2,28 @@
 
 [Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
 
+## Give visitors a searchable programme
+
+[Browse the programme](https://nanjjang.github.io/OMNI/guide/) · [Edit the original table](https://nanjjang.github.io/OMNI/#guide) · [Download the finished HTML](https://github.com/nanjjang/OMNI/releases/download/v0.22.0/OMNI-Guide.html)
+
+The organiser has thirteen entries. Twelve are workshops. The other one tells staff when to set up. Every row has an internal note. Visitors should see the workshops and be able to take home a personal timetable.
+
+1. Open the editor example and choose **Edit**. **Source** has seven fields. **Include rows by** uses *Publish* with the exact value *Yes*. Five checkboxes are on. Both *Publish* and *Internal note* stay out of the guide.
+2. Choose **Preview**. Find *Maya*, bookmark both workshops and clear the search. Choose **Review & save**. You can save those two bookmarks or all twelve matching workshops. Check the title, introduction, record counts and field names before **Save HTML**.
+3. Open the saved file in a browser with JavaScript enabled. You can search across fields, choose a category, sort, reverse the order or switch to cards. The person who receives the file can choose **My picks** and **Save a copy** to make a smaller guide.
+
+[![Editing the public fields of the workshop programme](docs/guide-editor.png)](https://nanjjang.github.io/OMNI/#guide)
+
+### Make one from your table
+
+Import or paste your table into Studio. Choose **Guide** in the output panel. Start from **Output** to use transformed values or **Source** to choose from the original table, including any linked columns. The editor starts with one selected field. Set a main field, an optional leading value such as time and a category such as track. Pick a cover colour, add a title and a short introduction.
+
+**Check the result count.** Search and category filters apply to every page. If you change fields while viewing a subset, the editor keeps those rows. **Remove limit** releases that selection. Check the row filter again when switching tables. A saved guide contains all of its chosen values in readable form. It has no password or access control. Read the public fields themselves for private details, including values brought in by a rule.
+
+A new copy is built from the included records. It omits the old table, bookmarks and search terms. Bookmarks last until you leave or reload the tab. Save a copy before closing. Mobile file viewers may disable scripts. Use a browser or the [hosted example](https://nanjjang.github.io/OMNI/guide/).
+
+The editor accepts 1–25,000 records, 1–24 included fields and up to six million characters in the projected table. A cell may contain up to 32,767 characters. An exact row filter supports 500 distinct choices and the reader supports up to 200 categories. The sort treats text with numbers naturally. It does not parse arbitrary dates or currencies.
+
 ## Check in at two desks
 
 [Try the merge](https://nanjjang.github.io/OMNI/#twodesks) · [Scan a sample pass](https://nanjjang.github.io/OMNI/#arrivals) · [24-second walkthrough](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrivals-en.mp4) · [Offline example kit](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrival-Kit.zip)
