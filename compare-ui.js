@@ -1,3 +1,4 @@
+import { openText } from "./encoding-ui.js";
 import { reconcile } from "./compare.js";
 import { read } from "./engine.js";
 import { textSteps } from "./steps.js";
@@ -105,8 +106,19 @@ export function comparison(getSource, download) {
         $("rightFile").value = "";
         return;
       }
-      const text = book ? book.csv : await file.text();
+      const decoded = book
+        ? null
+        : await openText(file, { isCurrent: () => revision === run });
       if (revision !== run) return;
+      if (!book && !decoded) {
+        $("rightFile").value = "";
+        $("metrics").textContent = tr(
+          "Choose a second file.",
+          "두 번째 파일을 선택하세요.",
+        );
+        return;
+      }
+      const text = book ? book.csv : decoded.text;
       other = read(text);
       options("rightKey", other.keys);
       const key =

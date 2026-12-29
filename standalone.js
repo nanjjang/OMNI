@@ -1,11 +1,15 @@
 import { isMainThread } from "node:worker_threads";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readInput, argumentsFor, encodingHelp } from "./cli-input.js";
+import { writeFileSync } from "node:fs";
 import { transform } from "./runtime.js";
 import { service } from "./service.js";
 if (isMainThread) {
   const spec = JSON.parse("__OMNI_EMBEDDED_RECIPE__");
-  const [mode, arg, path] = process.argv.slice(2);
   try {
+    const {
+      args: [mode, arg, path],
+      encoding,
+    } = argumentsFor(process.argv.slice(2));
     if (mode === "serve") {
       const port = Number(arg ?? 7341);
       if (!Number.isInteger(port) || port < 1 || port > 65535)
@@ -24,10 +28,11 @@ if (isMainThread) {
       );
     } else if (!mode || mode === "--help")
       console.log(
-        "node omni-tool.mjs json input.csv [output.json] or node omni-tool.mjs serve [port]",
+        "node omni-tool.mjs json input.csv [output.json] or node omni-tool.mjs serve [port]" +
+          encodingHelp,
       );
     else {
-      const { bytes } = transform(readFileSync(arg || 0, "utf8"), spec, mode);
+      const { bytes } = transform(readInput(arg, encoding), spec, mode);
       if (path) writeFileSync(path, bytes, { flag: "wx" });
       else process.stdout.write(bytes);
     }

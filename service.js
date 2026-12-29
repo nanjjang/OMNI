@@ -1,3 +1,4 @@
+import { canonical, decodeText } from "./text-input.js";
 import { createServer } from "node:http";
 import {
   Worker,
@@ -9,7 +10,7 @@ import { formats, transform } from "./runtime.js";
 if (!isMainThread && workerData?.omni) {
   try {
     const data = transform(
-      workerData.input,
+      decodeText(workerData.input, workerData.encoding).text,
       workerData.spec,
       workerData.format,
     );
@@ -56,11 +57,19 @@ export function service(spec) {
           if (size > 2_000_000) return fail(413, "Input limit exceeded");
           chunks.push(chunk);
         }
-        const input = new TextDecoder("utf-8", { fatal: true }).decode(
-          Buffer.concat(chunks),
-        );
+        const input = Buffer.concat(chunks);
+        const declared = req.headers["content-type"]?.match(
+          /(?:^|;)\s*charset\s*=\s*"?([^;"\s]+)/i,
+        )?.[1];
+        const explicit = req.headers["x-omni-encoding"];
+        const encoding =
+          explicit === undefined && !declared
+            ? undefined
+            : canonical(explicit ?? declared);
+        if (declared && canonical(declared) !== encoding)
+          return fail(422, "Conflicting text encodings");
         worker = new Worker(new URL(import.meta.url), {
-          workerData: { omni: true, input, spec, format },
+          workerData: { omni: true, input, spec, format, encoding },
           resourceLimits: { maxOldGenerationSizeMb: 128 },
         });
         const data = await new Promise((resolve, reject) => {

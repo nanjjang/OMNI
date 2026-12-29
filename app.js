@@ -1,3 +1,5 @@
+import { inflateSync, strFromU8 } from "fflate";
+import { encodingName, openText, batchReader } from "./encoding-ui.js";
 import { offlineStudio } from "./offline-ui.js";
 import { cardStudio } from "./card-ui.js";
 import { referencedFields } from "./headers.js";
@@ -135,6 +137,9 @@ function forgetExamples() {
 }
 let fileRevision = 0;
 function newSource() {
+  $("changeEncoding").onclick = null;
+  $("changeEncoding").hidden = true;
+  $("book").textContent = "";
   fileRevision++;
   previousInput = null;
   previousPattern = null;
@@ -691,9 +696,11 @@ $("pack").onclick = () => {
 };
 $("nodeTool").onclick = () =>
   download(
-    __OMNI_RUNTIME__.replace('"__OMNI_EMBEDDED_RECIPE__"', () =>
-      JSON.stringify(recipe()),
-    ),
+    strFromU8(
+      inflateSync(
+        Uint8Array.from(atob(__OMNI_RUNTIME__), (c) => c.charCodeAt(0)),
+      ),
+    ).replace('"__OMNI_EMBEDDED_RECIPE__"', () => JSON.stringify(recipe())),
     "omni-tool.mjs",
   );
 function toolHTML({ title, recipe, format, layout }) {
@@ -717,7 +724,7 @@ $("confirm").onclick = () =>
   download(toolHTML(currentTool()), "omni-tool.html");
 const cardMaker = cardStudio({ get: currentTool, build: toolHTML, download });
 const canReadCards = !globalThis.chrome?.runtime?.id;
-async function openFile(file, isRecipe = false) {
+async function openFile(file, isRecipe = false, current) {
   if (!file) return;
   const run = ++fileRevision;
   try {
@@ -742,21 +749,26 @@ async function openFile(file, isRecipe = false) {
       ? await chooseSheet(file, () => run === fileRevision)
       : null;
     if (isBook && !book) return;
-    const text = book ? book.csv : await file.text();
-    if (run !== fileRevision) return;
-    if (!isRecipe)
-      $("book").textContent = book
-        ? tr(
-            "Sheet " + book.name + " · dates may be serial numbers",
-            "시트 " + book.name + " · 날짜는 일련번호일 수 있습니다",
-          ) +
-          (book.padded
-            ? tr(
-                " · " + book.padded + " zero-padded codes",
-                " · " + book.padded + "개 코드 앞자리 0 유지",
-              )
-            : "")
-        : "";
+    const decoded = book
+      ? null
+      : await openText(file, {
+          current,
+          isCurrent: () => run === fileRevision,
+        });
+    if (run !== fileRevision || (!book && !decoded)) return;
+    const text = book ? book.csv : decoded.text;
+    const bookInfo = book
+      ? tr(
+          "Sheet " + book.name + " · dates may be serial numbers",
+          "시트 " + book.name + " · 날짜는 일련번호일 수 있습니다",
+        ) +
+        (book.padded
+          ? tr(
+              " · " + book.padded + " zero-padded codes",
+              " · " + book.padded + "개 코드 앞자리 0 유지",
+            )
+          : "")
+      : "";
 
     if (isRecipe) {
       const next = decodeRecipe(JSON.parse(text.replace(/^\uFEFF/, "")));
@@ -775,6 +787,14 @@ async function openFile(file, isRecipe = false) {
       forgetExamples();
       newSource();
       $("raw").value = text;
+      $("book").textContent = bookInfo;
+      if (decoded && !decoded.signed) {
+        $("inputEncoding").textContent = encodingName(decoded.encoding);
+        $("changeEncoding").hidden = false;
+        const label = decoded.encoding;
+        $("changeEncoding").onclick = () => openFile(file, false, label);
+      } else if (decoded)
+        $("book").textContent = encodingName(decoded.encoding) + " · BOM";
       resetSample();
       row = 0;
       source();
@@ -1055,6 +1075,7 @@ $("runBatch").onclick = async () => {
         spec: $("applyRecipe").checked ? encodeRecipe(rules(), input) : null,
         format: $("batchFormat").value,
         sheetName: $("batchSheet").value,
+        readText: batchReader(controller.signal),
         limit: Number($("batchLimit").value) * 1024,
       },
       (step, n) => {
@@ -1064,6 +1085,7 @@ $("runBatch").onclick = async () => {
           queue.length +
           "  " +
           step.output +
+          (step.encoding ? " · " + encodingName(step.encoding) : "") +
           "\n" +
           step.route.join(" → ") +
           "\n" +

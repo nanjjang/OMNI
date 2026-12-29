@@ -25,6 +25,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node verify.js
       - run: node verify-offline.js
+      - run: node verify-encoding.js
       - run: python -m pip install pillow openpyxl
       - run: node verify-media.js
       - run: node extension/verify.js

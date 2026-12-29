@@ -1,23 +1,28 @@
 #!/usr/bin/env node
 import { isMainThread } from "node:worker_threads";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readInput, argumentsFor, encodingHelp } from "./cli-input.js";
+import { writeFileSync } from "node:fs";
 import { transform, formats } from "./runtime.js";
 import { decodeRecipe, encodeRecipe } from "./recipe.js";
 import { service } from "./service.js";
 const usage =
   "omni <recipe.json|-> [format] [input-file] [output-file]\nomni serve <recipe.json|-> [port]\nFormats: " +
   Object.keys(formats).join(", ") +
-  ". Use - to preserve all fields.";
+  ". Use - to preserve all fields." +
+  encodingHelp;
 const recipe = (path) => {
   if (path === "-") return null;
   if (!path) throw Error(usage);
-  const parsed = JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
+  const parsed = JSON.parse(readInput(path));
   const { columns, input } = decodeRecipe(parsed);
   return encodeRecipe(columns, input);
 };
 if (isMainThread)
   try {
-    const [action, arg, input, out] = process.argv.slice(2);
+    const {
+      args: [action, arg, input, out],
+      encoding,
+    } = argumentsFor(process.argv.slice(2));
     if (action === "serve") {
       const port = Number(input ?? 7341);
       if (!Number.isInteger(port) || port < 1 || port > 65535)
@@ -38,7 +43,7 @@ if (isMainThread)
     else {
       const spec = recipe(action);
       const { bytes } = transform(
-        readFileSync(input || 0, "utf8"),
+        readInput(input, encoding),
         spec,
         arg || "txt",
       );

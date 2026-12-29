@@ -1,5 +1,10 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Choose text encoding": "문자 인코딩 선택",
+  "Change text encoding": "문자 인코딩 변경",
+  "Try the same encoding on later files that fail UTF-8":
+    "다음 파일도 UTF-8로 읽지 못하면 같은 인코딩 시도",
+  "Check & open": "확인 후 열기",
   "Use offline": "오프라인 사용",
   "Save a clean copy of Studio. Your rows, edits and rules stay out of the copy.":
     "입력한 데이터와 편집 내용, 규칙을 제외하고 스튜디오만 저장해요.",

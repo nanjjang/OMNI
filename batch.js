@@ -1,3 +1,4 @@
+import { readTextFile } from "./text-input.js";
 import { ConversionGraph } from "./graph.js";
 import { decodeRecipe, readSource } from "./recipe.js";
 import { read } from "./engine.js";
@@ -27,7 +28,14 @@ function* addEntries(entries) {
   }
   return zip.finish();
 }
-export function routes(spec, limit, sheetName, reportSheet = () => {}, signal) {
+export function routes(
+  spec,
+  limit,
+  sheetName,
+  reportSheet = () => {},
+  signal,
+  readText = readTextFile,
+) {
   const recipe = spec ? decodeRecipe(spec) : null;
   const g = new ConversionGraph();
   if (recipe?.input) {
@@ -35,12 +43,12 @@ export function routes(spec, limit, sheetName, reportSheet = () => {}, signal) {
       g.add(
         ext,
         "rows",
-        async (file) => readSource(await file.text(), recipe.input),
+        async (file) => readSource((await readText(file)).text, recipe.input),
         { loss: "Only marked values retained. Blank lines skipped." },
       );
   } else {
     for (const ext of ["csv", "tsv", "json", "jsonl", "txt", "md"])
-      g.add(ext, "rows", async (file) => read(await file.text()), {
+      g.add(ext, "rows", async (file) => read((await readText(file)).text), {
         loss: ext.startsWith("json") ? "JSON values become text." : "",
       });
     g.add(
@@ -101,7 +109,7 @@ export function routes(spec, limit, sheetName, reportSheet = () => {}, signal) {
 }
 export async function convertFiles(
   files,
-  { spec, format, limit, sheetName },
+  { spec, format, limit, sheetName, readText = readTextFile },
   progress,
   signal,
 ) {
@@ -111,7 +119,7 @@ export async function convertFiles(
     files.reduce((n, f) => n + f.size, 0) > 50000000
   )
     throw Error("Choose up to 100 files totaling at most 50 MB.");
-  let selectedSheet;
+  let selectedSheet, encoding;
   const graph = routes(
       spec,
       limit,
@@ -120,6 +128,11 @@ export async function convertFiles(
         selectedSheet = name;
       },
       signal,
+      async (file) => {
+        const decoded = await readText(file);
+        encoding = decoded.encoding;
+        return decoded;
+      },
     ),
     entries = Object.create(null),
     report = [];
@@ -133,7 +146,7 @@ export async function convertFiles(
       .slice(0, 80);
     const name = String(i + 1).padStart(3, "0") + "-" + stem + "." + format;
     let converted;
-    selectedSheet = undefined;
+    selectedSheet = encoding = undefined;
     try {
       converted = await graph.run(file, from, "output." + format);
     } catch (e) {
@@ -147,6 +160,7 @@ export async function convertFiles(
     report.push({
       input: file.name,
       sheet: selectedSheet,
+      encoding,
       output: name,
       bytes: converted.value.byteLength,
       route: converted.route,

@@ -24,6 +24,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - Run `npm test` for table integrity, conversion routes, local HTTP and CLI behavior.
 - Install Chromium with `npx playwright install chromium`. Run `node verify.js` for offline replay, recipe exports and large tables.
 - Run `node verify-extract.js` for a full round trip from sample lines through browser, saved recipe, offline tool, CLI and ZIP conversion.
+- Run `node verify-encoding.js` for a mixed-encoding batch, two versions of a Korean CSV, a corrupt byte past the preview and the exported Node and HTML tools. Pass firefox or webkit to verify another engine.
 - Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.
 - With Pillow and openpyxl installed, run `node verify-media.js` to open generated spreadsheets, inspect ZIP outputs and measure the encoded image.
 - Run `node verify-inspector.js` to locate, repair and recheck a late flag after a thousand duplicates. Run `node verify-large.js` with openpyxl to cancel a live workbook export and compare every row of the retry.

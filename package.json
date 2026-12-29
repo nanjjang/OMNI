@@ -1,6 +1,6 @@
 {
   "name": "omni",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Compile one example into a local reusable data transformation",
   "main": "dist/omni-engine.mjs",
   "scripts": {
@@ -29,6 +29,7 @@
     "@fontsource-variable/manrope": "^6.0.0",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
+    "iconv-lite": "1.1.0",
     "jsqr": "1.4.0",
     "lucide": "^1.96.0",
     "papaparse": "^5.7.2",

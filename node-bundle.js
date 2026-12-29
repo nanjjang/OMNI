@@ -6,6 +6,7 @@ export async function nodeBundle(entry) {
     entryPoints: [entry],
     bundle: true,
     platform: "node",
+    charset: "utf8",
     format: "esm",
     target: "node22",
     write: false,

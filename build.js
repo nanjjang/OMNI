@@ -1,3 +1,4 @@
+import { deflateSync, strToU8 } from "fflate";
 import { buildOffline } from "./offline-build.js";
 import { decorate, fonts } from "./art.js";
 import { build } from "esbuild";
@@ -9,13 +10,24 @@ if (!server.includes('"__OMNI_EMBEDDED_RECIPE__"'))
   throw Error("Server export placeholder missing");
 const js = (
   await build({
-    define: { __OMNI_RUNTIME__: JSON.stringify(server) },
+    define: {
+      __OMNI_RUNTIME__: JSON.stringify(
+        Buffer.from(deflateSync(strToU8(server), { level: 9 })).toString(
+          "base64",
+        ),
+      ),
+    },
     entryPoints: ["app.js"],
+    // Emit escaped line breaks in codec tables embedded in HTML.
+    supported: { "template-literal": false },
     bundle: true,
     write: false,
     minify: true,
   })
-).outputFiles[0].text;
+).outputFiles[0].text.replace(
+  /[\x00-\x08\x0b\x0c\x0e-\x1f]/g,
+  (c) => "\\x" + c.charCodeAt(0).toString(16).padStart(2, "0"),
+);
 mkdirSync("dist", { recursive: true });
 writeFileSync(
   "dist/index.html",
@@ -31,7 +43,8 @@ writeFileSync(
         text("match.css") +
         text("card.css") +
         text("gallery.css") +
-        text("offline.css"),
+        text("offline.css") +
+        text("encoding.css"),
     )
     .replace(
       "/*APP*/",

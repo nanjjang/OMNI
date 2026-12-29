@@ -76,7 +76,7 @@ Open **Extract** and try lines like `Order=001 | Item=Cedar Lamp | Qty=12`. OMNI
 
 ### Save the whole operation
 
-After **Use table**, write the output example as usual. **Save recipe** and **Export mini app** now remember both steps. Feed the exported tool new lines, or run **Batch** on matching UTF-8 `.txt` and `.log` files. The original line pattern stays visible above the source. **Switch to table** converts the current values to CSV in memory and removes the pattern.
+After **Use table**, write the output example as usual. **Save recipe** and **Export mini app** now remember both steps. Feed the exported tool new lines, or run **Batch** on matching `.txt` and `.log` files. The original line pattern stays visible above the source. **Switch to table** converts the current values to CSV in memory and removes the pattern.
 
 Check the recipe before sharing. Every unselected character in the first line becomes a fixed part of the pattern. Choose changing values carefully, including any private identifiers. Never share an example that leaves sensitive text in the rule.
 
@@ -89,6 +89,16 @@ Try the [parcel recipe](examples/parcels.json) with the [sample text](examples/p
 [Try matching columns](https://nanjjang.github.io/OMNI/#match). A tool might need **Destination** while your table has both **City** and **Delivery City**. Choose a source using the sample values or search by column name. Check the first three results, then apply. This changes field references in the rules and clears pinned examples. Your source stays intact.
 
 OMNI suggests exact names and unique variants with different case, spacing, dots, underscores or hyphens. It never applies a suggested rename without confirmation. Use **Unlink** to free a column. To undo a match, use **Undo** in Studio or **Original rules** in a shared tool. Re-export to keep the new names. Matching is available for table input.
+
+## Open a file in its original language
+
+Studio recognizes UTF-8 and UTF-16 with a byte order mark. For other files it tries strict UTF-8 first. If that fails, compare live previews. Pick the readable text and choose **Check & open**. The whole file is checked before it replaces your table. Cancel to keep your current work.
+
+For an unsigned text file that looked valid but opened with the wrong characters, use the encoding button under Source before editing the rows. The picker includes Korean CP949, Shift JIS, GB18030, Big5 and Windows code pages. A readable sample alone cannot identify an encoding with certainty. Review names, punctuation and IDs before saving.
+
+Compare and Batch use the same reader. In Batch, you can reuse your choice for subsequent files that fail UTF-8. Unicode files keep their own encoding. Each text file's chosen input encoding appears in `report.json`. Output text is UTF-8.
+
+In the terminal, put the encoding flag first, for example `node omni-cli.mjs --encoding cp949 - xlsx input.csv result.xlsx`. Run `--help` for available labels. Set the local API's `Content-Type` charset or `X-OMNI-Encoding` request header. Conflicting labels and invalid text fail the conversion.
 
 ## Work with real tables
 
@@ -137,7 +147,7 @@ In a second terminal:
 curl -H "X-OMNI: 1" --data-binary @examples/items.csv http://127.0.0.1:7341/v1/convert/json
 ```
 
-Use `curl.exe` on Windows. The endpoint accepts a UTF-8 table body and returns csv, tsv, json, jsonl, md, html, txt or xlsx. Use the format as the last URL segment. This service binds to IPv4 loopback and rejects Origin headers. It has **no client authentication**. Use only on a trusted single-user computer. Never expose it to a network. Stop with Ctrl+C. Limits are two conversions at once, 2 MB requests, 16 MB responses and six seconds per worker.
+Use `curl.exe` on Windows. The endpoint reads a table body (UTF-8 by default) and returns csv, tsv, json, jsonl, md, html, txt or xlsx. Use the format as the last URL segment. This service binds to IPv4 loopback and rejects Origin headers. It has **no client authentication**. Use only on a trusted single-user computer. Never expose it to a network. Stop with Ctrl+C. Limits are two conversions at once, 2 MB requests, 16 MB responses and six seconds per worker.
 
 
 ### A portable command for any recipe
@@ -193,7 +203,7 @@ If both origin and destination are NY, type **To NY**. OMNI looks for a row wher
 
 ## Boundaries
 
-- Table input includes UTF-8 CSV, TSV, simple Markdown tables, JSON Lines or JSON objects. Use unique headers without braces or pipes. All values become text. Missing and null values become empty strings. Nested JSON is compacted.
+- Table input includes CSV, TSV, simple Markdown tables, JSON Lines or JSON objects. Use unique headers without braces or pipes. All values become text. Missing and null values become empty strings. Nested JSON is compacted.
 - Source tables and projected values are limited to two million cells and 32 million characters each. Split large jobs that need more than eight million substitutions. The preview shows a page and exports validate the full output.
 - Inference matches the longest known example value (at least two UTF-16 code units). It tries raw, upper, lower, trim, slug, url, digits, domain, user, first and last, plus common combinations with upper and lower. Ties across columns require manual review. The first matching operation wins within a column. Check the preview, especially for coincidental matches and constants.
 - Recipes include literal text and headers. Check the export dialog for private content. Only open HTML files from trusted sources. Data is processed in browser memory. No telemetry.
@@ -222,5 +232,5 @@ For Excel and image verification, install Pillow and openpyxl, then run `node ve
 
 See [contribution notes](CONTRIBUTING.md) and [data handling](SECURITY.md). Contributions welcome. Include an example input, expected output and one case where your rule should decline to infer. Use synthetic data in reports.
 
-MIT © nanjjang and OMNI contributors. See NOTICE for Papa Parse, fflate, uqr, jsQR, Lucide, Manrope and JetBrains Mono terms.
+MIT © nanjjang and OMNI contributors. See NOTICE for Papa Parse, fflate, iconv-lite, uqr, jsQR, Lucide, Manrope and JetBrains Mono terms.
 
