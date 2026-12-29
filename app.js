@@ -1,3 +1,4 @@
+import { teachByExample } from "./teach-ui.js";
 import { isChangeFile } from "./changes.js";
 import { inflateSync, strFromU8 } from "fflate";
 import { encodingName, openText, batchReader } from "./encoding-ui.js";
@@ -125,6 +126,7 @@ function restore(from, to) {
 function forgetExamples() {
   for (const c of spec) {
     delete c.examples;
+    delete c.teaching;
     if (c.conflicts?.length) {
       delete c.conflicts;
       c.warnings = [
@@ -416,6 +418,7 @@ function source() {
   $("next").disabled = !table || row >= table.rows.length - 1;
   $("all").disabled = !table;
   $("pieceOpen").disabled = !table;
+  $("teachOpen").disabled = !table || table.rows.length < 2;
   $("compare").disabled = !table;
   $("editRow").disabled = !table;
   $("example").disabled = !table;
@@ -445,12 +448,14 @@ $("name").oninput = () => {
 };
 $("rule").oninput = () => {
   col().template = $("rule").value;
+  delete col().teaching;
   delete col().examples;
   delete col().warnings;
   delete col().conflicts;
   sync();
 };
 $("example").oninput = () => {
+  delete col().teaching;
   const v = $("example").value;
   const points = { ...col().examples, [row]: v };
   Object.assign(
@@ -542,6 +547,7 @@ function sample(i) {
   gridView.mode(false);
 }
 const sampleLaunchers = {
+  teach: teachDemo,
   review: reviewDemo,
   badges: badgeDemo,
   pieces: piecesDemo,
@@ -1442,6 +1448,38 @@ function badgeDemo() {
     code: "Pass",
     qr: "Pass",
   });
+}
+
+const teacher = teachByExample({
+  get: () => ({ table, row, spec, active, current: $("example").value }),
+  apply: (columns, target) => {
+    remember();
+    fresh = false;
+    spec = columns;
+    active = target;
+    sync();
+    refreshTool?.();
+    $("out").focus({ preventScroll: true });
+    $("out").scrollIntoView({ block: "nearest" });
+  },
+});
+function teachDemo() {
+  newSource();
+  input = null;
+  fresh = false;
+  row = active = 0;
+  $("raw").value = tr(
+    "SKU,City\nKR-0042-NAVY,Seoul\nJP-10527-WHITE,Tokyo\nUK-816-ICE-XL,London\nA2-03064-INK,Lima\nPT-018-SAND,Porto\nUS-8993-GREEN,Denver\nBR-00432-BLK,Recife",
+    "상품코드,배송지\nKR-0042-NAVY,서울\nJP-10527-WHITE,부산\nUK-816-ICE-XL,광주\nA2-03064-INK,제주\nPT-018-SAND,강릉\nUS-8993-GREEN,대구\nBR-00432-BLK,대전",
+  );
+  spec = [{ name: tr("Label", "라벨"), template: "" }];
+  $("format").value = "txt";
+  source();
+  gridView.mode(false);
+  teacher.open([
+    { index: 0, value: tr("#0042 · SEOUL", "#0042 · 서울") },
+    { index: 1, value: tr("#10527 · TOKYO", "#10527 · 부산") },
+  ]);
 }
 const sampleHash = location.hash.slice(1);
 if (

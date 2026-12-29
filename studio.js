@@ -22,6 +22,7 @@ export function studio({ button }) {
     const ids = [
       "open",
       "extract",
+      "teachOpen",
       "pieceOpen",
       "matchColumns",
       "toolMatch",

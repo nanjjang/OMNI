@@ -137,7 +137,7 @@
     sans-serif;
   color: var(--muted);
 }
-@media (hover: hover) and(prefers-reduced-motion:no-preference) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .tileArt > svg {
     transition: transform 0.35s cubic-bezier(0.2, 0.6, 0.3, 1);
   }
@@ -349,59 +349,47 @@
   }
 }
 
-#starters button[data-starter="review"] {
-  grid-column: 1/-1;
+#starters button:is([data-starter="teach"], [data-starter="review"]) {
   display: flex;
-  justify-content: flex-start;
   align-items: center;
-  gap: 12px;
-  background: linear-gradient(110deg, var(--paper), var(--soft));
+  text-align: left;
+  justify-content: flex-start;
+  gap: 0;
+  background: linear-gradient(130deg, var(--paper), var(--soft));
 }
-#starters button[data-starter="review"] .tileArt {
-  width: calc((100% - 30px) / 3);
+#starters button:is([data-starter="teach"], [data-starter="review"]) .tileArt {
   flex: none;
+  width: 42%;
   display: flex;
   align-items: center;
   align-self: stretch;
 }
-#starters button[data-starter="review"] .tileArt svg {
-  max-height: 100px;
+#starters button:is([data-starter="teach"], [data-starter="review"]) .tileCopy {
+  justify-content: center;
+  min-height: 114px;
+  padding: 15px;
 }
-@media (min-width: 720px) {
-  #starters button[data-starter="review"]::after {
-    content: "→";
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--accent);
-    background: var(--tint);
-    border-radius: 50%;
-    width: 38px;
-    height: 38px;
-    line-height: 36px;
-    text-align: center;
-    margin: 0 22px 0 auto;
-    flex: none;
+@media (min-width: 836px) {
+  #starters {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #starters button {
+    grid-column: span 2;
+  }
+  #starters button:is([data-starter="teach"], [data-starter="review"]) {
+    grid-column: span 3;
   }
 }
-#starters button[data-starter="review"] .tileCopy b {
-  font-size: 1.03rem;
-}
-#starters button[data-starter="review"] .tileCopy small {
-  font-size: 0.84rem;
-}
-@media (max-width: 590px) {
-  #starters button[data-starter="review"] {
-    gap: 0;
+@media (max-width: 835px) {
+  #starters
+    button:is([data-starter="teach"], [data-starter="review"])
+    .tileArt {
+    width: 37%;
   }
-  #starters button[data-starter="review"] .tileArt {
-    width: 36%;
-    align-self: stretch;
-    display: flex;
-  }
-  #starters button[data-starter="review"] .tileCopy b {
-    font-size: 0.85rem;
-  }
-  #starters button[data-starter="review"] .tileCopy small {
-    font-size: 0.73rem;
+  #starters
+    button:is([data-starter="teach"], [data-starter="review"])
+    .tileCopy {
+    padding: 11px;
+    min-height: 96px;
   }
 }

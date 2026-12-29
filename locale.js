@@ -1,5 +1,21 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Find a rule by example": "예시로 규칙 찾기",
+  "Find rule": "예시로 찾기",
+  "Clear answers": "답 지우기",
+  "Type the results you want, or paste a column of answers.":
+    "원하는 결과를 입력하거나 여러 행의 답을 한 열로 붙여넣으세요.",
+  "Add example": "예시 추가",
+  "Enter a different result": "직접 다른 답 입력",
+  "Pin and advance": "고정 후 다음 행",
+  "Showing a limited set of rules. Add an example to narrow the search.":
+    "일부 규칙만 표시합니다. 예시를 추가해 범위를 좁혀보세요.",
+  "Write to": "저장할 곳",
+  "Apply rule": "규칙 적용",
+  "Source + new column": "원본에 새 열 추가",
+  "Teach with rows": "예시로 규칙 찾기",
+  "Review two tables": "두 표 비교",
+
   "Save changes file": "변경 파일 저장",
   "Current table": "현재 표",
   "Choose file": "파일 선택",

@@ -66,6 +66,13 @@ const recipes = [
 
 const starters = [
   [
+    "teach",
+    "Find a rule by example",
+    "예시로 규칙 찾기",
+    "Give two answers. Pick the result where rules disagree.",
+    "예시 두 개로 시작해 헷갈리는 행의 답을 골라요.",
+  ],
+  [
     "review",
     "Review two spreadsheets",
     "두 표의 변경 사항 검토",

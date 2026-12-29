@@ -1,0 +1,762 @@
+#pin {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  background: var(--soft);
+  color: var(--muted);
+}
+#teachOpen {
+  min-height: 34px;
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+  padding: 6px 11px;
+}
+#pin:hover,
+#teachOpen:hover {
+  border-color: var(--stroke);
+}
+#teachDialog {
+  width: min(1020px, 96vw);
+  padding: 0;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  scroll-padding: 80px 0;
+}
+#teachDialog > * {
+  margin: 0;
+}
+.teachTop,
+.teachFoot {
+  position: sticky;
+  background: var(--paper);
+  padding: 18px 24px;
+  z-index: 2;
+}
+.teachTop {
+  border-bottom: 1px solid var(--line);
+  top: 0;
+}
+.teachTop h2 {
+  font-size: 1.19rem;
+  gap: 10px;
+}
+.teachTop h2 svg {
+  width: 22px;
+  height: 22px;
+}
+#teachCount:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 9px;
+}
+#teachCount:not(:empty)::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: #0fb687;
+  box-shadow: 0 0 0 3px #10bf9233;
+}
+.teachBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: min(502px, 59dvh);
+}
+.teachEdit,
+.teachPreview {
+  padding: 26px 24px;
+  min-width: 0;
+}
+.teachBody h3 {
+  margin: 0;
+  font-size: 1.17rem;
+  font-weight: 800;
+  letter-spacing: -0.037em;
+  line-height: 1.27;
+}
+.teachEdit .bar {
+  justify-content: space-between;
+}
+#teachHint {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 5px 0 20px;
+  text-wrap: pretty;
+}
+#teachReset,
+#teachOther {
+  font-size: 0.795rem;
+  padding: 5px 8px;
+  color: var(--muted);
+  border: 1px solid transparent;
+  background: transparent;
+  min-height: 32px;
+}
+#teachReset:hover,
+#teachOther:hover {
+  color: var(--accent);
+  background: var(--tint);
+}
+#teachRows {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 18px;
+  max-height: max(310px, 48dvh);
+  overflow: auto;
+  scrollbar-width: thin;
+  margin: -5px -5px 8px;
+  padding: 5px;
+  scroll-padding: 6px;
+  overscroll-behavior: contain;
+}
+.teachRecord {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  padding: 0 12px 12px;
+}
+.teachSource,
+.teachCells,
+.teachCells button,
+.teachSource label {
+  display: flex;
+  align-items: center;
+}
+.teachSource {
+  gap: 10px;
+  min-height: 52px;
+}
+.teachSource label {
+  font-size: 0.76rem;
+  color: var(--muted);
+  gap: 6px;
+}
+.teachSource input {
+  font: 600 0.8rem/1.5 var(--mono);
+  width: calc(var(--digits) * 1ch + 23px);
+  height: 30px;
+  text-align: center;
+  padding: 2px 3px;
+  color: var(--ink);
+  margin: 0;
+  border-radius: 7px;
+}
+.teachSource input::-webkit-inner-spin-button {
+  margin: 0;
+  position: absolute;
+}
+.teachSource input:focus::-webkit-inner-spin-button {
+  visibility: hidden;
+}
+.teachCells {
+  overflow: auto;
+  scrollbar-width: thin;
+  align-self: stretch;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.teachCells button {
+  display: flex;
+  flex: none;
+  min-height: 30px;
+  max-width: 95%;
+  padding: 4px 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  gap: 7px;
+  text-align: left;
+}
+.teachCells button:hover {
+  color: var(--accent);
+  border-color: var(--stroke);
+}
+.teachCells small,
+.teachInput small {
+  font:
+    600 0.755rem manrope,
+    system-ui,
+    sans-serif;
+}
+.teachCells bdi,
+.teachCells small {
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.teachCells small {
+  max-width: 130px;
+}
+.teachCells bdi {
+  font: 600 0.82rem var(--mono);
+}
+.teachRemove {
+  padding: 0;
+  min-height: 27px;
+  width: 27px;
+  font: 500 1.1rem system-ui;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+}
+.teachRecord textarea {
+  border-color: var(--line);
+  font: 700 1rem/1.5 var(--mono);
+  padding: 10px 12px;
+  min-height: 47px;
+  color: var(--accent);
+  background: var(--paper);
+  resize: vertical;
+  margin: 0;
+}
+.teachRecord textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+  font-weight: 500;
+  font-family: manrope, system-ui, sans-serif;
+  font-size: 0.88rem;
+}
+.teachRecord:focus-within {
+  border-color: var(--stroke);
+  background: color-mix(in srgb, var(--tint) 66%, var(--paper));
+}
+#teachAdd {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--line);
+  width: 100%;
+  border-style: dashed;
+  min-height: 42px;
+}
+#teachAdd:hover {
+  border-color: var(--stroke);
+  background: var(--tint);
+}
+.teachPreview {
+  background: var(--soft);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.teachStage {
+  position: relative;
+  color: #fff;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 23px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 100% 130% at 96% -10%, #3c3b7f99, transparent),
+    #181d37;
+  box-shadow: 0 8px 22px #19153d15;
+}
+.teachBloom {
+  position: absolute;
+  z-index: -1;
+  right: -22px;
+  top: -20px;
+  width: 178px;
+  color: #8284e8;
+  opacity: 0.34;
+}
+#teachHead {
+  font-size: 1.4rem;
+  position: relative;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  margin-top: 9px;
+  text-wrap: balance;
+}
+#teachHead:focus {
+  outline: none;
+}
+#teachBadge {
+  font: 650 0.71rem/1.45 var(--mono);
+  color: #6beaca;
+  letter-spacing: 0.09em;
+}
+#teachFocus {
+  font-size: 0.91rem;
+  color: #d4d9fa;
+  line-height: 1.55;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.teachInput {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 21px;
+}
+.teachInput small {
+  color: #babee0;
+}
+.teachInput span {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.teachInput bdi {
+  font: 600 0.91rem/1.45 var(--mono);
+  color: white;
+}
+#teachAnswers:not(:empty) {
+  margin-top: 19px;
+  display: grid;
+  gap: 9px;
+  max-height: 345px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scroll-padding: 6px;
+  padding: 4px;
+  margin-inline: -4px;
+}
+#teachAnswers button,
+.teachRule {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 11px 13px;
+  white-space: pre-wrap;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  position: relative;
+}
+#teachAnswers button {
+  padding-right: 44px;
+  border: 1px solid #7d8ddd59;
+  color: white;
+  background: #818aca1c;
+}
+#teachAnswers button:not(:disabled):hover,
+#teachAnswers button:focus-visible {
+  border-color: #73eccc;
+  background: #4eedca19;
+  outline: 1px solid #6beaca;
+}
+.teachAnswer bdi {
+  font: 700 1.04rem/1.4 var(--mono);
+  color: #e7ecff;
+}
+#teachAnswers button:hover bdi,
+#teachAnswers button:focus-visible bdi {
+  color: #6bfadd;
+}
+#teachAnswers button::after {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  content: "→";
+  font-size: 1.17rem;
+  color: #bcc4ee;
+}
+#teachAnswers small,
+.teachRule small {
+  font:
+    560 0.765rem/1.48 manrope,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.005em;
+}
+#teachAnswers small {
+  color: #c6cbed;
+}
+#teachOther {
+  align-self: flex-start;
+  margin: -3px 0;
+}
+.teachCode,
+.teachIdea {
+  display: block;
+  font: 600 0.87rem/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.teachCode span {
+  color: var(--accent);
+}
+#teachFocus .teachCode {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: white;
+}
+#teachFocus .teachCode span {
+  color: #7cefd7;
+}
+.teachDescription {
+  margin: 9px 0 0;
+  font-size: 0.84rem;
+}
+#teachDialog details {
+  min-width: 0;
+  color: var(--muted);
+}
+#teachDialog summary {
+  cursor: pointer;
+  font-weight: 730;
+  font-size: 0.83rem;
+  min-height: 32px;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+#teachAlternatives {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#teachRules,
+#teachErrors {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: 100%;
+  max-height: 256px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 5px;
+  margin-inline: -5px;
+}
+.teachRule[aria-pressed="true"] {
+  border-color: var(--stroke);
+  box-shadow: inset 3px 0 var(--solid);
+  background: var(--tint);
+}
+#teachMore:not(:empty) {
+  padding: 2px;
+  font-size: 0.875rem;
+}
+.teachSamples,
+.teachIdea {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.teachIdea {
+  padding: 12px;
+}
+.teachSamples div {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 14px;
+  font: 630 0.882rem/1.5 var(--mono);
+}
+.teachSamples div + div {
+  border-top: 1px solid var(--line);
+}
+.teachSamples bdi {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#teachSkipped summary,
+#teachErrors p,
+#teachProblem {
+  color: var(--err);
+  overflow-wrap: anywhere;
+}
+#teachErrors p {
+  font-size: 0.78rem;
+}
+.teachFoot {
+  border-top: 1px solid var(--line);
+  bottom: 0;
+  gap: 10px;
+}
+#teachMode {
+  padding: 8px 13px;
+  max-width: 240px;
+}
+#teachName {
+  max-width: 173px;
+  font:
+    600 0.86rem/1.5 manrope,
+    system-ui,
+    sans-serif;
+  padding: 8px 11px;
+  margin: 0;
+}
+#teachApply {
+  margin-left: auto;
+  min-height: 42px;
+  padding-inline: 20px;
+}
+#teachProblem:not(:empty) {
+  flex: 1;
+  min-width: 155px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .teachAnswer {
+    animation: teachIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .teachAnswer:nth-child(2) {
+    animation-delay: 35ms;
+  }
+  .teachAnswer:nth-child(3) {
+    animation-delay: 70ms;
+  }
+  .teachAnswer::after {
+    transition: translate 0.2s;
+  }
+  .teachAnswer:hover::after {
+    translate: 3px 0;
+  }
+  @keyframes teachIn {
+    from {
+      transform: translateY(6px);
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 930px) {
+  .teachEdit,
+  .teachPreview {
+    padding: 18px;
+  }
+  .teachTop,
+  .teachFoot {
+    padding: 14px 18px;
+  }
+  .teachStage {
+    padding: 19px;
+  }
+}
+@media (max-width: 775px) {
+  .teachBody {
+    grid-template-columns: 100%;
+  }
+  #teachDialog {
+    max-height: 96dvh;
+    width: min(580px, 97vw);
+    scroll-padding: 100px 0 112px;
+  }
+  .teachPreview {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .teachTop,
+  .teachFoot {
+    padding: 10px 16px;
+  }
+  .teachTop h2 {
+    font-size: 1.03rem;
+  }
+  #teachCount {
+    display: none !important;
+  }
+  .teachSource {
+    min-height: 45px;
+    gap: 5px;
+  }
+  #teachRows {
+    gap: 11px;
+    max-height: 320px;
+  }
+  .teachRecord {
+    padding: 0 8px 8px;
+  }
+  .teachRecord textarea {
+    padding: 7px 11px;
+    min-height: 41px;
+  }
+  .teachEdit,
+  .teachPreview {
+    padding: 14px;
+  }
+  #teachHint {
+    font-size: 0.81rem;
+    margin: 3px 0 13px;
+  }
+  #teachLabel {
+    font-size: 1rem;
+  }
+  #teachAdd {
+    min-height: 36px;
+  }
+  #teachHead {
+    font-size: 1.22rem;
+    margin-top: 6px;
+  }
+  .teachFoot label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #teachMode {
+    max-width: min(210px, 50%);
+    padding-inline: 7px;
+  }
+  #teachApply {
+    padding: 7px 12px;
+  }
+  #teachName {
+    order: 3;
+  }
+  #teachProblem:not(:empty) {
+    order: 4;
+  }
+  .teachFoot {
+    gap: 7px;
+  }
+}
+@media (max-width: 415px) {
+  .teachCells bdi {
+    font-size: 0.77rem;
+  }
+  .teachCells button {
+    padding: 4px 3px;
+  }
+  #teachOpen {
+    padding: 6px 8px;
+  }
+  #teachOpen .icon {
+    display: none;
+  }
+  #teachName {
+    width: 100%;
+    max-width: none;
+  }
+  .teachTop h2 {
+    font-size: 0.96rem;
+  }
+  .teachStage {
+    padding: 18px 14px;
+  }
+  .teachPreview,
+  .teachEdit {
+    padding: 12px;
+  }
+}
+@media (max-height: 530px) {
+  .teachTop,
+  .teachFoot {
+    position: static;
+  }
+  #teachRows {
+    max-height: none;
+  }
+}
+
+#teachDialog .teachDescription {
+  color: #c6cbed;
+}
+#teachDialog .teachStage p {
+  color: #ced5f8;
+}
+#teachDialog .teachCode span {
+  display: inline-block;
+  max-width: 100%;
+}
+#teachDialog .teachSource input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+#teachDialog .teachSource input::-webkit-inner-spin-button {
+  display: none;
+}
+.teachCells {
+  scrollbar-color: var(--line) transparent;
+}
+#teachAnswers button bdi mark,
+.teachInput mark {
+  background: #44ecc919;
+  color: #73ffdf;
+  border-radius: 3px;
+}
+.teachInput mark {
+  color: #101f34;
+  background: #70f6d8;
+}
+.teachInput bdi {
+  white-space: pre-wrap;
+}
+#teachAnswers button:hover bdi mark,
+#teachAnswers button:focus-visible bdi mark {
+  background: #54ffce30;
+  color: #a2ffe7;
+}
+@media (min-width: 931px) {
+  #teachRows:has(.teachRecord:nth-child(3)) {
+    gap: 11px;
+    max-height: max(315px, 51dvh);
+  }
+  #teachRows:has(.teachRecord:nth-child(3)) .teachSource {
+    min-height: 44px;
+  }
+  #teachRows:has(.teachRecord:nth-child(3)) .teachRecord {
+    padding-bottom: 10px;
+  }
+  .teachBody {
+    min-height: min(555px, 62dvh);
+  }
+}
+@media (max-width: 775px) {
+  #teachDialog {
+    width: min(100vw, 590px);
+    max-width: 100vw;
+    max-height: 100dvh;
+  }
+  #teachRows {
+    overscroll-behavior: auto;
+  }
+  #teachAnswers button {
+    padding-block: 10px;
+  }
+  .teachSource {
+    padding-block: 3px;
+  }
+  .teachCells {
+    flex-wrap: wrap;
+    max-height: 93px;
+    align-items: center;
+  }
+  .teachCells button {
+    flex-direction: column;
+    gap: 1px;
+    align-items: start;
+    max-width: 100%;
+    flex: none;
+    text-align: left;
+    min-height: 35px;
+  }
+  .teachCells small {
+    font-size: 0.68rem;
+  }
+  .teachCells bdi {
+    max-width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 590px) {
+  #teachDialog {
+    border: 0;
+    border-radius: 0;
+    min-height: 100dvh;
+  }
+  #teachAnswers:not(:empty) {
+    margin-top: 12px;
+  }
+  .teachFoot {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  #teachRows {
+    gap: 8px;
+  }
+  .teachStage {
+    border-radius: 13px;
+  }
+  #teachHint {
+    margin-bottom: 9px;
+  }
+}

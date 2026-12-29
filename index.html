@@ -15,13 +15,13 @@
 <header><div class="nav"><strong class="brand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40"><path fill="#4d52f4" d="M2 18Q2 12 8 9L21 2Q26 0 30 4L36 10 17 21Q11 24 10 31Z"/><path fill="#17beac" d="M38 22Q38 28 32 31L19 38Q14 40 10 36L4 30 23 19Q29 16 30 9Z"/><path fill="#191a44" d="M4 30 17 21 30 9Q34 15 29 20L14 33Q8 37 4 30Z"/></svg>OMNI</strong>
 <nav aria-label="Tools"><button id="extract">@icon(TextSelect)Extract</button><button id="batchOpen">@icon(Layers)Batch</button><button id="image">@icon(Image)Image fit</button><button id="recipes">@icon(LayoutGrid)Gallery</button></nav>
 <button id="toggleTool" hidden>@icon(SlidersHorizontal)<span id="toggleText"></span></button><div class="utility"><button id="palette" aria-label="Commands" title="Commands (Ctrl / Cmd + K)">@icon(Search)<kbd>⌘ K</kbd></button><button id="lang">한국어</button><button hidden id="offlineOpen" title="Use offline" aria-label="Use offline">@icon(CloudDownload)</button><button id="night" title="Theme" aria-label="Switch color theme">@icon(Moon)@icon(Sun)</button><a href="https://github.com/nanjjang/OMNI" rel="noopener" target="_blank">GitHub @icon(ArrowUpRight)</a></div></div></header>
-<main><p role="alert" id="linkError" hidden>This tool link is incomplete or unsupported. The sample workspace is open.</p><section id="toolHero" hidden><div class="toolmeta"><div class="eyebrow"><span class="online"></span><small id="offlineLabel">Offline tool</small><small id="sharedLabel" hidden>Shared tool</small></div><h1 id="toolName"></h1><p id="toolHint"></p><details hidden id="sharedInfo"><summary>Review shared rules</summary><pre id="sharedRecipe"></pre></details><div class="bar toolFields"><div id="schema"></div><button id="copyHeaders">@icon(Copy)<span id="headersText">Copy CSV header</span></button><button id="toolMatch" hidden>@icon(Columns2)Match columns</button><button id="restoreNames" hidden>@icon(Undo2)Original rules</button></div></div><div class="toolArt" aria-hidden="true"></div></section><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.14</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
+<main><p role="alert" id="linkError" hidden>This tool link is incomplete or unsupported. The sample workspace is open.</p><section id="toolHero" hidden><div class="toolmeta"><div class="eyebrow"><span class="online"></span><small id="offlineLabel">Offline tool</small><small id="sharedLabel" hidden>Shared tool</small></div><h1 id="toolName"></h1><p id="toolHint"></p><details hidden id="sharedInfo"><summary>Review shared rules</summary><pre id="sharedRecipe"></pre></details><div class="bar toolFields"><div id="schema"></div><button id="copyHeaders">@icon(Copy)<span id="headersText">Copy CSV header</span></button><button id="toolMatch" hidden>@icon(Columns2)Match columns</button><button id="restoreNames" hidden>@icon(Undo2)Original rules</button></div></div><div class="toolArt" aria-hidden="true"></div></section><section class="intro"><div class="introcopy"><div class="eyebrow"><span class="online"></span><small>Local workspace</small><span> / </span>v0.15</div><h1>One example<span>.</span> <em>Every row.</em></h1><p>Paste a table and type the result you want for one row.</p></div>
 <div class="flow" aria-hidden="true">@wave</div>
 <div class="actions"><button id="load">@icon(FolderOpen)Open recipe</button><button id="save">@icon(Bookmark)Save recipe</button><button class="dark" id="pack">@icon(Box)Export mini app</button></div></section>
 <nav class="jump" aria-label="Jump to"><button id="go-source">@icon(Table2)Source</button><button id="go-editor">@icon(WandSparkles)Transform</button><button id="go-result">@icon(Braces)Output</button></nav><div id="workspace" class="grid"><article class="source">
 <div class="bar top"><h2 tabindex="-1">@icon(Table2)Source</h2><div class="seg"><button id="tableView" aria-pressed="true">Table</button><button id="rawView" aria-pressed="false">Paste / edit</button></div><button id="open" title="Import">@icon(Upload)Import</button></div>
 <div class="sourcebody">
-<div class="bar sub"><span id="count"></span><button id="compare">@icon(Columns2)Compare</button><select id="demo" aria-label="Examples"><option value="">Try a sample</option><option>Launch list</option><option>Product links</option><option>배송 라벨</option><option>Similar columns</option><option value="badges">Visitor badges</option><option value="pieces">Product codes</option><option value="match">Different headers</option><option value="duplicates">Duplicate labels</option></select><button id="clearSource">@icon(Eraser)Clear input</button><button id="blank" title="New">@icon(FilePlus)New</button></div>
+<div class="bar sub"><span id="count"></span><button id="compare">@icon(Columns2)Compare</button><select id="demo" aria-label="Examples"><option value="">Try a sample</option><option>Launch list</option><option>Product links</option><option>배송 라벨</option><option>Similar columns</option><option value="teach">Teach with rows</option><option value="review">Review two tables</option><option value="badges">Visitor badges</option><option value="pieces">Product codes</option><option value="match">Different headers</option><option value="duplicates">Duplicate labels</option></select><button id="clearSource">@icon(Eraser)Clear input</button><button id="blank" title="New">@icon(FilePlus)New</button></div>
 <div id="inputPattern" hidden><div><b>Line pattern</b><code id="patternText"></code></div><button id="toCSV">Switch to table</button></div>
 <div id="sheet" tabindex="0" role="region" aria-label="Source table"></div>
 <textarea id="raw" hidden aria-label="Source data" spellcheck="false" placeholder="Paste CSV, TSV or JSON · Drop XLSX"></textarea>
@@ -31,7 +31,7 @@
 <article class="editor"><div class="bar top"><h2 tabindex="-1">@icon(WandSparkles)Transform</h2><button id="undo" title="Undo" aria-label="Undo">@icon(Undo2)</button><button id="redo" title="Redo" aria-label="Redo">@icon(Redo2)</button><button id="reset" title="Reset rules">@icon(RotateCcw)Reset rules</button></div>
 <div class="editbody"><div class="bar tabsbar"><div id="tabs"></div><button id="add">@icon(Plus)Column</button><button id="settings" aria-label="Column settings" title="Column settings">@icon(Settings2)</button></div>
 <div id="columnSettings" hidden><label>Column name<input id="name"></label><div class="bar"><button id="all">Keep source</button><button id="remove">Remove column</button><button id="matchColumns">@icon(Columns2)Match columns</button></div></div>
-<div class="bar prompt"><label for="example">Example output</label><small id="pins"></small><button id="clear" hidden>Clear examples</button><button id="pin">@icon(Pin)Pin example + next</button></div>
+<div class="bar prompt"><label for="example">Example output</label><small id="pins"></small><button id="clear" hidden>Clear examples</button><button id="pin" aria-label="Pin and advance" title="Pin and advance">@icon(Pin)</button><button id="teachOpen" title="Find a rule by example">@icon(Workflow)Find rule</button></div>
 <textarea id="example" placeholder="Use values from the selected record"></textarea>
 <div class="bar prompt"><label for="rule">Learned rule · editable</label><button id="pieceOpen">@icon(Scissors)Pick part</button><select aria-label="Insert operation" id="op"></select></div>
 <textarea id="rule" spellcheck="false" aria-label="Rule"></textarea>
@@ -41,6 +41,30 @@
 <button id="printCards" title="Print studio">@icon(IdCard)Labels</button><button id="inspect">@icon(ScanSearch)Inspect</button><button id="excel">@icon(FileSpreadsheet)Excel</button><button id="download">@icon(Download)Download</button><button class="dark" id="copy">@icon(Copy)<span id="copyText">Copy result</span></button><button id="expand" aria-label="Expand output" title="Expand output">@icon(Maximize2)</button></div>
 <pre id="out" tabindex="0" aria-label="Output preview"></pre></article>
 <footer><span>@icon(ShieldCheck) <small>Processed on this device</small></span><span><small>CSV and TSV guard formula prefixes</small></span><a href="https://github.com/nanjjang/OMNI#readme" target="_blank" rel="noopener">Docs @icon(ArrowUpRight)</a></footer></main>
+<dialog id="teachDialog" aria-labelledby="teachTitle">
+ <div class="bar teachTop"><h2 id="teachTitle">@icon(Workflow)Find a rule by example</h2><small id="teachCount" role="status"></small><button data-close="teachDialog" aria-label="Close">@icon(X)</button></div>
+ <div class="teachBody">
+  <section class="teachEdit" aria-labelledby="teachLabel">
+   <div class="bar"><h3 id="teachLabel"></h3><button id="teachReset">@icon(Eraser)Clear answers</button></div>
+   <p id="teachHint">Type the results you want, or paste a column of answers.</p>
+   <div id="teachRows"></div>
+   <button id="teachAdd">@icon(Plus)Add example</button>
+  </section>
+  <section class="teachPreview" aria-labelledby="teachHead">
+   <div class="teachStage">
+    <svg class="teachBloom" viewBox="0 0 180 160" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.1"><path d="M0 66C65 66 54 9 112 9H180M0 74C67 74 57 41 112 41H180M0 82H180M0 90C67 90 57 122 112 122H180M0 98C65 98 54 154 112 154H180"/></g><g fill="currentColor"><circle cx="113" cy="9" r="3.5"/><circle cx="141" cy="41" r="3.5"/><circle cx="100" cy="82" r="3.5"/><circle cx="164" cy="122" r="3.5"/><circle cx="113" cy="154" r="3.5"/></g></svg>
+    <div id="teachBadge"></div><h3 id="teachHead" tabindex="-1" aria-live="polite"></h3>
+    <div id="teachFocus"></div><div id="teachAnswers"></div>
+   </div>
+   <button id="teachOther" hidden>@icon(Pencil)Enter a different result</button>
+   <details id="teachAlternatives" hidden><summary id="teachSummary"></summary><div id="teachRules"></div></details>
+   <div id="teachMore"></div>
+   <small id="teachLimit" hidden>Showing a limited set of rules. Add an example to narrow the search.</small>
+   <details id="teachSkipped" hidden><summary id="teachMiss"></summary><div id="teachErrors"></div></details>
+  </section>
+ </div>
+ <div class="bar teachFoot"><label for="teachMode">Write to</label><select id="teachMode"><option value="replace"></option><option value="new">New column</option><option value="source">Source + new column</option></select><input id="teachName" aria-label="Column name" hidden><small id="teachProblem" role="alert"></small><button class="dark" id="teachApply" disabled>@icon(Check)Apply rule</button></div>
+</dialog>
 <dialog id="encodingDialog" aria-labelledby="encodingTitle" aria-describedby="encodingReason">
  <div class="bar"><h2 id="encodingTitle">@icon(Languages)Choose text encoding</h2><button data-close="encodingDialog" aria-label="Close">@icon(X)</button></div>
  <div class="bar encodingPath">@icon(FileText)<bdi id="encodingFile"></bdi></div>

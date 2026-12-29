@@ -9,7 +9,7 @@ import { blocks } from "./steps.js";
 import { runJob, jobMessage } from "./job.js";
 
 const $ = (id) => document.getElementById(id);
-function partLabel(choice) {
+export function partLabel(choice) {
   if (choice.delimiter) {
     const sep =
       choice.delimiter === " "
