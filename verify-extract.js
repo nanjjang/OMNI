@@ -39,6 +39,7 @@ try {
   await p.click("#pack");
   await save("#nodeTool", "work/lines.mjs");
   await p.click("#pack");
+  await p.fill("#toolTitle", '택배 / "Order" <001> & 100%');
   await save("#confirm", "work/lines.html");
   const command = (args) =>
     JSON.parse(
@@ -52,6 +53,7 @@ try {
   assert.deepEqual(command(["work/lines.mjs", "json"]), expected);
   await p.context().setOffline(true);
   await p.goto(pathToFileURL("work/lines.html").href);
+  assert.equal(await p.innerText("#toolName"), '택배 / "Order" <001> & 100%');
   await p.click("#batchOpen");
   await p.setInputFiles("#batchFiles", [
     { name: "morning.txt", mimeType: "text/plain", buffer: Buffer.from(next) },
@@ -83,6 +85,7 @@ try {
   await p.locator("#recordFields textarea").last().fill("대전");
   await p.click("#recordSave");
   assert.equal(await p.inputValue("#raw"), next.replace("서울", "대전"));
+  await p.click("#toggleTool");
   await p.click("#pack");
   await save("#confirm", "work/second.html");
   await p.goto(pathToFileURL("work/second.html").href);

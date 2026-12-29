@@ -1,5 +1,9 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Offline tool": "오프라인 도구",
+  "Clear input": "입력 지우기",
+  "HTML app name": "HTML 앱 이름",
+  "Copy CSV header": "CSV 열 이름 복사",
   "Current rules read .txt or .log files with the same line pattern.":
     "현재 규칙은 같은 형식의 .txt 또는 .log 파일에 적용됩니다.",
   "Line pattern": "텍스트 추출 규칙",
@@ -104,7 +108,7 @@ export function initLocale() {
   const button = document.getElementById("lang");
   const nodes = [];
   for (const parent of document.querySelectorAll(
-    "button,label,small,b,h1,h2,em,p,option,#copyText",
+    "button,label,small,b,h1,h2,em,p,option,#copyText,#headersText",
   )) {
     for (const node of parent.childNodes)
       if (node.nodeType === 3 && Object.hasOwn(labels, node.data.trim()))
@@ -116,6 +120,9 @@ export function initLocale() {
   function apply(ko) {
     document.documentElement.lang = ko ? "ko" : "en";
     for (const [node, en] of nodes) node.data = ko ? labels[en] : en;
+    document.getElementById("toolTitle").placeholder = ko
+      ? "내 OMNI 도구"
+      : "My OMNI tool";
     raw.placeholder = ko
       ? "CSV, TSV, JSON 붙여넣기 또는 XLSX 끌어놓기"
       : placeholders[0];

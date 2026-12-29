@@ -36,6 +36,7 @@ try {
   await page.locator("#out .token").first().hover();
   await pause(1200);
   await page.click("#pack");
+  await page.fill("#toolTitle", "Product links");
   await pause(1700);
   const d = page.waitForEvent("download");
   await page.click("#confirm");

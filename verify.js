@@ -42,6 +42,7 @@ try {
   await p.goto(pathToFileURL("work/tool.html").href);
   await p.fill("#raw", "ID,Name\n007,Mel Kim");
   assert.equal(await p.innerText("#out"), "Hello Mel (007)");
+  await p.click("#toggleTool");
   await p.fill("#rule", "{{ID}} / {{Name|upper}}");
   assert.equal(await p.innerText("#out"), "007 / MEL KIM");
   await p.click("#reset");

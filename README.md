@@ -16,7 +16,7 @@ Open **Extract** and try lines like `Order=001 | Item=Cedar Lamp | Qty=12`. OMNI
 
 [![Separate parcel IDs, cities and country codes by marking a single line](docs/extract.png)](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/OMNI-Extract.mp4)
 
-[Watch the 17-second extraction demo](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/OMNI-Extract.mp4)
+[Watch the extraction demo](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/OMNI-Extract.mp4)
 
 ### Save the whole operation
 
@@ -25,6 +25,8 @@ After **Use table**, write the output example as usual. **Save recipe** and **Ex
 Check the recipe before sharing. Every unselected character in the first line becomes a fixed part of the pattern. Choose changing values carefully, including any private identifiers. Never share an example that leaves sensitive text in the rule.
 
 Try the [parcel recipe](examples/parcels.json) with the [sample text](examples/parcels.txt). Run `node cli.js examples/parcels.json json examples/parcels.txt` after `npm ci`.
+
+[Download the actual Parcel labels tool](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/Parcel-Labels.html) · [Preview](docs/parcel-tool.png)
 
 ## Work with real tables
 
@@ -94,7 +96,7 @@ Lisa Lee,012
 
 Type **Hello Jane (003)** into Example output. OMNI proposes `Hello {{Name|first}} ({{ID}})` and generates **Hello Lisa (012)** for the next record. Change the rule, keep original columns or add new ones. Choose JSON, CSV, TSV, Markdown or plain text.
 
-**Export mini app** embeds the recipe and runtime in a single HTML file. Open it offline, supply new records with matching column names in any order, and reuse the transformation. No account, model, server or browser extension required.
+**Export mini app** lets you name a tool and embeds the recipe, selected output format and runtime in a single HTML file. It opens with a focused input and result view. Select **Edit tool** to change the recipe. Open it offline, supply new records with matching column names in any order, and reuse the transformation. No account, model, server or browser extension required.
 
 ### Teach with two rows
 

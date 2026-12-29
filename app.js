@@ -1,3 +1,4 @@
+import { mountTool, encodedTitle } from "./tool.js";
 import {
   decodeRecipe,
   encodeRecipe,
@@ -97,6 +98,8 @@ function restore(from, to) {
   historyButtons();
 }
 function newSource() {
+  previousInput = null;
+  previousPattern = null;
   past.length = 0;
   future.length = 0;
   historyButtons();
@@ -170,9 +173,13 @@ function draw() {
       table.rows.length,
     );
   } catch (e) {
-    $("out").textContent = e.message;
-    $("out").className = "error";
-    $("summary").textContent = tr("Review input", "입력 확인");
+    const empty =
+      !$("raw").value.trim() && document.body.classList.contains("runner");
+    $("out").textContent = empty
+      ? tr("Your result will appear here.", "결과가 여기에 표시됩니다.")
+      : e.message;
+    $("out").className = empty ? "waiting" : "error";
+    $("summary").textContent = empty ? "" : tr("Review input", "입력 확인");
   }
   for (const id of [
     "copy",
@@ -280,10 +287,13 @@ function source() {
                 .map((x) => x.line + "행")
                 .join(", "),
           )
-        : input && !$("raw").value.trim()
-          ? tr("Paste matching lines", "형식에 맞는 텍스트를 붙여넣으세요")
+        : !$("raw").value.trim()
+          ? input
+            ? tr("Paste matching lines", "형식에 맞는 텍스트를 붙여넣으세요")
+            : tr("Waiting for a table", "표를 붙여넣으세요")
           : e.message;
   }
+  $("clearSource").disabled = !$("raw").value;
   $("prev").disabled = !table || !row;
   $("next").disabled = !table || row >= table.rows.length - 1;
   $("all").disabled = !table;
@@ -448,7 +458,7 @@ $("download").onclick = () => download(complete(), "omni." + $("format").value);
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(complete());
-    $("copyText").textContent = "Copied ✓";
+    $("copyText").textContent = tr("Copied ✓", "복사 완료 ✓");
     setTimeout(
       () => ($("copyText").textContent = tr("Copy result", "결과 복사")),
       1500,
@@ -460,6 +470,7 @@ $("copy").onclick = async () => {
 $("pack").onclick = () => {
   $("review").textContent = recipe();
   $("share").showModal();
+  $("toolTitle").focus();
 };
 $("nodeTool").onclick = () =>
   download(
@@ -471,11 +482,13 @@ $("nodeTool").onclick = () =>
 $("confirm").onclick = () =>
   download(
     original.replace(
-      /(<script type="application\/json" id="seed")(?: data-format="[^"]*")?>[\s\S]*?(<\/script>)/,
+      /(<script type="application\/json" id="seed")[^>]*>[\s\S]*?(<\/script>)/,
       (_, a, b) =>
         a +
         ' data-format="' +
         $("format").value +
+        '" data-title="' +
+        encodedTitle() +
         '">' +
         recipe().replaceAll("<", "\\u003c") +
         b,
@@ -662,10 +675,13 @@ $("fit").onclick = async () => {
   invalidate();
   const run = revision;
   if (!imageFile) {
-    $("stats").textContent = "Choose or paste an image first.";
+    $("stats").textContent = tr(
+      "Choose or paste an image first.",
+      "이미지를 선택하거나 붙여넣으세요.",
+    );
     return;
   }
-  $("stats").textContent = "Encoding…";
+  $("stats").textContent = tr("Encoding…", "이미지 압축 중…");
   try {
     const canvas = document.createElement("canvas");
     const blob = await compress(
@@ -718,8 +734,11 @@ function batchStart(files = []) {
   queue = files;
   $("batchFiles").value = "";
   $("batchStatus").textContent = queue.length
-    ? queue.length + " selected · " + queue[0].name
-    : "Drop files here or choose a group.";
+    ? queue.length + tr(" selected · ", "개 선택 · ") + queue[0].name
+    : tr(
+        "Drop files here or choose a group.",
+        "여러 파일을 선택하거나 여기에 끌어놓으세요.",
+      );
   $("runBatch").disabled = !queue.length;
   $("applyRecipe").checked = false;
   $("batchFormat").value = /\.(png|jpe?g|webp)$/i.test(queue[0]?.name || "")
@@ -779,8 +798,10 @@ $("runBatch").onclick = async () => {
       controller.signal,
     );
     download(archive, "omni-batch.zip");
-    status.textContent +=
-      "ZIP ready. Includes report.json with original file names.";
+    status.textContent += tr(
+      "ZIP ready. Includes report.json with original file names.",
+      "ZIP 저장 완료. report.json에 원본 파일명이 들어 있습니다.",
+    );
   } catch (e) {
     status.textContent = e.message;
   } finally {
@@ -975,3 +996,13 @@ $("toCSV").onclick = () => {
   $("raw").oninput();
   gridView.mode(!table);
 };
+
+mountTool({
+  seed,
+  columns: () => spec,
+  source: () => input,
+  onChange: () => {
+    patternBadge();
+    draw();
+  },
+});

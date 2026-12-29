@@ -48,6 +48,19 @@ function wave() {
   );
 }
 export function decorate(html) {
+  const mark = html.match(/<strong class="brand">(<svg[^]*?<\/svg>)/)?.[1];
+  if (mark) {
+    const icon = mark.replace(
+      "<svg ",
+      '<svg xmlns="http://www.w3.org/2000/svg" ',
+    );
+    html = html.replace(
+      "<title>",
+      '<link rel="icon" href="data:image/svg+xml,' +
+        encodeURIComponent(icon) +
+        '"><title>',
+    );
+  }
   return html.replace(/@icon\((\w+)\)/g, icon).replace("@wave", wave());
 }
 export function fonts() {

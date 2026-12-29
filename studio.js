@@ -68,12 +68,13 @@ export function studio({ button, compatible, apply }) {
     );
     if (!$("columnSettings").hidden) $("name").focus();
   };
-  $("night").onclick = () => {
-    const root = document.documentElement;
-    const dark = root.dataset.theme !== "night";
-    root.dataset.theme = dark ? "night" : "day";
+  const theme = (dark) => {
+    document.documentElement.dataset.theme = dark ? "night" : "day";
     $("night").setAttribute("aria-pressed", String(dark));
   };
+  theme(matchMedia("(prefers-color-scheme: dark)").matches);
+  $("night").onclick = () =>
+    theme(document.documentElement.dataset.theme !== "night");
   for (const b of document.querySelectorAll("[data-close]"))
     b.onclick = () => $(b.dataset.close).close();
   $("recipes").onclick = () => {

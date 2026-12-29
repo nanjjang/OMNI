@@ -72,6 +72,30 @@ try {
   await p.locator("#example").blur();
   await wait(700);
   await p.locator("#out .token").first().hover();
+  await wait(1200);
+  await p.click("#pack");
+  await p
+    .locator("#toolTitle")
+    .pressSequentially("Parcel labels", { delay: 75 });
+  await wait(950);
+  const download = p.waitForEvent("download");
+  await p.click("#confirm");
+  await (await download).saveAs("work/Parcel-Labels.html");
+  await p.context().setOffline(true);
+  await p.goto(pathToFileURL("work/Parcel-Labels.html").href);
+  await wait(1050);
+  await p.fill(
+    "#raw",
+    "Parcel 00145 to Mumbai (IN).\nParcel 0046 to London (GB).\nParcel 0003 to Nairobi (KE).\nParcel 0032 to Oslo (NO).",
+  );
+  assert.equal(
+    await p.innerText("#out"),
+    "IN / 00145 → Mumbai\nGB / 0046 → London\nKE / 0003 → Nairobi\nNO / 0032 → Oslo",
+  );
+  await wait(1300);
+  await p.click("#tableView");
+  await p.hover("#copy");
+  await p.screenshot({ path: "docs/parcel-tool.png" });
   await wait(1800);
 } finally {
   await p.close();

@@ -9,6 +9,7 @@ Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/inde
 | Interpret an input or learn a rule | engine.js, audit.js |
 | Add a table or image conversion | graph.js, batch.js, xlsx.js, image.js |
 | Review and reconcile files | compare.js, compare-ui.js |
+| Extract repeated text and export reusable tools | extract.js, extract-ui.js, recipe.js, tool.js |
 | Change the workspace | index.html, style.css, app.js, grid.js, preview.js, locale.js |
 | Run rules in another application | runtime.js, standalone.js, service.js |
 | Extend selection tools | extension/selection.js, windows/Lens.cs |
@@ -19,6 +20,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 
 - Run `npm test` for table integrity, conversion routes, local HTTP and CLI behavior.
 - Install Chromium with `npx playwright install chromium`. Run `node verify.js` for offline replay, recipe exports and large tables.
+- Run `node verify-extract.js` for a full round trip from sample lines through browser, saved recipe, offline tool, CLI and ZIP conversion.
 - Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.
 - With Pillow and openpyxl installed, run `node verify-media.js` to open generated spreadsheets, inspect ZIP outputs and measure the encoded image.
 - Run `node extension/verify.js` in a disposable profile. Its temporary manifest can access a loopback test page because programmatically opening a popup does not simulate a toolbar gesture. The release manifest contains no host permissions.
