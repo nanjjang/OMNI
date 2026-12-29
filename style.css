@@ -993,37 +993,6 @@ fieldset {
   }
 }
 
-#compareDialog {
-  width: min(840px, 94vw);
-}
-#compareDialog label {
-  flex: 1;
-  min-width: 120px;
-}
-#compareDialog select {
-  display: block;
-  width: 100%;
-  margin-top: 5px;
-}
-#changes {
-  max-height: 38vh;
-  overflow: auto;
-}
-#changes table {
-  width: 100%;
-  border-spacing: 0;
-  text-align: left;
-}
-#changes td {
-  overflow-wrap: anywhere;
-}
-#changes td:first-child {
-  min-width: 75px;
-}
-#metrics {
-  color: var(--accent);
-  font-weight: 700;
-}
 @media (max-width: 550px) {
   #count {
     width: 100%;
