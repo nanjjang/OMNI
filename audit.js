@@ -1,16 +1,10 @@
+import { referencedFields } from "./headers.js";
 import { blocks, finish } from "./steps.js";
 export function inspect(source, spec) {
   return finish(inspectSteps(source, spec));
 }
 export function* inspectSteps(source, spec) {
-  const used = new Set(
-    spec.flatMap((c) =>
-      Array.from(
-        c.template.matchAll(/\{\{([^}|]+)(?:\|[^}]*)?\}\}/g),
-        (m) => m[1],
-      ),
-    ),
-  );
+  const used = new Set(referencedFields(spec));
   const omitted = source.keys.filter((k) => !used.has(k));
   const seen = new Map(),
     issues = [];

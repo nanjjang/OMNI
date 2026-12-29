@@ -1,3 +1,4 @@
+import { referencedFields } from "./headers.js";
 import Papa from "papaparse";
 import { tr } from "./locale.js";
 const $ = (id) => document.getElementById(id);
@@ -25,14 +26,7 @@ export function mountTool({ seed, columns, source, onChange }) {
   document.title = title + " · OMNI";
   $("toggleTool").hidden = false;
   function describe() {
-    const fields = new Set();
-    for (const column of columns()) {
-      for (const token of column.template.matchAll(
-        /\{\{([^{}|]+)(?:\|[^{}]+)?\}\}/g,
-      ))
-        fields.add(token[1]);
-    }
-    const expected = [...fields];
+    const expected = referencedFields(columns());
     $("schema").replaceChildren();
     $("schema").hidden = !!source() || !expected.length;
     $("copyHeaders").hidden = $("schema").hidden;
@@ -93,4 +87,5 @@ export function mountTool({ seed, columns, source, onChange }) {
     $("rawView").click();
   };
   mode(true);
+  return describe;
 }

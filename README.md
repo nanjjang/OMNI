@@ -68,6 +68,12 @@ Try the [parcel recipe](examples/parcels.json) with the [sample text](examples/p
 
 [Download the actual Parcel labels tool](https://github.com/nanjjang/OMNI/releases/download/v0.6.0/Parcel-Labels.html) · [Preview](docs/parcel-tool.png)
 
+## Adapt a tool to different column names
+
+[Try matching columns](https://nanjjang.github.io/OMNI/#match). A tool might need **Destination** while your table has both **City** and **Delivery City**. Choose a source using the sample values or search by column name. Check the first three results, then apply. This changes field references in the rules and clears pinned examples. Your source stays intact.
+
+OMNI suggests exact names and unique variants with different case, spacing, dots, underscores or hyphens. It never applies a suggested rename without confirmation. Use **Unlink** to free a column. To undo a match, use **Undo** in Studio or **Original rules** in a shared tool. Re-export to keep the new names. Matching is available for table input.
+
 ## Work with real tables
 
 Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search across cells and use the pencil to edit one record. Hover over a value in the text preview to trace it to the original column. Use **Ctrl+K** or **⌘K** to find actions. Choose **Recipes** for examples, or switch the workspace to Korean and try the shipping labels.

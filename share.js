@@ -1,3 +1,4 @@
+import { referencedFields } from "./headers.js";
 import { checkedLayout } from "./label-layout.js";
 import { decodeRecipe, encodeRecipe } from "./recipe.js";
 import { project } from "./engine.js";
@@ -17,15 +18,7 @@ function checked({ title, format, recipe, layout }) {
   const { columns, input } = decodeRecipe(recipe);
   if (columns.length > 32)
     throw Error("Use an HTML file for more than 32 columns.");
-  const keys = new Set(
-    columns.flatMap((c) =>
-      Array.from(
-        c.template.matchAll(/\{\{([^{}|]+)(?:\|[^{}]+)?\}\}/g),
-        (m) => m[1],
-      ),
-    ),
-  );
-  project({ keys: [...keys], rows: [] }, columns);
+  project({ keys: referencedFields(columns), rows: [] }, columns);
   const tool = { title, format, recipe: encodeRecipe(columns, input) };
   if (layout != null)
     tool.layout = checkedLayout(

@@ -1,3 +1,5 @@
+import { referencedFields } from "./headers.js";
+import { headerEditor } from "./match-ui.js";
 import { labelStudio } from "./label-ui.js";
 import { bulkInput } from "./bulk-input.js";
 import { incoming, wireLink } from "./share.js";
@@ -73,7 +75,7 @@ function resetSample() {
     fresh = false;
   }
 }
-let spec = seed?.columns || [],
+let spec = structuredClone(seed?.columns || []),
   active = 0,
   row = 0,
   table,
@@ -174,9 +176,52 @@ function rules() {
 function complete() {
   return output(project(table, rules()), $("format").value);
 }
+let refreshTool;
+const matcher = headerEditor({
+  get: () => ({ table, input, columns: spec }),
+  apply: (next) => {
+    remember();
+    fresh = false;
+    spec = next;
+    sync();
+    refreshTool?.();
+    $("out").focus();
+  },
+});
+$("restoreNames").onclick = () => {
+  if (!seed || input || seed.input) return;
+  if (
+    !confirm(
+      tr(
+        "Restore the original rules and discard rule edits? The table will stay open.",
+        "수정한 규칙을 지우고 처음 규칙으로 돌아갈까요? 원본 표는 유지됩니다.",
+      ),
+    )
+  )
+    return;
+  remember();
+  spec = structuredClone(seed.columns);
+  active = 0;
+  sync();
+  refreshTool?.();
+};
+function missingFields() {
+  const canBind = table && !input && !spec.some((c) => c.warnings?.length);
+  const fields = canBind ? referencedFields(spec) : [];
+  $("matchColumns").hidden = $("toolMatch").hidden = !fields.length;
+  $("restoreNames").hidden =
+    !seed ||
+    !!input ||
+    !!seed?.input ||
+    JSON.stringify(seed.columns) === JSON.stringify(spec);
+  if (!fields.length) return [];
+  const available = new Set(table.keys);
+  return fields.filter((k) => !available.has(k));
+}
 let suggestion = null;
 function draw() {
   result = null;
+  const absent = missingFields();
   suggestion = showChoices(table, col(), row, (ref) => {
     remember();
     fresh = false;
@@ -198,6 +243,12 @@ function draw() {
               "원본 열을 선택하면 규칙이 완성됩니다.",
             )
           : unresolved.join("\n"),
+      );
+    if (absent.length)
+      throw Error(
+        tr("Missing columns · ", "열 이름 확인 · ") +
+          absent.slice(0, 5).join(", ") +
+          (absent.length > 5 ? " …" : ""),
       );
     const offset = Math.floor(row / 150) * 150;
     const slice = {
@@ -229,6 +280,8 @@ function draw() {
       : jobMessage(e);
     $("out").className = empty ? "waiting" : "error";
     if (!empty) offerCorrection(e);
+    if (absent.length)
+      $("out").append(button(tr("Match columns", "열 연결"), matcher.open));
     $("summary").textContent = empty ? "" : tr("Review input", "입력 확인");
   }
   for (const id of [
@@ -492,6 +545,7 @@ $("demo").onchange = () => {
   ) {
     if ($("demo").value === "badges") badgeDemo();
     else if ($("demo").value === "pieces") piecesDemo();
+    else if ($("demo").value === "match") matchDemo();
     else sample($("demo").selectedIndex - 1);
   }
   $("demo").selectedIndex = 0;
@@ -1155,7 +1209,7 @@ $("toCSV").onclick = () => {
   gridView.mode(!table);
 };
 
-mountTool({
+refreshTool = mountTool({
   seed,
   columns: () => spec,
   source: () => input,
@@ -1207,6 +1261,31 @@ const pieceStudio = piecePicker({
     $("sheet").scrollIntoView({ block: "center" });
   },
 });
+function matchDemo() {
+  newSource();
+  fresh = false;
+  input = null;
+  row = active = 0;
+  $("book").textContent = "";
+  $("raw").value = tr(
+    "order_id,Full_Name,City,Delivery City,Code\n00314,Alma Chen,Taipei,Paris,KR-021-EA\n01842,Noah Kim,Oslo,Berlin,JP-1231-GN\n00005,Jen Park,Bergen,Accra,US-036-GR",
+    "주문번호,받는분,출발지,도착지,상품코드\n00314,김하늘,수원,부산,KR-021-EA\n01842,이주원,서울,대전,JP-1231-GN\n00005,윤가을,제주,울산,US-036-GR",
+  );
+  spec = [
+    {
+      name: tr("Delivery", "배송"),
+      template: tr(
+        "{{Order ID}} / {{Full name|first}} → {{Destination}} ({{Code|part:2:-}})",
+        "{{주문 번호}} / {{받는 분}} → {{배송지}} ({{상품코드|part:2:-}})",
+      ),
+    },
+  ];
+  $("format").value = "txt";
+  source();
+  gridView.mode(false);
+  matcher.open();
+}
+if (!seed && location.hash === "#match") matchDemo();
 function piecesDemo() {
   newSource();
   fresh = false;
@@ -1259,6 +1338,7 @@ if (!JSON.parse($("seed").textContent)) {
     if (
       !location.hash.startsWith("#tool=") &&
       location.hash !== "#routes" &&
+      location.hash !== "#match" &&
       location.hash !== "#pieces" &&
       location.hash !== "#badges"
     )

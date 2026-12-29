@@ -41,7 +41,11 @@ writeFileSync(
     .replace("/*LABELS*/", () => text("label-sheet.css"))
     .replace(
       "/*STYLE*/",
-      () => text("style.css") + text("label-ui.css") + text("piece.css"),
+      () =>
+        text("style.css") +
+        text("label-ui.css") +
+        text("piece.css") +
+        text("match.css"),
     )
     .replace(
       "/*APP*/",

@@ -102,6 +102,8 @@ export function studio({ button, compatible, apply }) {
       "open",
       "extract",
       "pieceOpen",
+      "matchColumns",
+      "toolMatch",
       "compare",
       "rawView",
       "recipes",

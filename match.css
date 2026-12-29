@@ -1,0 +1,285 @@
+.toolFields,
+#columnSettings .bar {
+  flex-wrap: wrap;
+}
+#toolMatch,
+#matchColumns,
+#restoreNames {
+  font-size: 0.78rem;
+  margin-left: 0;
+  min-height: 32px;
+}
+#matchDialog {
+  width: min(860px, 94vw);
+  padding: 0;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+}
+#matchDialog > * {
+  margin: 0;
+}
+.matchHeader,
+.matchFoot,
+#matchResult {
+  padding: 16px 22px;
+}
+.matchHeader button,
+.matchFoot #matchApply,
+#matchProgress,
+#matchClear {
+  margin-left: auto;
+}
+#matchHint {
+  line-height: 1.5;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+#matchDialog b,
+#matchDialog label {
+  font-size: 0.86rem;
+}
+#matchChooser {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.matchBody {
+  display: grid;
+  grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+  border-block: 1px solid var(--line);
+}
+.matchExpected,
+.matchSource {
+  padding: 15px 22px;
+}
+.matchExpected {
+  background: var(--soft);
+  border-right: 1px solid var(--line);
+}
+.matchBody .bar {
+  height: 34px;
+  min-width: 0;
+  margin-bottom: 9px;
+}
+#matchClear {
+  min-height: 28px;
+  font-size: 0.74rem;
+  padding: 5px 9px;
+  white-space: nowrap;
+}
+#matchDialog :is(#needed, #available) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+  max-height: 270px;
+  overscroll-behavior: contain;
+  padding: 4px;
+  margin: -4px;
+}
+#matchDialog #available {
+  max-height: 220px;
+  margin-top: 4px;
+}
+#needed button,
+#available button:not(.moreFields) {
+  flex: none;
+  display: grid;
+  text-align: left;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 10px;
+  padding: 10px 12px;
+  min-height: 56px;
+  justify-content: normal;
+  align-items: center;
+}
+#needed small {
+  grid-row: span 2;
+  color: var(--muted);
+  font: 500 0.75rem/1.4 var(--mono);
+}
+#needed span,
+#available span {
+  font-size: 0.775rem;
+  font-weight: 560;
+  color: var(--muted);
+}
+#needed :is(strong, span),
+#available :is(strong, span, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#needed button[aria-pressed="true"],
+#available button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--accent);
+}
+#needed button:is(.linked, .same) span:before {
+  content: "✓";
+  margin-right: 5px;
+  color: #087661;
+}
+#needed button.linked span,
+.matchSource button:not(:disabled) small {
+  color: var(--accent);
+}
+#needed button:not(.same, .linked) span {
+  color: var(--err);
+}
+[data-theme="night"] #needed button:is(.linked, .same) span:before {
+  color: #54e7cd;
+}
+#available button:not(.moreFields) {
+  grid-template-columns: minmax(0, 1fr) fit-content(38%);
+}
+#available button:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: var(--soft);
+}
+#available small {
+  grid-column: 2;
+  grid-row: 1/3;
+  font-size: 0.75rem;
+  font-weight: 680;
+}
+.searchColumns {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.searchColumns .icon {
+  position: absolute;
+  margin-left: 12px;
+  color: var(--muted);
+}
+#matchSearch {
+  padding: 8px 9px 8px 38px;
+  min-height: 40px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.855rem;
+}
+#matchResult {
+  scroll-margin-block-end: 76px;
+  background: var(--soft);
+  min-height: 54px;
+}
+#matchResult .bar {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#matchProgress,
+#matchNote {
+  font-size: 0.79rem;
+  color: var(--muted);
+}
+#matchNote.invalid {
+  color: var(--err);
+}
+#matchSamples {
+  overflow: auto;
+  max-height: 141px;
+  border-radius: 10px;
+  margin-top: 9px;
+}
+#matchSamples:empty {
+  display: none;
+}
+#matchSamples table {
+  border-collapse: collapse;
+  background: #191e36;
+  color: #ecf2ff;
+  width: 100%;
+  font: 500 0.79rem/1.4 var(--mono);
+}
+#matchSamples :is(td, th) {
+  padding: 6px 14px;
+  text-align: left;
+  max-width: 460px;
+  white-space: pre;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#matchSamples th {
+  border-bottom: 0;
+  color: #88efdc;
+  font-weight: 660;
+  position: sticky;
+  top: 0;
+  background: #242c4b;
+}
+#matchSamples td {
+  border-bottom: 0;
+  border-top: 1px solid #ffffff14;
+}
+#matchDialog .matchFoot {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  z-index: 1;
+  flex-wrap: wrap;
+}
+#matchApply {
+  padding: 11px 18px;
+}
+@media (max-width: 700px) {
+  .matchBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .matchExpected {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .matchHeader,
+  .matchFoot,
+  #matchResult,
+  .matchExpected,
+  .matchSource {
+    padding: 10px 14px;
+  }
+  .matchBody .bar {
+    height: 29px;
+    margin-bottom: 6px;
+  }
+  #matchDialog #needed {
+    max-height: 124px;
+  }
+  #matchDialog #available {
+    max-height: 180px;
+  }
+  #matchSearch {
+    font-size: 1rem;
+  }
+  #matchSamples {
+    max-height: 112px;
+  }
+  #matchHint {
+    font-size: 0.765rem;
+  }
+  #matchDialog .matchFoot {
+    padding-block: 10px;
+  }
+  .matchFoot button,
+  #matchApply {
+    padding: 9px;
+    font-size: 0.8rem;
+    flex: auto;
+    min-height: 40px;
+  }
+}
+@media (max-width: 375px) {
+  .matchFoot .icon {
+    display: none;
+  }
+  .matchFoot button,
+  #matchApply {
+    padding-inline: 8px;
+    font-size: 0.76rem;
+  }
+}
