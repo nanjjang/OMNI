@@ -162,11 +162,61 @@ try {
   assert.deepEqual(data(single).rows, [
     ["14:10", "빗소리 채집", "소리", "소리방", "김하늘"],
   ]);
+  // Real CSV flow, not the curated preset. A bookmark must refer to the
+  // exact occurrence on page two even if the published titles all match.
+  // Projection changes may not widen the filtered set or export other picks.
+  const list = await open(base, 1270);
+  await list.click("#rawView");
+  const hall = Array.from({ length: 25000 }, (_, i) => [
+    i % 2 ? "Open house" : "Closed session",
+    "Seat-" + i,
+    "STAFFONLY-" + i,
+  ]);
+  await list.fill(
+    "#raw",
+    ["Session,Seat,Note", ...hall.map((row) => row.join(","))].join("\n"),
+  );
+  await list.fill("#rule", "{{Session}}");
+  await list.click("#makeGuide");
+  await list.click(".pick");
+  await list.fill(".search input", "Open house");
+  await list.click(".sort button:first-of-type");
+  await list.click(".pages button:last-child");
+  await list.locator(".pick").first().click();
+  await list.click("#guideSource");
+  await list.waitForSelector("#guideHeld:visible");
+  await list.check('#guideFields input[value="1"]');
+  await list.selectOption("#guideLeading", "1");
+  await list.click("#guidePrepare");
+  await list.waitForSelector("#guideChoosePicks:checked");
+  await audit(list);
+  const seat = await save(list, "#guideDownload", "seat");
+  assert.deepEqual(data(seat).rows, [["Open house", "Seat-24963"]]);
+  assert.doesNotMatch(
+    readFileSync(seat, "utf8"),
+    /STAFFONLY-|Closed session|Seat-24965/,
+  );
+  await list.click("#guidePrepare");
+  await list.check("#guideChooseAll");
+  const entire = await save(list, "#guideDownload", "open-house");
+  assert.deepEqual(
+    data(entire).rows,
+    hall
+      .filter((_, i) => i % 2)
+      .reverse()
+      .map((row) => row.slice(0, 2)),
+  );
+  const whole = await open(pathToFileURL(entire).href, 370);
+  await whole.fill(".search input", "Seat-10109");
+  assert.equal(await whole.locator(".record").count(), 1);
+  assert.equal(await whole.innerText(".lead"), "Seat-10109");
+  await whole.context().close();
+  await list.context().close();
   assert.deepEqual(contacts, []);
   assert.deepEqual(errors, []);
   console.log(
     engine.name(),
-    "The full guide, projected guide, re-ordered bookmark copies and Korean subset contained only the intended complete records. A fresh reader opened each copy offline.",
+    "The Korean subset, ordered bookmarks and projected files contained only the intended rows. A CSV bookmark survived a switch from identical titles to unique seat numbers. An offline reader searched all 12,500 published rows.",
   );
 } finally {
   await browser.close();

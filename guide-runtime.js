@@ -71,13 +71,13 @@ function mount(host, data, settings = {}) {
   const tr = (en, ko) => (data.language === "ko" ? ko : en);
 
   const { groups, filter } = visitIndex(data);
-  const picks = new Set();
+  const picks = new Set(settings.picks);
   const limit = 18;
   let query = "",
     category = null,
     only = false,
-    sort = -1,
-    reverse = false,
+    sort = settings.sort ?? -1,
+    reverse = settings.reverse ?? false,
     visible = [],
     offset = 0,
     layout = data.layout;
@@ -221,6 +221,7 @@ function mount(host, data, settings = {}) {
   order.setAttribute("aria-label", tr("Sort by", "정렬 기준"));
   order.add(new Option(tr("Original order", "기본 순서"), "-1"));
   keys.forEach((name, i) => order.add(new Option(name, i)));
+  order.value = String(sort);
   order.onchange = () => {
     sort = Number(order.value);
     reverse = false;
@@ -369,9 +370,27 @@ function mount(host, data, settings = {}) {
       count: visible.length,
       layout,
       positions: () => visible.slice(),
-      picked: picks.size,
-      only,
-      download: () => file({ ...data, layout }, visible),
+      sort,
+      reverse,
+      theme: book.dataset.theme,
+      // Freeze the reviewed row order before the download dialog opens.
+      // Never offer picks from outside the author's current preview.
+      review() {
+        const published = { ...data, layout };
+        const all = visible.slice();
+        const chosen = all.filter((i) => picks.has(i));
+        const capture = (indices) => ({
+          count: indices.length,
+          download: () => file(published, indices),
+        });
+        return {
+          all: capture(all),
+          chosen:
+            chosen.length && chosen.length !== all.length
+              ? capture(chosen)
+              : null,
+        };
+      },
     };
   }
   function card(i) {
@@ -391,6 +410,7 @@ function mount(host, data, settings = {}) {
       () => {
         if (picks.has(i)) picks.delete(i);
         else picks.add(i);
+        settings.onPick?.(i, picks.has(i));
         const position = [...items.children].indexOf(item);
         draw();
         const current =

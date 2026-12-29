@@ -25,16 +25,31 @@ export function guideStudio({ get, download }) {
   // A layout edit must never silently add private rows that were hidden by
   // search or My picks. Pin their original positions in the editor only.
   let pinned = null,
-    sourcePositions = [];
+    sourcePositions = [],
+    sortKey = null,
+    descending = false,
+    readerTheme = null;
+  const savedPicks = new Set(),
+    modes = new Map();
   function retain(switching = false) {
     if (!data) return;
     const view = reader?.current();
+    if (view) {
+      readerTheme = view.theme;
+      sortKey = current.keys[view.sort] ?? null;
+      descending = view.reverse;
+      form.layout = view.layout;
+    }
+    if (switching) modes.set(mode, form);
     if (
       view &&
       (view.count !== current.rows.length ||
         (switching && (form.scope || pinned)))
     ) {
       pinned = view.positions().map((i) => sourcePositions[i]);
+      // On a layout edit, retain the order controls. Switching tables
+      // instead bakes the preview order into the kept indices.
+      if (!switching && descending && !sortKey) pinned.reverse();
     } else if (switching && form.scope) {
       pinned = positions();
     }
@@ -51,6 +66,7 @@ export function guideStudio({ get, download }) {
     redraw();
   }
   $("guideUnpin").onclick = () => {
+    retain();
     pinned = null;
     redraw();
   };
@@ -125,7 +141,17 @@ export function guideStudio({ get, download }) {
       host.hidden = false;
       reader = globalThis.OMNIReader.mount(host, current, {
         preview: true,
-        theme: document.documentElement.dataset.theme || "day",
+        theme: readerTheme || document.documentElement.dataset.theme || "day",
+        picks: sourcePositions.flatMap((id, i) =>
+          savedPicks.has(id) ? [i] : [],
+        ),
+        onPick(i, yes) {
+          const id = sourcePositions[i];
+          if (yes) savedPicks.add(id);
+          else savedPicks.delete(id);
+        },
+        sort: current.keys.indexOf(sortKey),
+        reverse: descending && (!sortKey || current.keys.includes(sortKey)),
         onChange: readStats,
       });
       frame.scrollTop = 0;
@@ -250,6 +276,8 @@ export function guideStudio({ get, download }) {
     retain(true);
     const own = ++revision;
     mode = target;
+    sortKey = null;
+    descending = false;
     $("guideOutput").setAttribute("aria-pressed", String(mode === "output"));
     $("guideSource").setAttribute("aria-pressed", String(mode === "source"));
     const opts = target === "output" ? source.columns : null;
@@ -267,24 +295,45 @@ export function guideStudio({ get, download }) {
         if (own === revision) fail(message);
       },
     );
-    if (!next || own !== revision || !dialog.open) return;
+    if (own !== revision || !dialog.open) return;
+    if (!next) {
+      if (!$("guideMissing").textContent)
+        fail(
+          tr(
+            "Preparation cancelled. Select a table to try again.",
+            "준비를 취소했어요. 표를 다시 선택하세요.",
+          ),
+        );
+      mode = null;
+      for (const id of ["guideSource", "guideOutput"])
+        $(id).setAttribute("aria-pressed", "false");
+      return;
+    }
     data = next;
     for (const control of $("guideSettings").querySelectorAll(
       "select,input,textarea,button",
     ))
       control.disabled = false;
-    form = preset ?? {
-      language: lang(),
-      title: $("guideTitle").value,
-      summary: $("guideSummary").value,
-      selected: [0],
-      heading: 0,
-      lead: -1,
-      group: -1,
-      scope: null,
-      tone: form?.tone ?? "indigo",
-      layout: "list",
-    };
+    const previous = modes.get(target);
+    form = preset ??
+      (previous && {
+        ...previous,
+        title: $("guideTitle").value,
+        summary: $("guideSummary").value,
+        tone: form?.tone ?? previous.tone,
+        layout: form?.layout ?? previous.layout,
+      }) ?? {
+        language: lang(),
+        title: $("guideTitle").value,
+        summary: $("guideSummary").value,
+        selected: [0],
+        heading: 0,
+        lead: -1,
+        group: -1,
+        scope: null,
+        tone: form?.tone ?? "indigo",
+        layout: form?.layout ?? "list",
+      };
     $("guideTitle").value = form.title;
     $("guideSummary").value = form.summary;
     select(
@@ -299,6 +348,9 @@ export function guideStudio({ get, download }) {
   function open(preset) {
     pinned = null;
     sourcePositions = [];
+    readerTheme = null;
+    savedPicks.clear();
+    modes.clear();
     source = get();
     if (!source.table) return;
     $("guideTitle").value = tr("My guide", "나의 가이드");
@@ -353,8 +405,14 @@ export function guideStudio({ get, download }) {
       layoutChange();
     };
   }
-  $("guideLimit").onchange = scope;
-  $("guideChoice").onchange = setValue;
+  $("guideLimit").onchange = () => {
+    retain();
+    scope();
+  };
+  $("guideChoice").onchange = () => {
+    retain();
+    setValue();
+  };
   $("guidePrepare").onclick = () => {
     const view = reader?.current();
     if (!view?.count || !current) return;
@@ -363,28 +421,43 @@ export function guideStudio({ get, download }) {
     $("guideReviewKeys").replaceChildren(
       ...current.keys.map((k) => el("bdi", null, k)),
     );
-    $("guideReviewStats").replaceChildren(
-      ...[
-        [tr("Records", "포함할 행"), count(view.count)],
-        [tr("Excluded", "제외할 행"), count(data.rows.length - view.count)],
-        [tr("Fields", "포함할 열"), count(current.keys.length)],
-      ].map(([label, value]) => {
-        const box = el("div");
-        box.append(el("span", null, label), el("strong", null, value));
-        return box;
-      }),
-    );
-    let message = tr(
-      "Includes all matching rows across all pages. Anyone with the file can read the selected fields, title and introduction.",
-      "모든 페이지에서 조건에 맞는 행을 포함해요. 파일을 받은 누구나 선택한 열과 제목, 소개를 볼 수 있어요.",
-    );
-    if (view.picked && !view.only)
-      message += tr(
-        " To save only your bookmarks, cancel and choose My picks.",
-        " 북마크한 항목만 저장하려면 취소하고 ‘내 목록’을 누르세요.",
+    const { all, chosen } = view.review();
+    const picked = $("guideChoosePicks"),
+      matches = $("guideChooseAll");
+    $("guideOptions").hidden = !chosen;
+    $("guideAllText").textContent =
+      tr("All matching records", "조건에 맞는 모든 항목") +
+      " · " +
+      count(all.count);
+    $("guidePicksText").textContent =
+      tr("Bookmarks in these results", "이 결과에서 북마크한 항목") +
+      " · " +
+      count(chosen?.count ?? 0);
+    picked.checked = !!chosen;
+    matches.checked = !chosen;
+    function showSelection() {
+      approved = chosen && picked.checked ? chosen : all;
+      $("guideReviewStats").replaceChildren(
+        ...[
+          [tr("Records", "포함할 행"), count(approved.count)],
+          [
+            tr("Excluded", "제외할 행"),
+            count(data.rows.length - approved.count),
+          ],
+          [tr("Fields", "포함할 열"), count(current.keys.length)],
+        ].map(([label, value]) => {
+          const box = el("div");
+          box.append(el("span", null, label), el("strong", null, value));
+          return box;
+        }),
       );
-    $("guideDisclosure").textContent = message;
-    approved = view;
+    }
+    picked.onchange = matches.onchange = showSelection;
+    showSelection();
+    $("guideDisclosure").textContent = tr(
+      "Includes the selected records across all pages. Anyone with the file can read the listed fields, title and introduction.",
+      "모든 페이지에서 고른 항목을 담아요. 파일을 받은 누구나 위의 열과 제목, 소개를 볼 수 있어요.",
+    );
     review.showModal();
     review.scrollTop = 0;
   };
@@ -396,12 +469,16 @@ export function guideStudio({ get, download }) {
   review.onclose = () => {
     if (review.open) return;
     approved = null;
+    $("guideChoosePicks").onchange = $("guideChooseAll").onchange = null;
     $("guideReviewKeys").replaceChildren();
     $("guideConfirmTitle").textContent = $("guideConfirmNote").textContent = "";
   };
   dialog.onclose = () => {
     if (dialog.open) return;
     revision++;
+    savedPicks.clear();
+    modes.clear();
+    sortKey = null;
     current = reader = source = data = form = approved = null;
     values = [];
     pinned = null;
