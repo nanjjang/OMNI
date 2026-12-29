@@ -7,7 +7,15 @@ export function read(raw) {
   if (!s.trim()) fail("Paste CSV, TSV or a JSON array to begin.");
   let keys, rows;
   if (/^\s*[\[{]/.test(s)) {
-    const data = JSON.parse(s);
+    let data;
+    try {
+      data = JSON.parse(s);
+    } catch (error) {
+      const lines = s.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2 || !lines.every((l) => l.trim().startsWith("{")))
+        throw error;
+      data = lines.map((l) => JSON.parse(l));
+    }
     const records = Array.isArray(data) ? data : [data];
     if (!records.every((x) => x && typeof x === "object" && !Array.isArray(x)))
       fail("Expected JSON objects.");
@@ -21,6 +29,8 @@ export function read(raw) {
             : String(r[k]),
       ),
     );
+  } else if (s.includes("|") && parseMarkdown(s)) {
+    [keys, ...rows] = parseMarkdown(s);
   } else {
     const p = Papa.parse(s, {
       skipEmptyLines: true,
@@ -132,6 +142,31 @@ export function project(table, spec) {
   };
 }
 export function output({ keys, rows }, fmt) {
+  if (fmt === "jsonl")
+    return rows
+      .map((r) =>
+        JSON.stringify(Object.fromEntries(keys.map((k, i) => [k, r[i]]))),
+      )
+      .join("\n");
+  if (fmt === "html") {
+    const escape = (s) =>
+      s
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replace(/\r\n?|\n/g, "<br>");
+    const tr = (row, tag) =>
+      "<tr>" +
+      row.map((x) => "<" + tag + ">" + escape(x) + "</" + tag + ">").join("") +
+      "</tr>";
+    return (
+      '<!doctype html><meta charset="utf-8"><title>OMNI export</title><style>body{font:16px system-ui}table{border-collapse:collapse}th,td{padding:8px 12px;border:1px solid #ddd;white-space:pre-wrap}th{background:#143c32;color:white}</style><table><thead>' +
+      tr(keys, "th") +
+      "</thead><tbody>" +
+      rows.map((r) => tr(r, "td")).join("") +
+      "</tbody></table>"
+    );
+  }
   if (fmt === "json")
     return JSON.stringify(
       rows.map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i]]))),
@@ -231,4 +266,24 @@ export function solve({ keys, rows }, points) {
       warnings: ["Multiple rules fit. Pin another example or edit the rule."],
     };
   return { template: rules[0], warnings: [] };
+}
+
+function parseMarkdown(s) {
+  const lines = s.trim().split(/\r?\n/);
+  function cells(line) {
+    const row = [""];
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === "\\" && ["\\", "|"].includes(line[i + 1]))
+        row[row.length - 1] += line[++i];
+      else if (line[i] === "|") row.push("");
+      else row[row.length - 1] += line[i];
+    }
+    if (!row[0].trim()) row.shift();
+    if (row.length && !row.at(-1).trim()) row.pop();
+    return row.map((v) => v.trim().replace(/<br\s*\/?>/gi, "\n"));
+  }
+  const separator = cells(lines[1] || "");
+  if (!separator.length || !separator.every((x) => /^:?-{3,}:?$/.test(x)))
+    return null;
+  return [cells(lines[0]), ...lines.slice(2).map(cells)];
 }

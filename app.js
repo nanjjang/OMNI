@@ -1,9 +1,12 @@
+import { initLocale, tr } from "./locale.js";
+import { convertFiles } from "./batch.js";
 import { workbook, importBook } from "./xlsx.js";
 import { compress } from "./image.js";
 import { solve, read, learn, render, ops, project, output } from "./engine.js";
 const $ = (id) => document.getElementById(id);
 const original = "<!doctype html>" + document.documentElement.outerHTML;
 const seed = JSON.parse($("seed").textContent);
+initLocale();
 const samples = [
   [
     "Name,Team,City,Code\nMaya Chen,Design,Taipei,D-042\nAlex Kim,Research,Seoul,R-018\nNoah Silva,Engineering,Lisbon,E-037\nAiko Mori,Product,Kyoto,P-029\nMina Ali,Operations,Cairo,O-064",
@@ -81,9 +84,9 @@ function draw() {
     result = output(data, $("format").value);
     $("summary").textContent =
       table.rows.length +
-      " records · " +
+      tr(" records · ", "행 · ") +
       data.keys.length +
-      (data.keys.length === 1 ? " field" : " fields");
+      tr(data.keys.length === 1 ? " field" : " fields", "열");
     $("out").textContent =
       result.length > 16000
         ? result.slice(0, 16000) + "\n… preview only"
@@ -100,11 +103,20 @@ function draw() {
   $("hint").textContent =
     warnings.join(" ") ||
     (!col().template
-      ? "Enter an example or export the original fields."
+      ? tr(
+          "Enter an example or export the original fields.",
+          "예시를 입력하거나 원본 열을 내보내세요.",
+        )
       : "") ||
     (!col().template.includes("{{")
-      ? "Static text repeats on every row."
-      : "Click a source field to insert it. Check each inferred rule.");
+      ? tr(
+          "Static text repeats on every row.",
+          "모든 행에 같은 문구를 반복합니다.",
+        )
+      : tr(
+          "Click a source field to insert it. Check each inferred rule.",
+          "원본 값을 클릭해 규칙에 삽입하세요. 추론 결과를 확인하세요.",
+        ));
 }
 function sync() {
   pinStatus();
@@ -128,7 +140,7 @@ function source() {
   try {
     table = read($("raw").value);
     row = Math.min(row, table.rows.length - 1);
-    $("count").textContent = table.rows.length + " records";
+    $("count").textContent = table.rows.length + tr(" records", "행");
     $("index").textContent = row + 1 + " / " + table.rows.length;
     table.keys.forEach((k, i) => {
       let b = button(table.rows[row][i] || "—", () => {
@@ -280,7 +292,10 @@ $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(complete());
     $("copy").textContent = "Copied ✓";
-    setTimeout(() => ($("copy").textContent = "Copy result"), 1500);
+    setTimeout(
+      () => ($("copy").textContent = tr("Copy result", "결과 복사")),
+      1500,
+    );
   } catch {
     prompt("Copy this result", complete());
   }
@@ -349,7 +364,9 @@ document.ondragover = (e) => {
 document.ondrop = (e) => {
   if (e.dataTransfer.files.length) {
     e.preventDefault();
-    openFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files.length > 1 || $("batch").open)
+      batchStart(Array.from(e.dataTransfer.files));
+    else openFile(e.dataTransfer.files[0]);
   }
 };
 $("raw").addEventListener("paste", (e) => {
@@ -362,7 +379,7 @@ $("reset").onclick = () => {
   $("example").focus();
 };
 if (seed) source();
-else sample(0);
+else sample(document.documentElement.lang === "ko" ? 2 : 0);
 
 $("excel").onclick = () => {
   try {
@@ -438,3 +455,77 @@ document.addEventListener("paste", (e) => {
     showImage(image);
   }
 });
+
+$("lang").addEventListener("click", draw);
+let queue = [],
+  controller;
+function batchStart(files = []) {
+  if (controller) return;
+  queue = files;
+  $("batchFiles").value = "";
+  $("batchStatus").textContent = queue.length
+    ? queue.length + " selected · " + queue[0].name
+    : "Drop files here or choose a group.";
+  $("runBatch").disabled = !queue.length;
+  $("applyRecipe").checked = false;
+  $("batchFormat").value = /\.(png|jpe?g|webp)$/i.test(queue[0]?.name || "")
+    ? "webp"
+    : "xlsx";
+  $("batchFormat").onchange();
+  if (!$("batch").open) $("batch").showModal();
+}
+$("batchOpen").onclick = () => batchStart();
+$("batchFiles").onchange = () => batchStart(Array.from($("batchFiles").files));
+$("batchFormat").onchange = () => {
+  const image = ["jpg", "webp"].includes($("batchFormat").value);
+  $("batchSize").hidden = !image;
+  $("applyRecipe").disabled = image || result === null;
+  if ($("applyRecipe").disabled) $("applyRecipe").checked = false;
+};
+$("batchClose").onclick = () => {
+  if (controller) controller.abort();
+  else $("batch").close();
+};
+$("batch").oncancel = () => controller?.abort();
+$("runBatch").onclick = async () => {
+  const status = $("batchStatus");
+  controller = new AbortController();
+  $("batchFields").disabled = true;
+  $("batchClose").textContent = tr("Cancel", "취소");
+  status.textContent = "";
+  try {
+    const archive = await convertFiles(
+      queue,
+      {
+        spec: $("applyRecipe").checked ? rules() : null,
+        format: $("batchFormat").value,
+        limit: Number($("batchLimit").value) * 1024,
+      },
+      (step, n) => {
+        status.textContent +=
+          n +
+          "/" +
+          queue.length +
+          "  " +
+          step.output +
+          "\n" +
+          step.route.join(" → ") +
+          "\n" +
+          step.notes.join(" ") +
+          "\n";
+      },
+      controller.signal,
+    );
+    download(archive, "omni-batch.zip");
+    status.textContent +=
+      "ZIP ready. Includes report.json with original file names.";
+  } catch (e) {
+    status.textContent = e.message;
+  } finally {
+    controller = null;
+    $("batchFields").disabled = false;
+    $("batchClose").textContent = tr("Close", "닫기");
+  }
+};
+if (globalThis.chrome?.runtime?.id)
+  window.omniResult = () => (result === null ? null : complete());

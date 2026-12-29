@@ -1,3 +1,5 @@
+import { unzipSync, strFromU8 } from "fflate";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -35,6 +37,34 @@ try {
   await p.fill("#limit", "95");
   await p.setInputFiles("#pick", "docs/preview.png");
   await save("#getPhoto", "work/out.webp");
+  await p.click("#close");
+  await p.click("#batchOpen");
+  await p.setInputFiles("#batchFiles", [
+    "work/source.xlsx",
+    "work/source.xlsx",
+  ]);
+  await p.selectOption("#batchFormat", "json");
+  await p.check("#applyRecipe");
+  await save("#runBatch", "work/tables.zip");
+  const archive = unzipSync(readFileSync("work/tables.zip"));
+  for (const file of ["001-source.json", "002-source.json"]) {
+    const records = JSON.parse(strFromU8(archive[file]));
+    assert.equal(records[1].Result, "004 — 서울");
+    assert.equal(records[0].Note, "A & B <C>");
+  }
+  assert.deepEqual(JSON.parse(strFromU8(archive["report.json"]))[0].route, [
+    "xlsx",
+    "rows",
+    "projected",
+    "output.json",
+  ]);
+  await p.click("#batchClose");
+  await p.setViewportSize({ width: 375, height: 800 });
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    "Horizontal overflow on mobile",
+  );
+
   python("verify");
 } finally {
   await browser.close();

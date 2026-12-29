@@ -14,4 +14,5 @@ foreach ($kind in 'netcore','windowsdesktop') {
 $files=Get-ChildItem work/portable -File | Where-Object {$_.Name -match '^(OMNI-Lens.exe|omni.html|LICENSE|NOTICE|README.*md|netcore-.*|windowsdesktop-.*)$'}
 Compress-Archive -Path $files.FullName -DestinationPath work/OMNI-Windows-x64.zip -Force
 Copy-Item dist/index.html work/omni.html
-Get-FileHash work/OMNI-Windows-x64.zip,work/omni.html | ForEach-Object {"$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)"} | Set-Content work/SHA256SUMS.txt -Encoding ascii
+Copy-Item dist/OMNI-Selection.zip work/OMNI-Selection.zip
+Get-FileHash work/OMNI-Windows-x64.zip,work/omni.html,work/OMNI-Selection.zip | ForEach-Object {"$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)"} | Set-Content work/SHA256SUMS.txt -Encoding ascii

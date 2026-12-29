@@ -1,0 +1,95 @@
+import { ConversionGraph } from "./graph.js";
+import { read, project, output } from "./engine.js";
+import { workbook, importBook } from "./xlsx.js";
+import { compress } from "./image.js";
+import { zipSync, strToU8 } from "fflate";
+export function routes(spec, limit) {
+  const g = new ConversionGraph();
+  for (const ext of ["csv", "tsv", "json", "jsonl", "txt", "md"])
+    g.add(ext, "rows", async (file) => read(await file.text()), {
+      loss: ext.startsWith("json") ? "JSON values become text." : "",
+    });
+  g.add("xlsx", "rows", async (file) => read((await importBook(file)).csv), {
+    loss: "First visible sheet, raw values only.",
+  });
+  g.add("rows", "projected", (t) => (spec ? project(t, spec) : t), {
+    loss: spec ? "Only rule outputs retained." : "",
+  });
+  for (const ext of ["csv", "tsv", "json", "jsonl", "txt", "md", "html"])
+    g.add("projected", "output." + ext, (t) => strToU8(output(t, ext)), {
+      loss:
+        ext === "txt"
+          ? "No header or cell quoting."
+          : ["csv", "tsv"].includes(ext)
+            ? "Formula-like values escaped."
+            : "",
+    });
+  g.add("projected", "output.xlsx", workbook);
+  for (const ext of ["webp", "png", "jpg", "jpeg"])
+    g.add(ext, "image", (file) => file);
+  for (const ext of ["webp", "jpg"])
+    g.add(
+      "image",
+      "output." + ext,
+      async (file) => {
+        const mime = ext === "jpg" ? "image/jpeg" : "image/webp";
+        const blob = await compress(
+          file,
+          limit,
+          mime,
+          document.createElement("canvas"),
+        );
+        return new Uint8Array(await blob.arrayBuffer());
+      },
+      { loss: "Lossy still image. Metadata discarded." },
+    );
+  return g;
+}
+export async function convertFiles(
+  files,
+  { spec, format, limit },
+  progress,
+  signal,
+) {
+  if (
+    !files.length ||
+    files.length > 100 ||
+    files.reduce((n, f) => n + f.size, 0) > 50000000
+  )
+    throw Error("Choose up to 100 files totaling at most 50 MB.");
+  const graph = routes(spec, limit),
+    entries = Object.create(null),
+    report = [];
+  let total = 0;
+  for (const [i, file] of files.entries()) {
+    if (signal.aborted) throw Error("Cancelled. No files saved.");
+    const from = file.name.split(".").pop().toLowerCase();
+    const stem = file.name
+      .replace(/\.[^.]+$/, "")
+      .replace(/[^\p{L}\p{N}_-]/gu, "_")
+      .slice(0, 80);
+    const name = String(i + 1).padStart(3, "0") + "-" + stem + "." + format;
+    let converted;
+    try {
+      converted = await graph.run(file, from, "output." + format);
+    } catch (e) {
+      throw Error(file.name + " — " + e.message + ". No archive created.");
+    }
+    total += converted.value.byteLength;
+    if (total > 100000000)
+      throw Error("Output exceeds 100 MB. Split the batch.");
+    entries[name] = converted.value;
+    report.push({
+      input: file.name,
+      output: name,
+      bytes: converted.value.byteLength,
+      route: converted.route,
+      notes: converted.notes,
+    });
+    progress(report.at(-1), i + 1);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  if (signal.aborted) throw Error("Cancelled. No files saved.");
+  entries["report.json"] = strToU8(JSON.stringify(report, null, 2));
+  return zipSync(entries, { level: 1 });
+}

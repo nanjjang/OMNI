@@ -264,3 +264,55 @@ canvas {
     width: 100%;
   }
 }
+
+fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+#applyRecipe {
+  display: inline;
+  width: auto;
+}
+#batchFields .bar {
+  margin: 16px 0;
+}
+@media (max-width: 450px) {
+  header {
+    gap: 4px;
+  }
+  header a {
+    margin-left: 4px;
+  }
+  strong {
+    font-size: 18px;
+  }
+}
+
+:lang(ko) h1 {
+  font-size: clamp(32px, 4.5vw, 60px);
+  word-break: keep-all;
+}
+@media (max-width: 520px) {
+  header {
+    height: auto;
+    padding: 10px 0;
+    flex-wrap: wrap;
+  }
+  header a {
+    margin-left: 0;
+  }
+  header strong {
+    font-size: 18px;
+  }
+  header button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  header i {
+    font-size: 20px;
+  }
+}
+[hidden] {
+  display: none !important;
+}

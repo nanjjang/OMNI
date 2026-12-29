@@ -10,6 +10,12 @@
 
 [한국어 설명](README.ko.md) · [Windows Lens](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Windows-x64.zip)
 
+## Convert a folder of exports
+
+Drop multiple table files into the app. Choose a format, enable **Apply current rules** to reuse your example, then download a ZIP with a conversion report. You can also batch resize still images to a WebP or JPEG size limit. Batches accept up to 100 files and 50 MB combined, with a 100 MB output cap. Reports contain original file names. One bad file stops the batch.
+
+**OMNI Selection** is an experimental [Chromium extension](https://github.com/nanjjang/OMNI/releases/latest/download/OMNI-Selection.zip). It is distributed as unpacked source, outside the Chrome Web Store. Inspect the source before loading it. Select a table or delimited text, then use the extension action or Alt+Shift+O. It requests activeTab, scripting and contextMenus. No persistent host access. Editable replacement is limited to ordinary textareas. The popup is temporary and closing it discards edits. Restricted pages and cross-origin frames are unsupported.
+
 ## From screenshots to a spreadsheet
 
 On Windows x64, extract the release ZIP and open **OMNI-Lens.exe**. Copy a cropped table screenshot and press **Ctrl + Alt + O** while Lens is open. Windows OCR uses installed language packs. Review the editable result against the image, tune Gap if whitespace separates columns, then **Copy + OMNI** and paste into Source. Download Excel or teach a transformation. Lens never registers a startup item. The binary is unsigned.
@@ -42,11 +48,23 @@ If both origin and destination are NY, type **To NY**, click **Pin example + nex
 
 ## Boundaries
 
-- Input is UTF-8 CSV, TSV or JSON objects. Use unique headers without braces or pipes. All values become text. Missing and null values become empty strings. Nested JSON is compacted.
+- Table input includes UTF-8 CSV, TSV, simple Markdown tables, JSON Lines or JSON objects. Use unique headers without braces or pipes. All values become text. Missing and null values become empty strings. Nested JSON is compacted.
 - Inference matches the longest known example value (at least two UTF-16 code units). It tries raw, upper, lower, trim, slug, url, digits, domain, user, first and last. Ties across columns require manual review. The first matching operation wins within a column. Check the preview, especially for coincidental matches and constants.
 - Recipes include literal text and headers. Check the export dialog for private content. Only open HTML files from trusted sources. Data is processed in browser memory. No telemetry.
 - CSV and TSV prefix formula-like values with an apostrophe. Text and Markdown are unescaped for spreadsheet formulas. Review before pasting. Use JSON for exact strings.
 - This is a local table transformer. System-wide paste interception and arbitrary file conversion are outside this release.
+
+## Extend the conversion graph
+
+See [graph.js](graph.js) and [batch.js](batch.js). Adapters are regular functions registered by trusted application code. The graph picks the lowest total cost and can skip adapters marked as lossy. Loss labels are provided by adapter authors. No external plugins are downloaded or run.
+
+```js
+import { ConversionGraph } from "./graph.js"
+const graph = new ConversionGraph()
+  .add("text", "lines", value => value.split("\n"))
+  .add("lines", "json", lines => JSON.stringify(lines))
+const { value, route } = await graph.run("Paris\nSeoul", "text", "json")
+```
 
 ## Develop
 

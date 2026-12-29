@@ -4,7 +4,9 @@ import { read, project, output } from "./engine.js";
 try {
   const [recipe, format = "txt"] = process.argv.slice(2);
   if (!recipe)
-    throw Error("Usage: omni recipe.json [txt|csv|tsv|json|md] < data.csv");
+    throw Error(
+      "Usage: omni recipe.json [txt|csv|tsv|json|jsonl|html|md] < data.csv",
+    );
   console.log(
     output(
       project(
