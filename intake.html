@@ -1,0 +1,78 @@
+<dialog id="intake" aria-labelledby="intakeTitle">
+  <div class="intakeTop bar">
+    <h2 id="intakeTitle">@icon(ClipboardPaste)Paste data</h2>
+    <button data-close="intake" aria-label="Close">@icon(X)</button>
+  </div>
+  <div class="intakeBody">
+    <section class="intakeEdit" aria-labelledby="intakeSourceTitle">
+      <div class="bar">
+        <h3 id="intakeSourceTitle">Pasted text</h3>
+        <div class="noteActions" hidden>
+          <button id="intakeUndo" aria-label="Undo" title="Undo" disabled>@icon(Undo2)</button>
+          <button id="intakeText" title="Save text file">@icon(FileDown)TXT</button>
+        </div>
+        <button id="intakeClear">@icon(Eraser)Clear</button>
+      </div>
+      <textarea id="intakeRaw" dir="auto" spellcheck="false" autocomplete="off" aria-labelledby="intakeSourceTitle" autofocus></textarea>
+      <div class="intakeFormats">
+        <label><span id="intakeTypeLabel">Read as</span>
+          <select id="intakeType"></select>
+        </label>
+        <div id="intakeFirst" hidden>
+          <b id="intakeFirstLabel">First row</b>
+          <div role="group" aria-labelledby="intakeFirstLabel" class="seg">
+            <button id="intakeHeaders">Headers</button>
+            <button id="intakeData">Data</button>
+          </div>
+        </div>
+      </div>
+      <p id="intakeAdvice"></p>
+    </section>
+    <section class="intakeRight" aria-label="Preview">
+      <div id="intakeSamples">
+        <h3 id="intakeSamplesLabel">Try a sample</h3>
+        <button data-try="cards">@icon(Files)<span><b></b><small></small></span>@icon(ArrowUpRight)</button>
+        <button data-try="grid">@icon(Table2)<span><b></b><small></small></span>@icon(ArrowUpRight)</button>
+        <button data-try="messages">@icon(TextSelect)<span><b></b><small></small></span>@icon(ArrowUpRight)</button>
+      </div>
+      <div id="intakeResult" hidden>
+        <div class="bar intakeResultTop">
+          <h3 id="intakePreviewTitle">@icon(Table2)Preview</h3>
+          <span id="intakeDetected"></span>
+        </div>
+        <div id="intakeSummary" role="status"></div>
+        <p id="intakeEditTip" hidden>@icon(PencilLine)Edit a value to update the original text.</p>
+        <div id="intakeGrid" tabindex="0" role="region" aria-labelledby="intakePreviewTitle"></div>
+        <div id="intakeShift" hidden>
+          <span></span>
+          <button id="intakeLeft" aria-label="Previous fields">@icon(ArrowLeft)</button>
+          <button id="intakeRight" aria-label="Next fields">@icon(ArrowRight)</button>
+        </div>
+        <p id="intakeChanges" role="status"></p>
+        <div id="intakePager" hidden>
+          <span id="intakeRange"></span>
+          <button id="intakeBack" aria-label="Previous page">@icon(ChevronLeft)</button>
+          <button id="intakeNext" aria-label="Next page">@icon(ChevronRight)</button>
+        </div>
+      </div>
+      <div id="intakeProblem" hidden>@icon(CircleAlert)<h3 id="intakeFix">Check the text</h3><p id="intakeError" role="alert"></p></div>
+    </section>
+  </div>
+  <div class="intakeActions">
+    <p id="intakePrivate">@icon(ShieldCheck)<span></span></p>
+    <button id="intakeGuide">@icon(BookOpen)Guide</button>
+    <button id="intakeExcel">@icon(FileSpreadsheet)Excel</button>
+    <button id="intakeUse" class="dark">Use in Studio@icon(ArrowRight)</button>
+  </div>
+</dialog>
+<dialog id="noteCell" aria-labelledby="noteTitle" aria-describedby="noteWhere">
+  <div class="bar"><h2 id="noteTitle" dir="auto"></h2><button data-close="noteCell" aria-label="Close">@icon(X)</button></div>
+  <small id="noteWhere"></small>
+  <label><span id="noteLabel">New cell value</span><input type="text" dir="auto" id="noteValue" autocomplete="off" spellcheck="false" autofocus></label>
+  <div class="noteProof">
+    <b>Updated line</b>
+    <p id="noteLine" dir="auto"></p>
+  </div>
+  <p id="noteError" role="alert"></p>
+  <div class="bar"><button data-close="noteCell">Cancel</button><button class="dark" id="noteApply">@icon(Check)Update notes</button></div>
+</dialog>

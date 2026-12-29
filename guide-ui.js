@@ -90,9 +90,9 @@ export function guideStudio({ get, download }) {
       count(view.count) +
         " of " +
         count(data.rows.length) +
-        " records · " +
+        (data.rows.length === 1 ? " record · " : " records · ") +
         count(current.keys.length) +
-        " fields",
+        (current.keys.length === 1 ? " field" : " fields"),
       count(data.rows.length) +
         "행 중 " +
         count(view.count) +
@@ -345,13 +345,14 @@ export function guideStudio({ get, download }) {
     look();
     scope();
   }
-  function open(preset) {
+  function open(preset, provided) {
     pinned = null;
     sourcePositions = [];
     readerTheme = null;
     savedPicks.clear();
     modes.clear();
-    source = get();
+    source = provided ?? get();
+    $("guideSource").parentElement.hidden = !!provided;
     if (!source.table) return;
     $("guideTitle").value = tr("My guide", "나의 가이드");
     $("guideSummary").value = "";
@@ -379,7 +380,7 @@ export function guideStudio({ get, download }) {
     pickPage(!!preset);
     $("guideEditorTitle").focus({ preventScroll: true });
     $("guideSettings").scrollTop = 0;
-    use(preset ? "source" : "output", preset);
+    use(preset || provided ? "source" : "output", preset);
   }
   $("makeGuide").onclick = () => open();
   $("guideSource").onclick = () => {
@@ -496,5 +497,5 @@ export function guideStudio({ get, download }) {
       $(id).replaceChildren();
     $("guideTitle").value = $("guideSummary").value = "";
   };
-  return { open };
+  return { open, fromTable: (table) => open(null, { table }) };
 }

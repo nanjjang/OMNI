@@ -20,6 +20,8 @@ export function studio({ button }) {
     b.onclick = () => $(b.dataset.close).close();
   function palette() {
     const ids = [
+      "pasteData",
+      "tryCards",
       "open",
       "showEntry",
       "extract",

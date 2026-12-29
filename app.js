@@ -1,3 +1,4 @@
+import { pasteStudio } from "./intake-ui.js";
 import { guideStudio } from "./guide-ui.js";
 import { guideSample } from "./guide-example.js";
 import { formMaker } from "./entry-builder.js";
@@ -706,12 +707,14 @@ $("raw").oninput = () => {
   row = 0;
   source();
 };
-$("name").oninput = () => {
+$("name").oninput = (event) => {
+  if (event) fresh = false;
   col().name = $("name").value;
   tabs();
   draw();
 };
-$("rule").oninput = () => {
+$("rule").oninput = (event) => {
+  if (event) fresh = false;
   col().template = $("rule").value;
   delete col().teaching;
   delete col().teachingFrom;
@@ -720,7 +723,8 @@ $("rule").oninput = () => {
   delete col().conflicts;
   sync();
 };
-$("example").oninput = () => {
+$("example").oninput = (event) => {
+  if (event) fresh = false;
   delete col().teaching;
   delete col().teachingFrom;
   const v = $("example").value;
@@ -825,6 +829,7 @@ function launchForm(route) {
   else location.hash = route;
 }
 const sampleLaunchers = {
+  paste: () => paster.demo(),
   guide: guideDemo,
   checkin: () => launchForm("checkin"),
   arrivals: () => launchForm("arrivals"),
@@ -1259,6 +1264,38 @@ const gridView = sheet({
   },
 });
 studio({ button });
+const paster = pasteStudio({
+  download,
+  guide: (table) => handbook.fromTable(table),
+  use({ raw, pattern }) {
+    if (
+      !fresh &&
+      $("raw").value &&
+      !confirm(
+        tr(
+          "Replace the current source and rules with this table?",
+          "현재 원본과 규칙을 이 표로 바꿀까요?",
+        ),
+      )
+    )
+      return false;
+    fresh = true;
+    input = pattern;
+    unlink();
+    $("raw").value = raw;
+    $("raw").oninput();
+    gridView.mode(false);
+    $("format").value = "tsv";
+    draw();
+    requestAnimationFrame(() => {
+      if (!document.querySelector("dialog[open]")) {
+        $("sheet").focus({ preventScroll: true });
+        document.querySelector(".source").scrollIntoView({ block: "start" });
+      }
+    });
+    return true;
+  },
+});
 if (!seed) offlineStudio({ original, download });
 gallery({
   currentTool,
