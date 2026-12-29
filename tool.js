@@ -6,9 +6,9 @@ const defaultName = () => tr("My OMNI tool", "내 OMNI 도구");
 export function toolName() {
   return $("toolTitle").value.trim() || defaultName();
 }
-export function encodedTitle() {
+export function encodedTitle(title = toolName()) {
   // A name supplied by the author must round-trip without becoming HTML.
-  return encodeURIComponent(toolName().toWellFormed?.() ?? toolName());
+  return encodeURIComponent(title.toWellFormed?.() ?? title);
 }
 export function mountTool({ seed, columns, source, onChange }) {
   if (!seed) return;

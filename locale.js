@@ -95,6 +95,16 @@ const labels = {
   Undo: "실행 취소",
   Redo: "다시 실행",
   Inspect: "검사",
+  "QR tool card": "도구 QR 카드",
+  "QR card": "QR 카드",
+  "Scan to open on the web, or drop the PNG into OMNI offline. Anyone who sees the card can read the rules.":
+    "스캔하면 웹에서 열리고 PNG를 OMNI에 넣으면 오프라인에서도 열 수 있어요. 카드를 보는 누구나 규칙을 읽을 수 있습니다.",
+  "Save PNG": "PNG 저장",
+  "Read a tool card": "도구 카드 읽기",
+  "Drop or paste a tool card": "도구 카드를 끌어놓거나 붙여넣으세요",
+  "Choose a card image": "카드 이미지 선택",
+  "PNG, JPEG or WebP": "PNG, JPEG 또는 WebP",
+  "Open in new tab": "새 탭에서 열기",
   "Different headers": "다른 열 이름",
   "Match columns": "열 연결",
   "Choose a source column for each field. This updates the rules and clears pinned examples. The table stays unchanged.":

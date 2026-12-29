@@ -1,3 +1,4 @@
+import { cardStudio } from "./card-ui.js";
 import { referencedFields } from "./headers.js";
 import { headerEditor } from "./match-ui.js";
 import { labelStudio } from "./label-ui.js";
@@ -639,12 +640,13 @@ function reviewShare() {
     : recipe();
 }
 $("includeLayout").onchange = reviewShare;
-wireLink(() => ({
+const currentTool = () => ({
   title: toolName(),
   format: $("format").value,
   recipe: encodeRecipe(rules(), input),
   layout: sharedLayout(),
-}));
+});
+wireLink(currentTool);
 $("pack").onclick = () => {
   $("layoutAttach").hidden = !printStudio.layout();
   $("includeLayout").checked = false;
@@ -659,35 +661,40 @@ $("nodeTool").onclick = () =>
     ),
     "omni-tool.mjs",
   );
-$("confirm").onclick = () =>
-  download(
-    original.replace(
-      /(<script type="application\/json" id="seed")[^>]*>[\s\S]*?(<\/script>)/,
-      (_, a, b) =>
-        a +
-        ' data-format="' +
-        $("format").value +
-        '" data-title="' +
-        encodedTitle() +
-        (sharedLayout()
-          ? '" data-layout="' +
-            encodeURIComponent(JSON.stringify(sharedLayout()))
-          : "") +
-        '">' +
-        recipe().replaceAll("<", "\\u003c") +
-        b,
-    ),
-    "omni-tool.html",
+function toolHTML({ title, recipe, format, layout }) {
+  return original.replace(
+    /(<script type="application\/json" id="seed")[^>]*>[\s\S]*?(<\/script>)/,
+    (_, a, b) =>
+      a +
+      ' data-format="' +
+      format +
+      '" data-title="' +
+      encodedTitle(title) +
+      (layout
+        ? '" data-layout="' + encodeURIComponent(JSON.stringify(layout))
+        : "") +
+      '">' +
+      JSON.stringify(recipe, null, 2).replaceAll("<", "\\u003c") +
+      b,
   );
+}
+$("confirm").onclick = () =>
+  download(toolHTML(currentTool()), "omni-tool.html");
+const cardMaker = cardStudio({ get: currentTool, build: toolHTML, download });
+const canReadCards = !globalThis.chrome?.runtime?.id;
 async function openFile(file, isRecipe = false) {
   if (!file) return;
   const run = ++fileRevision;
   try {
-    if (!isRecipe && file.type.startsWith("image/")) return showImage(file);
     if (file.size > 50_000_000)
       throw Error(
         tr("Choose a file below 50 MB.", "50MB 이하의 파일을 선택해 주세요."),
       );
+    if (!isRecipe && file.type.startsWith("image/")) {
+      if (canReadCards && /\.omni\.png$/i.test(file.name))
+        return cardMaker.open(file);
+      return showImage(file);
+    }
     if (!isRecipe && input && /\.xlsx$/i.test(file.name))
       throw Error(
         tr(
@@ -755,6 +762,7 @@ document.ondragover = (e) => {
 document.ondrop = (e) => {
   if (e.dataTransfer.files.length) {
     e.preventDefault();
+    if ($("cardReader").open) return cardMaker.open(e.dataTransfer.files[0]);
     if (document.querySelector("dialog[open]") && !$("batch").open) return;
     if (e.dataTransfer.files.length > 1 || $("batch").open)
       batchStart(Array.from(e.dataTransfer.files));
@@ -879,10 +887,12 @@ function invalidate() {
 function showImage(file) {
   if (!$("photo").open) $("photo").showModal();
   if (file) {
+    $("scanImage").hidden = !canReadCards;
     imageFile = file;
     $("fit").click();
   }
 }
+$("scanImage").onclick = () => cardMaker.open(imageFile);
 $("image").onclick = () => showImage();
 $("close").onclick = () => $("photo").close();
 $("pick").onchange = () => showImage($("pick").files[0]);
@@ -932,6 +942,11 @@ document.addEventListener("paste", (e) => {
   const image = Array.from(e.clipboardData.files).find((f) =>
     f.type.startsWith("image/"),
   );
+  if (image && $("cardReader").open) {
+    e.preventDefault();
+    return cardMaker.open(image);
+  }
+  if (document.querySelector("dialog[open]") && !$("photo").open) return;
   if (image && !e.clipboardData.getData("text/plain") && !$("share").open) {
     e.preventDefault();
     showImage(image);

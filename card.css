@@ -1,0 +1,187 @@
+#cardWriter {
+  width: min(474px, 94vw);
+  max-height: 94dvh;
+  padding: 18px 22px;
+}
+#cardReader {
+  width: min(490px, 94vw);
+}
+:is(#cardWriter, #cardReader) h2 + button {
+  margin-left: auto;
+}
+.cardDisplay {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--base);
+  border-radius: 14px;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+#toolCard {
+  display: block;
+  width: min(354px, 100%);
+  height: auto;
+  border-radius: 13px;
+  box-shadow: 0 3px 18px #1517391f;
+}
+#cardTitleText,
+#cardName {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+#cardWriter p {
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+#cardSave {
+  width: 100%;
+  min-height: 42px;
+}
+.cardPicker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  padding: 23px 14px;
+  border: 2px dashed var(--stroke);
+  border-radius: 15px;
+  text-align: center;
+  background: var(--soft);
+}
+.cardPicker:hover {
+  background: var(--tint);
+}
+.cardPicker .icon {
+  color: var(--accent);
+  width: 40px;
+  height: 40px;
+}
+.cardPicker b {
+  font-size: 0.96rem;
+}
+.cardPicker input {
+  display: block;
+  margin: 4px auto 0;
+  width: min(280px, 100%);
+  min-width: 0;
+  max-width: 100%;
+}
+.cardPicker input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.cardPicker:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.cardPicker .cardSelectLabel {
+  font-size: 0.84rem;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+  background: var(--paper);
+  color: var(--accent);
+  margin-top: 6px;
+}
+#cardDetails {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+#cardDetails details {
+  margin-block: 16px;
+}
+#cardDetails summary {
+  font-size: 0.84rem;
+  font-weight: 650;
+  cursor: pointer;
+  color: var(--muted);
+}
+#cardDetails .bar {
+  flex-wrap: wrap;
+}
+#cardDetails a {
+  flex: 1 1 auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 40px;
+}
+#cardRun {
+  background: var(--solid);
+  color: white;
+}
+#cardRun:hover {
+  background: #3730be;
+}
+#cardData {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#share {
+  width: min(630px, 95vw);
+  max-height: 94dvh;
+}
+#share form {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+}
+#shareLink {
+  margin: 0;
+}
+#showCard {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--stroke);
+}
+#showCard:hover {
+  border-color: var(--accent);
+}
+#review {
+  max-height: 22vh;
+}
+#scanImage {
+  margin-top: 8px;
+}
+@media (max-width: 615px) {
+  #share form {
+    grid-template-columns: 1fr 1fr;
+  }
+  #share form button {
+    min-width: 0;
+    padding: 8px;
+  }
+  #cardWriter {
+    padding: 12px 15px;
+  }
+  .cardDisplay {
+    padding: 10px;
+  }
+}
+@media (max-height: 740px) {
+  #cardWriter > * + * {
+    margin-top: 9px;
+  }
+  #cardWriter {
+    padding: 12px 16px;
+  }
+  #toolCard {
+    width: min(294px, 100%);
+  }
+  .cardDisplay {
+    padding: 10px;
+  }
+}
+@media (max-width: 365px) {
+  #share form button {
+    font-size: 0.735rem;
+    gap: 4px;
+    padding-inline: 4px;
+  }
+}

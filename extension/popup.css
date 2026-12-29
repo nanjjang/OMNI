@@ -33,6 +33,8 @@ header .nav nav {
 header .nav nav .icon {
   display: inline;
 }
+#readCard,
+#scanImage,
 #nodeTool,
 .jump,
 .intro,

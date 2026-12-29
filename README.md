@@ -86,6 +86,12 @@ Choose **Paste / edit** or drop a file. Select a row with the arrow keys. Search
 
 Use **Export mini app → Copy link**. The tool name, format and rules are stored in the URL fragment. Recipients can review the rule and try it with their own data. The app does not include a separate copy of your rows or pinned examples. Fixed text in rules and patterns still travels with the link. Treat the link as public, including when pasting into chat or saving browser history. For more than 32 output fields or 6,000 encoded characters, use the HTML download.
 
+### Send a tool as a QR card
+
+Choose **Export mini app → QR card → Save PNG**. Scan the image with a phone to open the public web app with your rule. The visible code carries the entire link, including the name, fixed text, field names and any included label layout. Anyone with the image can read it. Long recipes may require HTML instead.
+
+**Offline** · Drop a `.omni.png` file onto Studio. For a screenshot or renamed image, choose **Recipes → Read a tool card**. OMNI decodes the pixels on the device. Inspect the rules, then open the tool in a new tab or download a self-contained HTML file. Your current table stays in place. The reader does not follow web addresses. If a code is blurry, use the original image or crop to one QR code.
+
 ## From example to API
 
 **Inspect** checks every record. Filter duplicates, empty cells or formula-like text. Jump to a page, select a flag to see the source, or **Edit** a record and check the refreshed report. Matching results may be intentional. The JSON report includes field names, literal rules and record numbers. Review it before sharing.
@@ -187,5 +193,5 @@ For Excel and image verification, install Pillow and openpyxl, then run `node ve
 
 See [contribution notes](CONTRIBUTING.md) and [data handling](SECURITY.md). Contributions welcome. Include an example input, expected output and one case where your rule should decline to infer. Use synthetic data in reports.
 
-MIT © nanjjang and OMNI contributors. See NOTICE for Papa Parse, fflate, uqr, Lucide, Manrope and JetBrains Mono terms.
+MIT © nanjjang and OMNI contributors. See NOTICE for Papa Parse, fflate, uqr, jsQR, Lucide, Manrope and JetBrains Mono terms.
 

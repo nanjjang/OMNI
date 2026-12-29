@@ -640,7 +640,7 @@ fieldset {
   display: inline;
   width: auto;
 }
-canvas {
+#canvas {
   max-width: 100%;
   max-height: 34vh;
 }

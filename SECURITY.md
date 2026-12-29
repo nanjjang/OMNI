@@ -4,6 +4,7 @@ The browser app runs locally after loading. It does not upload source files or r
 
 - Use trusted workbooks and images. File limits reduce accidental overload but do not provide a secure sandbox for hostile files.
 - Shared links encode the tool name, format and recipe in the URL fragment. This is readable text. It can appear in history, clipboard managers and messages. Review the complete recipe before sharing.
+- A tool card has the public tool link in its visible QR code. The built-in reader accepts OMNI tool data, rebuilds a local HTML app with the embedded runtime, and does not visit the scanned address. Using another QR scanner can open the public website. Check the rules and any label header before sharing.
 - Review generated rules for personal information. Static pieces of examples can be included in exported HTML, Node modules and recipes. Reports may include file names, field names, rule literals or changed values.
 - Excel export uses string cells. CSV and TSV prefix potentially executable values with an apostrophe. Plain text is unguarded. Inspect outputs before pasting into spreadsheets.
 - HTML and JavaScript tools can run code. Only open tools you trust. Inspect release checksums and source before use. Windows builds are unsigned.
