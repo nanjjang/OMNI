@@ -16,6 +16,12 @@ export function noteEditor({ get, show }) {
     undo.disabled = true;
     $("intakeChanges").textContent = "";
   }
+  function commit(plan, next, r, c, message) {
+    if (plan !== get() || plan.source !== $("intakeRaw").value) return;
+    previous = { source: plan.source, kind: plan.kind, r, c };
+    undo.disabled = false;
+    show({ source: next.source, kind: next.kind, r, c }, message);
+  }
   function reset() {
     edit = null;
     field.value = "";
@@ -53,11 +59,12 @@ export function noteEditor({ get, show }) {
     const { r, c, location } = edit;
     try {
       const next = replaceCell(plan, r, c, field.value);
-      previous = { source: plan.source, kind: plan.kind, r, c };
-      undo.disabled = false;
       dialog.close();
-      show(
-        { source: next.source, kind: next.kind, r, c },
+      commit(
+        plan,
+        next,
+        r,
+        c,
         tr(
           "Edited line " + location.line + ".",
           "원문 " + location.line + "행을 수정했어요.",
@@ -106,5 +113,5 @@ export function noteEditor({ get, show }) {
     };
     return b;
   }
-  return { clear, button };
+  return { clear, button, commit };
 }

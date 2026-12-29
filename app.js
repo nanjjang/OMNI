@@ -830,6 +830,7 @@ function launchForm(route) {
 }
 const sampleLaunchers = {
   paste: () => paster.demo(),
+  roundtrip: () => paster.roundtrip(),
   guide: guideDemo,
   checkin: () => launchForm("checkin"),
   arrivals: () => launchForm("arrivals"),
@@ -900,6 +901,7 @@ function launchSample(id) {
   if (
     ![
       "paste",
+      "roundtrip",
       "messages",
       "gallery",
       "checkin",

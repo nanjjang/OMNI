@@ -50,6 +50,10 @@ function index(table, keys, side) {
   }
 }
 
+export function checkReviewKeys(table, ids) {
+  index(table, ids, "notes");
+}
+
 export function reviewSheet(table, ids, fields) {
   index(table, ids, "notes");
   const keys = [...ids, ...fields];
@@ -109,7 +113,8 @@ export function reviewChanges(plan, sheet, ids, base = null) {
     kept = 0,
     same = 0,
     blocked = 0;
-  const items = [];
+  const items = [],
+    retained = [];
   for (const [key, j] of incoming) {
     const row = source.get(key);
     const was = original?.get(key);
@@ -141,6 +146,16 @@ export function reviewChanges(plan, sheet, ids, base = null) {
       }
       // Only our copy moved. A returned unchanged cell must not revert it.
       if (base && value === previous) {
+        retained.push({
+          key,
+          row,
+          column,
+          name,
+          line: plan.lines[row][column] + 1,
+          before,
+          value,
+          previous,
+        });
         kept++;
         continue;
       }
@@ -166,6 +181,7 @@ export function reviewChanges(plan, sheet, ids, base = null) {
   return {
     plan,
     items,
+    retained,
     fields,
     ids: [...ids],
     conflicts,

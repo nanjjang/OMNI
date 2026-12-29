@@ -1,3 +1,4 @@
+import { sheetReview } from "./notes-review-ui.js";
 import { trackNotes } from "./intake-trace.js";
 import { noteEditor } from "./intake-edit.js";
 import { byId as $, el } from "./entry-fields.js";
@@ -126,6 +127,11 @@ export function pasteStudio({ use, guide, download }) {
         raw.clientHeight * 0.4;
     },
   });
+  const exchange = sheetReview({
+    get: () => plan,
+    download,
+    commit: notes.commit,
+  });
   const overflow = () => {
     const gap = grid.scrollWidth - grid.clientWidth;
     $("intakeShift").hidden = gap < 2;
@@ -156,6 +162,11 @@ export function pasteStudio({ use, guide, download }) {
     const head = table.createTHead().insertRow();
     const canEdit = !!plan.lines;
     $("intakeEditTip").hidden = !canEdit;
+    $("reviewNotes").hidden = !canEdit || keys.length < 2;
+    $("reviewNotes").querySelector("span").textContent = tr(
+      "Review Excel edits",
+      "엑셀 수정 반영",
+    );
     dialog.querySelector(".noteActions").hidden = !canEdit;
     const draw = (line, values, tag, row) => {
       for (const [column, item] of values.entries()) {
@@ -388,5 +399,11 @@ export function pasteStudio({ use, guide, download }) {
     e.preventDefault();
     open(text);
   });
-  return { demo: () => open(samples().cards[2], true) };
+  return {
+    demo: () => open(samples().cards[2], true),
+    roundtrip: () => {
+      open(samples().cards[2], true);
+      return exchange.open(true);
+    },
+  };
 }

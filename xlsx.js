@@ -184,13 +184,24 @@ export async function openBook(file) {
     .filter(Boolean);
   if (!sheets.length) bad("No visible worksheet.");
   return { names: sheets.map((s) => s.name), select };
-  function select(name) {
+  function select(name, { review = false } = {}) {
     const sheet =
       name == null || name === ""
         ? sheets[0]
         : sheets.find((s) => s.name === name);
     if (!sheet) bad("Visible worksheet not found: " + name);
     const doc = xml(sheet.path);
+    if (review) {
+      const hidden = (node) =>
+        ["true", "1"].includes(node.getAttribute("hidden"));
+      if (
+        allSheets.length !== 1 ||
+        tags(doc, "mergeCell").length ||
+        tags(doc, "row").some(hidden) ||
+        tags(doc, "col").some(hidden)
+      )
+        bad("Use one sheet without merged cells or hidden data.");
+    }
     const style = entries["xl/styles.xml"] ? xml("xl/styles.xml") : null;
     const formats = new Map();
     let padded = 0;
@@ -228,6 +239,12 @@ export async function openBook(file) {
           if (tags(c, "f").length)
             bad("Formula detected. Paste values only to avoid stale results.");
           if (type === "e") bad("Worksheet contains an error cell.");
+          if (review && v && !["inlineStr", "s", "str"].includes(type))
+            bad(
+              "Expected text at " + (c.getAttribute("r") || address(i)) + ".",
+            );
+          if (type === "s" && !/^[0-9]+$/.test(v ?? ""))
+            bad("Invalid string index");
           if (i in line) bad("Duplicate cell address.");
           line[i] =
             type === "inlineStr"
@@ -252,6 +269,10 @@ export async function openBook(file) {
       .filter((line) => line.length);
     if (width * rows.length > 500000)
       bad("Use a smaller worksheet (500,000 cells max).");
+    const cells = rows.map((r) =>
+      Array.from({ length: width }, (_, i) => r[i] ?? ""),
+    );
+    if (review) return cells;
     return {
       name: sheet.name,
       padded,
@@ -265,10 +286,7 @@ export async function openBook(file) {
         hidden: allSheets.length - sheets.length,
       },
       count: sheets.length,
-      csv: Papa.unparse(
-        rows.map((r) => Array.from({ length: width }, (_, i) => r[i] ?? "")),
-        { quotes: true, newline: "\n" },
-      ),
+      csv: Papa.unparse(cells, { quotes: true, newline: "\n" }),
     };
   }
 }

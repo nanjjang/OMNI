@@ -38,7 +38,10 @@ writeFileSync(
   "dist/index.html",
   decorate(
     text("index.html")
-      .replace("<!--INTAKE-->", () => text("intake.html"))
+      .replace(
+        "<!--INTAKE-->",
+        () => text("intake.html") + text("notes-review.html"),
+      )
       .replace("<!--GUIDE-->", () => text("guide.html"))
       .replace("<!--DOOR-->", () => text("door.html"))
       .replace("<!--PASS-->", () => text("pass.html"))
@@ -74,7 +77,8 @@ writeFileSync(
         text("door.css") +
         text("guide.css") +
         text("live-map.css") +
-        text("intake.css"),
+        text("intake.css") +
+        text("notes-review.css"),
     )
     .replace(
       "/*APP*/",
