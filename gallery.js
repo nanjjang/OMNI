@@ -66,6 +66,13 @@ const recipes = [
 
 const starters = [
   [
+    "paste",
+    "Edit notes as a table",
+    "메모를 표에서 편집",
+    "Fix one room in a list of workshop notes.",
+    "여러 수업 메모에서 한 곳만 바꿔요.",
+  ],
+  [
     "trace",
     "Edit the result",
     "결과 직접 편집",

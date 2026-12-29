@@ -1,5 +1,6 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Edit notes as a table": "메모를 표에서 편집",
   "Find in text": "원문에서 찾기",
   "Next fields": "다음 열",
   "Previous fields": "이전 열",

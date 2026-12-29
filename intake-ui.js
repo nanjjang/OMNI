@@ -25,8 +25,8 @@ function samples() {
       tr("Workshop notes", "워크숍 메모"),
       tr("The same labels in a different order", "순서가 다른 메모를 한 표로"),
       tr(
-        "Time: 09:00\nSession: Sketching with light\nRoom: East studio\nCode: 0042\n\nRoom: Lab 2\nCode: 0058\nTime: 09:45\nSession: A tiny weather station\n\nTime: 14:10\nRoom: Listening room\nSession: Recording rain\nCode: 0136",
-        "시각: 09:00\n수업: 빛으로 그리는 스케치\n장소: 동쪽 작업실\n번호: 0042\n\n장소: 실험실 2\n번호: 0058\n시각: 09:45\n수업: 손바닥 기상 관측소\n\n시각: 14:10\n장소: 소리방\n수업: 빗소리 채집\n번호: 0136",
+        "Time: 09:00\nSession: Sketching with light\nRoom: East studio\nCode: 0042\n\nRoom: East studio\nCode: 0058\nTime: 09:45\nSession: A tiny weather station\n\nTime: 14:10\nRoom: Listening room\nSession: Recording rain\nCode: 0136",
+        "시각: 09:00\n수업: 빛으로 그리는 스케치\n장소: 동쪽 작업실\n번호: 0042\n\n장소: 동쪽 작업실\n번호: 0058\n시각: 09:45\n수업: 손바닥 기상 관측소\n\n시각: 14:10\n장소: 소리방\n수업: 빗소리 채집\n번호: 0136",
       ),
     ],
     grid: [

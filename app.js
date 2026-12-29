@@ -898,7 +898,14 @@ function checkDemo() {
 }
 function launchSample(id) {
   if (
-    !["messages", "gallery", "checkin", "arrivals", "twodesks"].includes(id) &&
+    ![
+      "paste",
+      "messages",
+      "gallery",
+      "checkin",
+      "arrivals",
+      "twodesks",
+    ].includes(id) &&
     !fresh &&
     $("raw").value &&
     !confirm(
