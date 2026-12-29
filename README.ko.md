@@ -12,7 +12,7 @@
 
 [![원하는 결과와 원본에서 가져올 숫자를 나란히 비교하는 화면](docs/teach.png)](https://nanjjang.github.io/OMNI/#teach)
 
-[예시로 규칙 찾기](https://nanjjang.github.io/OMNI/#teach) · [한국어 모바일 화면](docs/teach-ko.png) · [빈칸이 있는 CSV](examples/labels.csv)
+[예시로 규칙 찾기](https://nanjjang.github.io/OMNI/#teach) · [24초 한국어 영상](https://github.com/nanjjang/OMNI/releases/download/v0.15.0/OMNI-Teach-ko.mp4) · [한국어 모바일 화면](docs/teach-ko.png) · [빈칸이 있는 CSV](examples/labels.csv)
 
 처음 두 상품의 라벨을 `#0042 · 서울`, `#10527 · 부산`으로 만들고 싶다고 해 볼게요. 상품코드의 숫자를 전부 써도, 앞에서 두 번째 부분만 꺼내도 같은 답이 나옵니다. 이때 OMNI가 결과가 달라지는 행을 찾습니다.
 

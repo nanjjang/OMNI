@@ -41,3 +41,7 @@ A change is ready when the affected real workflow works, including an input that
 ## Record the print demo
 
 After the label check, run `node demo-print.js --proof` to inspect representative frames before a full render. Add `--ko` for the Korean cut. With ffmpeg installed, omit `--proof` to encode a silent 26-second product walkthrough at 1280 × 1280. The stage uses real screenshots and output sheets from the offline app. The two published videos add the same original instrumental generated for OMNI with Sound. Audio is not part of the application or required for the build.
+
+## Record the rule-finding walkthrough
+
+After a build, run `node demo-teach.js --proof` for the English storyboard or add `--ko` for Korean. Remove `--proof` to render the silent video with FFmpeg and Chromium. The script derives the opening choices from the app, downloads a working HTML tool and runs it offline on a second table before recording. Release edits include original music.

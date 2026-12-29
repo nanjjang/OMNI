@@ -12,7 +12,7 @@
 
 [![OMNI highlights which digits produced each candidate label](docs/teach.png)](https://nanjjang.github.io/OMNI/#teach)
 
-[Try it in Studio](https://nanjjang.github.io/OMNI/#teach) · [Partly filled CSV](examples/labels.csv) · [See the fill preview](docs/fill.png)
+[Try it in Studio](https://nanjjang.github.io/OMNI/#teach) · [Watch the 24-second demo](https://github.com/nanjjang/OMNI/releases/download/v0.15.0/OMNI-Teach-en.mp4) · [Partly filled CSV](examples/labels.csv) · [See the fill preview](docs/fill.png)
 
 You want **#0042 · SEOUL** and **#10527 · TOKYO**. Both examples fit “all digits”, “first number”, and counting parts from either end of the SKU. The difference matters on two other rows.
 
