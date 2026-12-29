@@ -20,6 +20,7 @@ The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit w
 
 | Start with | Try it in Studio |
 | --- | --- |
+| Visitors arrive one at a time | [Issue a mobile QR pass and save the list](https://nanjjang.github.io/OMNI/#checkin) · [Blank offline form](https://github.com/nanjjang/OMNI/releases/download/v0.20.0/Event-Check-In.html) |
 | Two different rules fit your examples | [Find the row that tells them apart](https://nanjjang.github.io/OMNI/#teach) |
 | A time looks wrong on an order | [Trace the value to its exact row on another sheet](https://nanjjang.github.io/OMNI/#origin) · [23s video](https://github.com/nanjjang/OMNI/releases/download/v0.19.0/OMNI-Origin-en.mp4) |
 | Orders and a pickup directory in separate sheets | [Bring over the time and location](https://nanjjang.github.io/OMNI/#pickup) |

@@ -13,6 +13,7 @@ Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/inde
 | Add a table or image conversion | graph.js, batch.js, xlsx.js, image.js |
 | Review and reconcile files | compare.js, compare-ui.js |
 | Extract repeated text and export reusable tools | extract.js, extract-ui.js, recipe.js, tool.js |
+| Build an offline form or issue a mobile pass | entry-model.js, entry-builder.js, entry-fields.js, entry-store.js, entry-ui.js, pass.js |
 | Print labels and hand off layouts | label-layout.js, label-ui.js, label-paper.js, label-sheet.css, share.js |
 | Change the workspace | index.html, style.css, app.js, grid.js, preview.js, locale.js |
 | Run rules in another application | runtime.js, standalone.js, service.js |
@@ -30,6 +31,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - Run `node verify-extract.js` for a full round trip from sample lines through browser, saved recipe, offline tool, CLI and ZIP conversion.
 - Run `node verify-encoding.js` for a mixed-encoding batch, two versions of a Korean CSV, a corrupt byte past the preview and the exported Node and HTML tools. Pass firefox or webkit to verify another engine.
 - Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.
+- With Pillow, openpyxl and zxing-cpp installed, run `node verify-entry.js` to issue, edit and remove passes, resume an Excel list, scan the rendered pass after recompression and verify private drafts stay out of both export formats. Run `node demo-entry.js` to produce both sample forms and replay them offline from their QR cards.
 - Run `node verify-results.js` to trace a label to its original characters and reference row, change the rule and undo it, then search a wide table and catch a failed lookup beyond the preview.
 - Run `node verify-lookup.js` with openpyxl to compare all pickup labels against the original sheets, check two-key repairs and unmatched exports, and replay separate, private inputs in HTML, a link and a Node tool.
 - Run `node verify-workbook.js` with openpyxl and Pillow. It imports a two-sheet workbook, fills blank labels, appends a separate sheet and checks formatting, untouched ZIP members, original cell addresses and hidden-sheet handling. Pass a base URL and optionally firefox or webkit to repeat the round trip.

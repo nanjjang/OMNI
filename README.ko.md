@@ -20,6 +20,7 @@
 
 | 상황 | 바로 실행하기 |
 | --- | --- |
+| 행사장에서 바로 접수하고 싶어요 | [모바일 QR 패스 발급과 명단 저장](https://nanjjang.github.io/OMNI/#checkin) · [빈 양식 HTML](https://github.com/nanjjang/OMNI/releases/download/v0.20.0/Event-Check-In-ko.html) |
 | 예시에 맞는 규칙이 여러 개예요 | [답이 갈리는 행 찾기](https://nanjjang.github.io/OMNI/#teach) |
 | 수령 시간이 어디서 왔는지 궁금해요 | [주문 10행에서 수령표 1행까지 따라가기](https://nanjjang.github.io/OMNI/#origin) · [23초 한국어 영상](https://github.com/nanjjang/OMNI/releases/download/v0.19.0/OMNI-Origin-ko.mp4) |
 | 주문과 수령 시간이 서로 다른 시트에 있어요 | [창구별 수령 시간과 장소 가져오기](https://nanjjang.github.io/OMNI/#pickup) |

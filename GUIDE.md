@@ -2,6 +2,36 @@
 
 [Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
 
+## Hand out a form and keep the list
+
+[Open event check-in](https://nanjjang.github.io/OMNI/#checkin) · [Self-contained HTML](https://github.com/nanjjang/OMNI/releases/download/v0.20.0/Event-Check-In.html) · [QR tool card](https://github.com/nanjjang/OMNI/releases/download/v0.20.0/Event-Check-In.omni.png)
+
+Type **Maya Chen**, choose **Design** and press **Add to list**. The first entry gets **A-001**. Click **Show pass** to open the large QR code and save a PNG. Keep typing to add the next person. The number on the new form advances while the previous badge remains visible until you start a new entry.
+
+[![Register a visitor and see their badge before adding it to the list](docs/checkin.png)](https://nanjjang.github.io/OMNI/#checkin)
+
+### Choose what to send
+
+| Recipient | Send | Contents |
+| --- | --- | --- |
+| Another desk | **Share form** and then HTML, a link or a QR card | A blank tool with the name, rules, field settings and optional layout. The link loads Studio on first use. |
+| One guest | Click the guest’s number and select **Save PNG** | A [mobile pass](docs/pass-phone.png) with printed text and the QR value. Here the code contains only the number. Anyone can copy it. |
+| The print shop | **Labels → Save HTML** | The selected labels with their values and QR codes. Print at actual size. |
+| The next shift | **Save inputs** | An Excel file containing the entered values and numbers. On a fresh copy of the same tool choose **Open inputs** to resume. |
+| A reporting tool | **CSV** or the format selected in table view | The transformed results for the entire list. A search only filters the screen. |
+
+People at two desks should use separate prefixes, for example **A-001** and **B-001**. Each list lives in one browser tab. There is no server collection, cross-device sync or automatic recovery. Editing keeps the code. Removing a row does not free its number in this tab. A reopened workbook can only tell you the highest number still present. A QR code is readable text and cannot prove a person’s identity.
+
+### Build a form from an existing rule
+
+1. Start with [the label editor](https://nanjjang.github.io/OMNI/#trace) and choose **Cancel** to keep the working rule. Select **Export mini app → Entry form → Set up fields**.
+2. The form asks for the source columns the rule uses. Change their order, leave a short text box, use a multiline note or enter one choice per line. Use **Auto number** for a prefix ending in 1–12 digits. At least one field needs manual input.
+3. Enter test values in **Try the form**. A rule that splits a product code needs all its parts. The preview uses the same rule as the exported app. Click **Use these fields**. These settings apply to the copy you share. Test entries are discarded.
+4. Review literal text, choice lists, numbers, headers and label settings before sharing. The recipient can read them. Attach a print layout to see a live badge. A layout with **QR content** also enables **Mobile pass** in Print studio.
+5. Open the downloaded HTML without a network connection. The inputs start empty. **Table view** opens the same data in the editor. Return with **Entry form**. Extra columns, duplicate serials, fields that cannot be represented and attached workbooks stay in table view so that a form edit cannot erase them.
+
+Use one unlinked table with 1–24 referenced fields. Each list accepts up to 10,000 entries, 8,192 characters per field and four million characters of quoted CSV. Lists support up to 40 distinct choices per field. **Open inputs** reads a single visible worksheet with the expected headers and compatible values. Save the original workbook separately. Existing file and Excel size limits apply. Recipes and Node exports transform tables. HTML, browser links and tool cards can carry the form itself.
+
 ## Where did that extra digit come from?
 
 The code `A2-03064-INK` should print as **#03064 · LIMA**. Extracting every digit also picks up the 2 in A2. Six other labels look right with either rule.
