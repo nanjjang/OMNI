@@ -57,7 +57,7 @@ internal static class Lens
     }
 
     // Group words by baseline, then merge overlapping horizontal spans across rows.
-    internal static string Arrange(List<Word> words, double gap, bool table, Dictionary<(int, int), List<Word>>? locations = null)
+    internal static string Arrange(List<Word> words, double gap, bool table, Dictionary<(int, int), List<Word>>? locations = null, IReadOnlyList<double>? guides = null)
     {
         if (words.Count == 0) return "";
         double height = words.Select(w => w.H).Order().ElementAt(words.Count / 2);
@@ -75,12 +75,17 @@ internal static class Lens
             if (word.X > edge + height * gap) starts.Add(word.X);
             edge = Math.Max(edge, word.X + word.W);
         }
+        // Manually placed boundaries can restore empty columns, even when
+        // the OCR engine never returned a word anywhere in the column.
+        bool manual = table && guides is { Count: > 0 };
+        int columnCount = !table ? 1 : manual ? guides!.Count + 1 : starts.Count;
+        if (columnCount > 128 || lines.Count * columnCount > 100000) throw new InvalidOperationException("Too many cells. Increase Gap or use a smaller crop.");
         return string.Join(Environment.NewLine, lines.Select((line, lineIndex) =>
         {
-            string[] cells = new string[table ? starts.Count : 1];
+            string[] cells = new string[columnCount];
             foreach (var word in line.OrderBy(w => w.X))
             {
-                int index = table ? starts.FindLastIndex(x => x <= word.X) : 0;
+                int index = manual ? guides!.Count(x => x <= word.X + word.W / 2) : table ? starts.FindLastIndex(x => x <= word.X) : 0;
                 if (locations != null) { var key = (lineIndex, index); if (!locations.ContainsKey(key)) locations[key] = []; locations[key].Add(word); }
                 cells[index] = string.IsNullOrEmpty(cells[index]) ? word.Text : cells[index] + " " + word.Text;
             }
@@ -115,6 +120,38 @@ internal class Window : Form
     static readonly Color Ink = Color.FromArgb(24, 32, 58), Accent = Color.FromArgb(74, 68, 222), Tint = Color.FromArgb(236, 238, 255);
     readonly Label heading = new() { AutoSize = true, Font = new Font("Segoe UI", 19, FontStyle.Bold), Text = "OMNI   /   Lens", ForeColor = Ink, Margin = new Padding(2, 0, 4, 12) };
     readonly Label summary = new() { AutoSize = true, Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Accent, Margin = new Padding(2, 12, 0, 8), Text = "RECOGNIZED CELLS" };
+    readonly List<double> guides = [];
+    static string L(string en, string ko) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ko" ? ko : en;
+    bool dirty, reverting;
+    bool CanReset()
+    {
+        cells.EndEdit();
+        return !dirty || MessageBox.Show(this, L("Discard your cell edits?", "수정한 셀을 지울까요?"), "OMNI Lens", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+    }
+    (float scale, float x, float y) ImageBounds(Image image)
+    {
+        float scale = Math.Min((float)preview.Width / image.Width, (float)preview.Height / image.Height);
+        return (scale, (preview.Width - scale * image.Width) / 2, (preview.Height - scale * image.Height) / 2);
+    }
+    void PlaceGuide(object? sender, MouseEventArgs e)
+    {
+        if (busy || !table.Checked || preview.Image is not Image image || words.Count == 0) return;
+        var (scale, x, y) = ImageBounds(image);
+        if (scale <= 0 || e.Y < y || e.Y > y + image.Height * scale) return;
+        double position = (e.X - x) / scale;
+        if (position < 1 || position >= image.Width - 1) return;
+        if (e.Button == MouseButtons.Right) { ResetGuides(); return; }
+        int nearby = guides.FindIndex(v => Math.Abs(v - position) * scale < 7);
+        if (e.Button != MouseButtons.Left || (nearby < 0 && guides.Count >= 127) || !CanReset()) return;
+        if (nearby >= 0) guides.RemoveAt(nearby);
+        else { guides.Add(position); guides.Sort(); }
+        Arrange();
+    }
+    void ResetGuides()
+    {
+        if (guides.Count == 0 || !CanReset()) return;
+        guides.Clear(); Arrange();
+    }
     void ConfigureGrid()
     {
         cells.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle { BackColor = Tint, ForeColor = Ink, Font = new Font("Segoe UI", 10, FontStyle.Bold), Padding = new Padding(10, 0, 0, 0) };
@@ -123,16 +160,29 @@ internal class Window : Form
         cells.RowTemplate.Height = 38;
         cells.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 255);
         cells.CurrentCellChanged += (_, _) => preview.Invalidate();
+        cells.CellEndEdit += (_, _) => dirty = true;
+        preview.MouseClick += PlaceGuide;
+        preview.Cursor = Cursors.Cross;
         preview.Paint += (_, e) =>
         {
             if (preview.Image is not Image image)
             {
-                TextRenderer.DrawText(e.Graphics, "Drop an image here   /   Ctrl + Alt + O", heading.Font, preview.ClientRectangle, Accent, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                TextRenderer.DrawText(e.Graphics, L("Drop an image here   /   Ctrl + Alt + O","이미지 끌어놓기   /   Ctrl + Alt + O"), heading.Font, preview.ClientRectangle, Accent, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                 return;
             }
+            var (scale, x, y) = ImageBounds(image);
+            if (table.Checked && guides.Count > 0)
+            {
+                using var rule = new Pen(Color.FromArgb(0, 151, 135), 2) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash };
+                using var handle = new SolidBrush(Color.FromArgb(0, 151, 135));
+                foreach (double point in guides)
+                {
+                    float left = x + (float)point * scale;
+                    e.Graphics.DrawLine(rule, left, y, left, y + image.Height * scale);
+                    e.Graphics.FillEllipse(handle, left - 4, y, 8, 8);
+                }
+            }
             if (cells.CurrentCell is not DataGridViewCell cell || !locations.TryGetValue((cell.RowIndex, cell.ColumnIndex), out var region)) return;
-            float scale = Math.Min((float)preview.Width / image.Width, (float)preview.Height / image.Height);
-            float x = (preview.Width - scale * image.Width) / 2, y = (preview.Height - scale * image.Height) / 2;
             using var border = new Pen(Accent, 2);
             using var fill = new SolidBrush(Color.FromArgb(32, Accent));
             foreach (var word in region)
@@ -158,12 +208,12 @@ internal class Window : Form
     {
         var data = ToTsv();
         using var dialog = new SaveFileDialog() { Filter = "Tab-separated text|*.tsv", FileName = "omni-table.tsv" };
-        if (dialog.ShowDialog() == DialogResult.OK) { File.WriteAllText(dialog.FileName, data, new System.Text.UTF8Encoding(true)); status.Text = "Saved " + Path.GetFileName(dialog.FileName); }
+        if (dialog.ShowDialog() == DialogResult.OK) { File.WriteAllText(dialog.FileName, data, new System.Text.UTF8Encoding(true)); dirty=false; status.Text = L("Saved ", "저장 완료 ") + Path.GetFileName(dialog.FileName); }
     }
-    internal void PreviewLayout(Bitmap image, List<Word> recognized, string file)
+    internal void PreviewLayout(Bitmap image, List<Word> recognized, string file, double[] cuts)
     {
         preview.Image = new Bitmap(image);
-        words = recognized; Arrange();
+        guides.AddRange(cuts); words = recognized; Arrange();
         void Prepare(Control element) { _ = element.Handle; element.PerformLayout(); foreach (Control child in element.Controls) Prepare(child); }
         Prepare(this); if (cells.Rows.Count > 1 && cells.ColumnCount > 1) cells.CurrentCell = cells[1, 1];
         using var screen = new Bitmap(Width, Height);
@@ -180,8 +230,9 @@ internal class Window : Form
     bool busy;
     public Window()
     {
-        Text = "OMNI Lens   /   Screenshot to table"; Width = 1120; Height = 820; MinimumSize = new Size(680, 520);
-        Font = new Font("Segoe UI", 11); Padding = new Padding(24); BackColor = Color.FromArgb(244, 246, 251); ForeColor = Ink; ConfigureGrid(); toolbar.Padding = new Padding(0, 0, 0, 12); status.Margin = new Padding(2, 12, 0, 0); lang.AccessibleName = "OCR language"; gap.AccessibleName = "Column separation";
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text = L("OMNI Lens   /   Screenshot to table", "OMNI Lens   /   화면에서 표 추출"); Width = 1120; Height = 820; MinimumSize = new Size(680, 520);
+        Font = new Font(L("Segoe UI","Malgun Gothic"), 10); Padding = new Padding(24); BackColor = Color.FromArgb(244, 246, 251); ForeColor = Ink; ConfigureGrid(); toolbar.Padding = new Padding(0, 0, 0, 12); status.Margin = new Padding(2, 12, 0, 0); lang.AccessibleName = "OCR language"; gap.AccessibleName = "Column separation";
         var layout = new TableLayoutPanel() { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -191,22 +242,49 @@ internal class Window : Form
         Controls.Add(layout); layout.Controls.Add(heading); layout.Controls.Add(toolbar); layout.Controls.Add(preview); layout.Controls.Add(summary); layout.Controls.Add(cells); layout.Controls.Add(status);
         foreach (var language in OcrEngine.AvailableRecognizerLanguages) lang.Items.Add(language.LanguageTag);
         if (lang.Items.Count > 0) lang.SelectedIndex = 0;
-        Add("Open image", () => { using var dialog = new OpenFileDialog() { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp" }; if (dialog.ShowDialog() == DialogResult.OK) Open(dialog.FileName); });
-        Add("Paste screenshot", Paste);
-        toolbar.Controls.Add(lang); toolbar.Controls.Add(table);
-        toolbar.Controls.Add(new Label() { Text = "Gap", AutoSize = true }); toolbar.Controls.Add(gap);
-        Add("Save TSV", SaveTsv); Add("Copy", Copy);
-        Add("Copy + OMNI", () =>
+        table.Text=L("Table","표");
+        Add(L("Open image","이미지 열기"), () => { using var dialog = new OpenFileDialog() { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp" }; if (dialog.ShowDialog() == DialogResult.OK) Open(dialog.FileName); });
+        Add(L("Paste screenshot","캡처 붙여넣기"), Paste);
+        if (lang.Items.Count == 1)
+            toolbar.Controls.Add(new Label { Text = L("OCR · ", "인식 · ") + lang.SelectedItem, AutoSize = true, ForeColor = Accent, Margin = new Padding(8, 11, 6, 0) });
+        else toolbar.Controls.Add(lang);
+        table.Margin = new Padding(7, 9, 4, 0);
+        gap.Margin = new Padding(2, 8, 7, 0);
+        toolbar.Controls.Add(table);
+        toolbar.Controls.Add(new Label() { Text = L("Gap","간격"), Margin=new Padding(4,11,4,0), AutoSize = true }); toolbar.Controls.Add(gap);
+        Add(L("Auto columns","자동 열"), ResetGuides);
+        Add(L("Save TSV","TSV 저장"), SaveTsv); Add(L("Copy","복사"), Copy);
+        Add(L("Copy + OMNI","복사 + OMNI"), () =>
         {
             var file = Path.Combine(AppContext.BaseDirectory, "omni.html");
             if (!File.Exists(file)) throw new FileNotFoundException("Keep omni.html next to OMNI-Lens.exe.");
             Copy(); Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
         });
-        lang.SelectedIndexChanged += async (_, _) => { if (preview.Image is Bitmap b) await Recognize(new Bitmap(b)); };
-        table.CheckedChanged += (_, _) => Arrange(); gap.ValueChanged += (_, _) => Arrange();
+        int lastLanguage=lang.SelectedIndex;
+        decimal lastGap=gap.Value;
+        lang.SelectedIndexChanged += async (_, _) =>
+        {
+            if (reverting) return;
+            if(!CanReset()){reverting=true;lang.SelectedIndex=lastLanguage;reverting=false;return;}
+            lastLanguage=lang.SelectedIndex;
+            if (preview.Image is Bitmap b) await Recognize(new Bitmap(b),true);
+        };
+        table.CheckedChanged += (_, _) =>
+        {
+           if(reverting)return;
+           if(!CanReset()){reverting=true;table.Checked=!table.Checked;reverting=false;return;}
+           Arrange();
+        };
+        gap.ValueChanged += (_, _) =>
+        {
+           if(reverting)return;
+           if(!CanReset()){reverting=true;gap.Value=lastGap;reverting=false;return;}
+           lastGap=gap.Value; Arrange();
+        };
+        FormClosing += (_, e) => { if (e.CloseReason == CloseReason.UserClosing && !CanReset()) e.Cancel = true; };
         AllowDrop = true; DragEnter += (_, e) => { if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true) e.Effect = DragDropEffects.Copy; };
         DragDrop += (_, e) => { if (e.Data?.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0) Open(files[0]); };
-        Shown += (_, _) => status.Text = RegisterHotKey(Handle, 1, 0x4003, 0x4F) ? "Ctrl + Alt + O reads a copied screenshot while Lens is open. Review OCR before copying." : "Hotkey unavailable. Use Paste screenshot.";
+        Shown += (_, _) => status.Text = RegisterHotKey(Handle, 1, 0x4003, 0x4F) ? L("Ctrl + Alt + O reads a copied screenshot while Lens is open. Review OCR before copying.", "Ctrl + Alt + O로 복사한 캡처를 읽습니다. 복사 전 인식 결과를 확인하세요.") : L("Hotkey unavailable. Use Paste screenshot.","단축키를 사용할 수 없습니다. 캡처 붙여넣기를 이용하세요.");
         FormClosed += (_, _) => { UnregisterHotKey(Handle, 1); preview.Image?.Dispose(); };
     }
     protected override void WndProc(ref Message m)
@@ -216,14 +294,14 @@ internal class Window : Form
     }
     void Add(string name, Action run)
     {
-        Button b = new() { Text = name, AutoSize = true, BackColor = name == "Copy + OMNI" ? Accent : Color.White, ForeColor = name == "Copy + OMNI" ? Color.White : Ink, Padding = new Padding(6, 3, 6, 3), FlatStyle = FlatStyle.Flat };
+        Button b = new() { Text = name, AutoSize = true, BackColor = name == L("Copy + OMNI","복사 + OMNI") ? Accent : Color.White, ForeColor = name == L("Copy + OMNI","복사 + OMNI") ? Color.White : Ink, Padding = new Padding(6, 3, 6, 3), FlatStyle = FlatStyle.Flat };
         b.FlatAppearance.BorderSize = 0; b.Click += (_, _) => { try { run(); } catch (Exception e) { status.Text = e.Message; } };
         toolbar.Controls.Add(b);
     }
     void Copy()
     {
-        Clipboard.SetText(ToTsv());
-        status.Text = "Copied. Paste into a spreadsheet or OMNI Source. Formula prefixes escaped.";
+        Clipboard.SetText(ToTsv());dirty=false;
+        status.Text = L("Copied. Paste into a spreadsheet or OMNI Source. Formula prefixes escaped.","복사했습니다. 스프레드시트나 OMNI 원본에 붙여넣으세요. 수식 접두사를 처리했습니다.");
     }
     void Open(string path)
     {
@@ -231,17 +309,18 @@ internal class Window : Form
     }
     void Paste()
     {
-        try { using var image = Clipboard.GetImage(); if (image == null) { status.Text = "Copy an image first."; return; } _ = Recognize(new Bitmap(image)); } catch (Exception e) { status.Text = e.Message; }
+        try { using var image = Clipboard.GetImage(); if (image == null) { status.Text = L("Copy an image first.","이미지를 먼저 복사하세요."); return; } _ = Recognize(new Bitmap(image)); } catch (Exception e) { status.Text = e.Message; }
     }
-    async Task Recognize(Bitmap image)
+    async Task Recognize(Bitmap image,bool changingLanguage=false)
     {
-        if (busy) { image.Dispose(); return; }
+        if (busy || (!changingLanguage && !CanReset())) { image.Dispose(); return; }
+        dirty=false; if(!changingLanguage)guides.Clear();
         busy = true; toolbar.Enabled = false; words.Clear(); cells.Columns.Clear(); locations.Clear();
-        preview.Image?.Dispose(); preview.Image = image; status.Text = "Reading locally…";
+        preview.Image?.Dispose(); preview.Image = image; status.Text = L("Reading locally…","이 기기에서 인식 중…");
         try
         {
-            if (lang.SelectedItem is not string language) throw new InvalidOperationException("Install an OCR language pack in Windows Settings.");
-            if (Math.Max(image.Width, image.Height) > OcrEngine.MaxImageDimension) throw new InvalidOperationException("Crop the image to " + OcrEngine.MaxImageDimension + " pixels per side.");
+            if (lang.SelectedItem is not string language) throw new InvalidOperationException(L("Install an OCR language pack in Windows Settings.","Windows 설정에서 OCR 언어 팩을 설치하세요."));
+            if (Math.Max(image.Width, image.Height) > OcrEngine.MaxImageDimension) throw new InvalidOperationException(L("Crop the image to " + OcrEngine.MaxImageDimension + " pixels per side.","이미지 한 변을 "+OcrEngine.MaxImageDimension+"픽셀 이하로 잘라 주세요."));
             words = await Lens.Read(image, language);
             if (!IsDisposed) Arrange();
         }
@@ -251,14 +330,18 @@ internal class Window : Form
     void Arrange()
     {
         locations.Clear(); cells.Columns.Clear();
-        var text = Lens.Arrange(words, (double)gap.Value, table.Checked, locations);
+        dirty = false;
+        gap.Enabled=table.Checked&&guides.Count==0;
+        string text;
+        try { text = Lens.Arrange(words, (double)gap.Value, table.Checked, locations, guides); }
+        catch(InvalidOperationException e){status.Text=e.Message;preview.Invalidate();return;}
         if (text.Length > 0)
         {
             var records = text.Split(Environment.NewLine);
             var count = records[0].Split('\t').Length; if (count > 128 || records.Length * count > 100000) { status.Text = "Too many cells. Increase Gap or crop a smaller table."; return; }
             for (int i = 0; i < count; i++)
             {
-                var c = new DataGridViewTextBoxColumn() { Name = "Column" + i, HeaderText = "Column " + (i + 1), MinimumWidth = 96, SortMode = DataGridViewColumnSortMode.NotSortable };
+                var c = new DataGridViewTextBoxColumn() { Name = "Column" + i, HeaderText = L("Column ","열 ") + (i + 1), MinimumWidth = 96, SortMode = DataGridViewColumnSortMode.NotSortable };
                 cells.Columns.Add(c);
             }
             foreach (var record in records)
@@ -267,9 +350,9 @@ internal class Window : Form
                 cells.Rows[line].HeaderCell.Value = (line + 1).ToString();
             }
         }
-        summary.Text = $"RECOGNIZED CELLS    /    {cells.RowCount} rows    ·    {cells.ColumnCount} columns";
+        summary.Text = L($"RECOGNIZED CELLS    /    {cells.RowCount} rows    ·    {cells.ColumnCount} columns", $"인식 결과    /    {cells.RowCount}행    ·    {cells.ColumnCount}열");
         preview.Invalidate();
-        status.Text = words.Count == 0 ? "No text found. Try a larger crop." : "Select a cell to locate it in the image. Double-click to edit. Gap or language changes reset edits.";
+        status.Text = words.Count == 0 ? L("No text found. Try a larger crop.", "인식된 글자가 없습니다. 더 큰 이미지를 사용하세요.") : L("Click the image to add or remove a column guide. Right-click for auto columns. Double-click cells to edit.", "이미지를 클릭하면 열 경계선을 추가하거나 지웁니다. 오른쪽 클릭으로 자동 열 복원 · 셀을 두 번 눌러 수정하세요.");
     }
 }
 internal static class Program
@@ -278,13 +361,15 @@ internal static class Program
     static int Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        if (args.Length == 3 && (args[0] == "--ocr" || args[0] == "--preview"))
+        if ((args.Length == 3 || args.Length == 4) && (args[0] == "--ocr" || args[0] == "--preview"))
         {
             using var image = new Bitmap(args[1]);
+            double[] cuts = args.Length==4 ? args[3].Split(',').Select(s=>double.Parse(s,System.Globalization.CultureInfo.InvariantCulture)).Distinct().Order().ToArray() : [];
+            if(cuts.Length>127 || cuts.Any(x=>!double.IsFinite(x)||x<1||x>=image.Width))return 2;
             var language = OcrEngine.AvailableRecognizerLanguages.First().LanguageTag;
             var words = Task.Run(() => Lens.Read(image, language)).GetAwaiter().GetResult();
-            if (args[0] == "--preview") { using var window = new Window(); window.PreviewLayout(image, words, args[2]); return 0; }
-            File.WriteAllText(args[2], Lens.Arrange(words, 1.25, true)); return 0;
+            if (args[0] == "--preview") { using var window = new Window(); window.PreviewLayout(image, words, args[2],cuts); return 0; }
+            File.WriteAllText(args[2], Lens.Arrange(words, 1.25, true, guides:cuts)); return 0;
         }
         Application.Run(new Window()); return 0;
     }

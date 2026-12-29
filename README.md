@@ -80,7 +80,7 @@ On Windows x64, extract the release ZIP and open **OMNI-Lens.exe**. Copy a cropp
 
 ![Windows Lens highlights the selected OCR cell](docs/lens.png) Download Excel or teach a transformation. Lens never registers a startup item. The binary is unsigned.
 
-Columns are estimated from whitespace. Overlapping text, grid lines, unusual fonts and merged cells can defeat extraction. Multiple OCR passes can also add false words. Check every important value.
+Columns are estimated from whitespace. To override the layout, click between columns in the image to add a guide. Click a guide to remove it, or right-click to restore automatic spacing. Guides use the center of each recognized word and can preserve an entirely empty column. Overlapping text, grid lines, unusual fonts and merged cells can defeat extraction. Multiple OCR passes can also add false words. Check every important value.
 
 ## More local tools
 
