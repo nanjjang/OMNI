@@ -67,6 +67,13 @@ const recipes = [
 
 const starters = [
   [
+    "reply",
+    "Send a review page",
+    "검토 페이지 보내기",
+    "Share three workshops. Keep the team roster private.",
+    "담당자와 내부 일정은 빼고 수업 세 개만 보내요.",
+  ],
+  [
     "roundtrip",
     "Review Excel edits",
     "엑셀 수정 반영",

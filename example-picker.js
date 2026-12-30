@@ -3,13 +3,13 @@ import { tr } from "./locale.js";
 // Keep the featured scenario a normal launcher. Searching always returns
 // the same examples in compact form with the same keyboard interaction.
 const areas = [
-  ["all", "All", "전체", "roundtrip"],
+  ["all", "All", "전체", "reply"],
   [
     "notes",
     "Notes",
     "메모",
     "paste",
-    ["paste", "messages", "roundtrip", "pieces"],
+    ["paste", "reply", "messages", "roundtrip", "pieces"],
   ],
   [
     "tables",
@@ -40,10 +40,18 @@ const areas = [
     "Events",
     "행사",
     "twodesks",
-    ["twodesks", "arrivals", "checkin", "guide", "badges", "shifts"],
+    ["twodesks", "reply", "arrivals", "checkin", "guide", "badges", "shifts"],
   ],
 ];
 const stories = {
+  reply: [
+    ["4 notes · 3 to share", "메모 4개 · 공유할 수업 3개"],
+    ["Can you check the schedule?", "시간표 좀 확인해 줄래요?"],
+    [
+      "Send an offline page with just the public workshops. Let a teammate fix the times and rooms.",
+      "내부 일정은 빼고 수업만 담은 페이지를 만들어요. 동료는 시각과 장소를 고쳐 답장할 수 있어요.",
+    ],
+  ],
   roundtrip: [
     ["3 notes · 2 workbooks", "메모 3개 · 엑셀 2개"],
     ["We both edited the schedule.", "같은 시간표를 둘이 고쳤어요."],
@@ -86,6 +94,8 @@ const stories = {
   ],
 };
 const aliases = {
+  reply:
+    "메모 검토 페이지 답장 HTML JSON 오프라인 편집 수정본 공유 일정 양식 폼 privacy offline page response edits review reply form permissions notes schedule",
   project:
     "project workspace restore replay save offline excel xlsx join .omni.json CLI 프로젝트 엑셀 저장 복구 작업 이어하기 열기",
   roundtrip:
