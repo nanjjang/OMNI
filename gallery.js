@@ -74,6 +74,13 @@ export const starters = [
     "담당자와 내부 일정은 빼고 수업 세 개만 보내요.",
   ],
   [
+    "handoff",
+    "Review a workbook reply",
+    "통합 문서 답장 검토",
+    "Change the pickup desk. Keep your quantity and formatting.",
+    "수량과 서식은 그대로 두고 수령 창구만 바꿔요.",
+  ],
+  [
     "roundtrip",
     "Review Excel edits",
     "엑셀 수정 반영",

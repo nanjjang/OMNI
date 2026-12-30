@@ -3,7 +3,7 @@ import { tr } from "./locale.js";
 // Keep the featured scenario a normal launcher. Searching always returns
 // the same examples in compact form with the same keyboard interaction.
 const areas = [
-  ["all", "All", "전체", "reply"],
+  ["all", "All", "전체", "handoff"],
   [
     "notes",
     "Notes",
@@ -17,6 +17,7 @@ const areas = [
     "스프레드시트",
     "pickup",
     [
+      "handoff",
       "pickup",
       "review",
       "shifts",
@@ -44,6 +45,14 @@ const areas = [
   ],
 ];
 const stories = {
+  handoff: [
+    ["Order 0460 · 2 proposed edits", "주문 0460 · 수정 제안 2건"],
+    ["One desk moved. What changes?", "창구만 옮기면 어떻게 될까요?"],
+    [
+      "Keep your quantity. See the new time and place before saving an Excel copy with its formatting.",
+      "내가 고친 수량은 그대로 두세요. 새 시간과 장소를 확인하고 서식을 유지한 엑셀 사본을 저장해요.",
+    ],
+  ],
   reply: [
     ["4 notes · 3 to share", "메모 4개 · 공유할 수업 3개"],
     ["Can you check the schedule?", "시간표 좀 확인해 줄래요?"],
@@ -94,6 +103,8 @@ const stories = {
   ],
 };
 const aliases = {
+  handoff:
+    "excel changes reply review offline order 0460 b3 desk workbook formatting xlsx file change set approve 엑셀 사본 서식 검토 답장 수정 창구 수령 주문",
   reply:
     "메모 검토 페이지 답장 HTML JSON 오프라인 편집 수정본 공유 일정 양식 폼 privacy offline page response edits review reply form permissions notes schedule",
   project:

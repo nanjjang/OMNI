@@ -3,6 +3,13 @@
 import { qr } from "./label-paper.js";
 
 const pictures = {
+  handoff:
+    '<rect width="300" height="146" fill="#151e40"/><path d="M-14 39L99 152M5-10L165 150M91-6L251 154M179-4L320 137M249-1L315 65M-7 113L122-16M19 158L191-14M120 158L283-5M217 157L314 60" stroke="#2b3867" stroke-width="1.5"/>' +
+    '<path d="M0 98H98Q110 98 119 89L150 58Q159 49 171 49H300" fill="none" stroke="#0b1430" stroke-width="22"/><path d="M0 98H98Q110 98 119 89L150 58Q159 49 171 49H300" stroke="#5195b6" stroke-dasharray="3 5" stroke-width="2" fill="none"/>' +
+    '<path d="M65 98H98Q110 98 119 89L150 58Q159 49 171 49H233" fill="none" stroke="#63efd4" stroke-width="4"/><path d="M135 62L147 61 146 73" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+    '<circle cx="65" cy="98" r="13" fill="#a59aff" opacity=".22"/><circle cx="65" cy="98" r="7" fill="#938cfd" stroke="#fff" stroke-width="3"/><circle cx="233" cy="49" r="14" fill="#4de6c8" opacity=".23"/><circle cx="233" cy="49" r="7" fill="#59efcc" stroke="#fff" stroke-width="3"/>' +
+    '<path d="M38 25H92Q102 25 102 35V65Q102 75 92 75H72L65 83 58 75H38Q28 75 28 65V35Q28 25 38 25Z" fill="#d9d9ff"/><path d="M206 71H226L233 63 240 71H260Q270 71 270 81V111Q270 121 260 121H206Q196 121 196 111V81Q196 71 206 71Z" fill="#76f6d6"/>' +
+    '<g text-anchor="middle" font-family="jetbrains-mono,monospace" fill="#17213b" font-weight="750" font-size="25"><text x="65" y="59">A1</text><text x="233" y="105">B3</text></g>',
   reply:
     '<rect width="300" height="146" fill="#151e40"/><path d="M0 22H300M0 48H300M0 74H300M0 100H300M0 126H300M20 0V146M46 0V146M72 0V146M98 0V146M124 0V146M150 0V146M176 0V146M202 0V146M228 0V146M254 0V146M280 0V146" stroke="#2a3559"/>' +
     '<path d="M-6 102C33 105 68 63 45 50C23 37 4 87 73 91L179 100C242 101 251 26 309 37" fill="none" stroke="#77edcf" stroke-width="1.6" stroke-dasharray="4 4"/>' +

@@ -1,5 +1,6 @@
 // Only translate static interface nodes captured before user data is rendered.
 const labels = {
+  "Review a workbook reply": "통합 문서 답장 검토",
   "Resume a project": "프로젝트 이어하기",
   "Send a review page": "검토 페이지 보내기",
   "Review Excel edits": "엑셀 수정 반영",
