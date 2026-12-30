@@ -9,7 +9,7 @@ import {
 
 // Only the proposed values, their originals, field names and exact keys
 // leave this editor. The sender can compare with a retained HTML file.
-export function returnReview(data, { get, select, saved, restore }) {
+export function returnReview(data, { get, select, saved, restore, preview }) {
   const modal = $("summary");
   const set = (id, s) => ($(id).textContent = s);
   const showError = (msg) => {
@@ -98,6 +98,16 @@ export function returnReview(data, { get, select, saved, restore }) {
       "Download reply",
       "답장 저장",
     );
+    if (preview) {
+      set(
+        "shareNotice",
+        tr(
+          "In the saved page, the reviewer can download these edits as a reply. Preview changes stay here.",
+          "저장된 페이지에서는 이렇게 고친 항목을 답장으로 저장할 수 있어요. 미리보기에서 고친 값은 저장되지 않아요.",
+        ),
+      );
+      $("download").hidden = true;
+    }
     visible = [];
     for (const [i, row] of edits)
       for (const j of row.keys()) visible.push([i, j]);

@@ -3,6 +3,7 @@ import { el, action, byId as $ } from "./entry-fields.js";
 import { checkPage } from "./review-page-data.js";
 import { returnReview } from "./review-page-return.js";
 
+const preview = window.top !== window.self && location.hash === "#preview";
 const data = checkPage(JSON.parse($("omni-review-data").textContent));
 const { rows, keys, ids, editable } = data;
 const inputColumns = new Set(editable.map((k) => keys.indexOf(k)));
@@ -19,7 +20,8 @@ const accessible = (node, name) => {
 };
 const announce = (s) => put("announce", s);
 const name = (i) => rows[i].slice(0, ids.length).join(" · ");
-const heading = (i) => rows[i][context[0]] || name(i);
+const heading = (i) =>
+  context.length ? display(rows[i][context[0]]) : name(i);
 const display = (s) => s || tr("(empty)", "(빈 값)");
 const screen = matchMedia("(max-width: 46rem)");
 const pageSize = 7;
@@ -66,6 +68,7 @@ function selectPage(next) {
   $("records").scrollIntoView({ block: "nearest" });
 }
 function drawList() {
+  navigation();
   const host = $("records");
   host.replaceChildren();
   put("count", n(visible.length));
@@ -155,8 +158,39 @@ $("edited").onclick = () => {
 };
 $("prevPage").onclick = () => selectPage(page - 1);
 $("nextPage").onclick = () => selectPage(page + 1);
-$("prev").onclick = () => open(current - 1);
-$("next").onclick = () => open(current + 1);
+// A search or the Edited filter can exclude the active record, especially
+// while typing. Keep that record on screen and step through matches only.
+function navigation() {
+  let low = 0,
+    high = visible.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (visible[mid] < current) low = mid + 1;
+    else high = mid;
+  }
+  const before = visible[low - 1],
+    after = visible[low + (visible[low] === current ? 1 : 0)];
+  $("prev").disabled = before === undefined;
+  $("next").disabled = after === undefined;
+  $("prev").onclick = () => open(before);
+  $("next").onclick = () => open(after);
+  const active = onlyChanges || !!$("search").value.trim();
+  const reset = $("resetSearch");
+  reset.hidden = !active;
+  label(
+    "resetSearch",
+    tr(
+      n(visible.length) + (visible.length === 1 ? " match" : " matches"),
+      "검색 " + n(visible.length) + "건",
+    ),
+  );
+  accessible(reset, tr("Show all records", "모든 기록 보기"));
+}
+$("resetSearch").onclick = () => {
+  clearSearch();
+  filter();
+  open(current);
+};
 screen.onchange = () => {
   $("index").open = !screen.matches;
 };
@@ -230,8 +264,7 @@ $("undo").onclick = () => {
 function drawRecord() {
   const i = current;
   put("at", tr("Record ", "기록 ") + n(i + 1) + " / " + n(rows.length));
-  $("prev").disabled = i === 0;
-  $("next").disabled = i === rows.length - 1;
+
   const idsHost = $("identifiers");
   idsHost.replaceChildren();
   for (const [j, label] of ids.entries()) {
@@ -241,7 +274,7 @@ function drawRecord() {
   }
   const headline = heading(i);
   put("record", headline);
-  $("record").title = context.length ? keys[context[0]] : "";
+  put("recordLabel", context.length ? keys[context[0]] : "");
   $("record").className = context.length ? "" : "identity";
   const contextList = $("context");
   contextList.replaceChildren();
@@ -324,6 +357,7 @@ function language() {
   put("skip", tr("Skip to current record", "현재 기록으로 이동"));
   put("kind", tr("Review page", "검토 페이지"));
   label("load", tr("Open reply", "답장 열기"));
+  $("load").hidden = preview;
   put("lang", ko ? "EN" : "한국어");
   accessible($("theme"), tr("Switch theme", "화면 테마 변경"));
   put("where", tr("Works offline", "오프라인 사용 가능"));
@@ -370,6 +404,7 @@ theme(matchMedia("(prefers-color-scheme: dark)").matches);
 $("theme").onclick = () =>
   theme(document.documentElement.dataset.theme !== "night");
 returnReview(data, {
+  preview,
   get: () => ({ edits, total, dirty, version }),
   saved() {
     dirty = false;
@@ -394,7 +429,7 @@ returnReview(data, {
   },
 });
 addEventListener("beforeunload", (e) => {
-  if (dirty) {
+  if (dirty && !preview) {
     e.preventDefault();
     e.returnValue = true;
   }

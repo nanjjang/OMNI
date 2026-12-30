@@ -73,11 +73,11 @@
   </details>
   <section class="panel" id="editor" tabindex="-1" aria-labelledby="record">
    <div class="top">
-    <span id="at"></span>
+    <div class="position"><span id="at"></span><button id="resetSearch" hidden><span></span>@icon(X)</button></div>
     <div class="steps"><button id="prev">@icon(ChevronLeft)</button><button id="next">@icon(ChevronRight)</button></div>
    </div>
    <div id="recordInfo">
-    <div id="identifiers"></div>
+    <div class="position"><div id="identifiers"></div><bdi id="recordLabel"></bdi></div>
     <h2 id="record" tabindex="-1" dir="auto"></h2>
     <dl id="context"></dl>
    </div>

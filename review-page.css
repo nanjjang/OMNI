@@ -450,6 +450,33 @@ details[open] summary .icon:last-child {
   min-width: 0;
   padding: 18px 27px 24px;
 }
+.position {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 13px;
+  min-width: 0;
+}
+#recordLabel {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 0.83rem;
+  overflow-wrap: anywhere;
+}
+#recordLabel:empty {
+  display: none;
+}
+#resetSearch {
+  background: var(--mint);
+  color: var(--green);
+  min-height: 32px;
+  font-size: 0.8rem;
+  padding: 4px 8px;
+}
+#resetSearch .icon {
+  width: 15px;
+  height: 15px;
+}
 .top {
   justify-content: space-between;
   gap: 12px;
