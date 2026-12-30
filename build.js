@@ -40,7 +40,10 @@ writeFileSync(
     text("index.html")
       .replace(
         "<!--INTAKE-->",
-        () => text("intake.html") + text("notes-review.html"),
+        () =>
+          text("intake.html") +
+          text("notes-review.html") +
+          text("workspace.html"),
       )
       .replace("<!--GUIDE-->", () => text("guide.html"))
       .replace("<!--DOOR-->", () => text("door.html"))
@@ -78,7 +81,8 @@ writeFileSync(
         text("guide.css") +
         text("live-map.css") +
         text("intake.css") +
-        text("notes-review.css"),
+        text("notes-review.css") +
+        text("workspace.css"),
     )
     .replace(
       "/*APP*/",

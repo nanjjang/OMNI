@@ -54,7 +54,7 @@ export function liveMap({ editCell }) {
       const caption =
         instruction + " · " + brief(part.key) + " · " + brief(value, 400);
       button.title = caption;
-      button.setAttribute("aria-label", caption);
+      button.setAttribute("aria-description", instruction);
       const name = document.createElement("span"),
         content = document.createElement("bdi");
       name.dir = "auto";

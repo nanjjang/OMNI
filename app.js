@@ -1,3 +1,5 @@
+import { isProjectFile } from "./project.js";
+import { workspaces } from "./workspace.js";
 import { pasteStudio } from "./intake-ui.js";
 import { guideStudio } from "./guide-ui.js";
 import { guideSample } from "./guide-example.js";
@@ -178,6 +180,7 @@ function forgetExamples() {
     }
   }
 }
+let projectControl = null;
 let fileRevision = 0,
   primaryBook = null;
 let baseTable = null,
@@ -384,6 +387,7 @@ const copies = workbookStudio({
   download,
 });
 function newSource(keepDirectory = false) {
+  projectControl?.detach();
   results.reset();
   if (directory?.sameBook && !keepDirectory) directory = null;
   linked = baseTable = linkError = null;
@@ -699,7 +703,10 @@ $("next").onclick = () => {
   source();
 };
 $("raw").oninput = () => {
-  if (!$("raw").value) directory = null;
+  if (!$("raw").value) {
+    directory = null;
+    projectControl?.clear();
+  }
   newSource();
   $("book").textContent = "";
   forgetExamples();
@@ -898,16 +905,17 @@ function checkDemo() {
   $("inspect").click();
 }
 function launchSample(id) {
+  const separate = [
+    "paste",
+    "roundtrip",
+    "messages",
+    "gallery",
+    "checkin",
+    "arrivals",
+    "twodesks",
+  ].includes(id);
   if (
-    ![
-      "paste",
-      "roundtrip",
-      "messages",
-      "gallery",
-      "checkin",
-      "arrivals",
-      "twodesks",
-    ].includes(id) &&
+    !separate &&
     !fresh &&
     $("raw").value &&
     !confirm(
@@ -919,6 +927,7 @@ function launchSample(id) {
   )
     return;
   if ($("library").open) $("library").close();
+  if (!separate) projectControl?.checkpoint();
   if (typeof id === "number") sample(id);
   else sampleLaunchers[id]();
 }
@@ -1113,6 +1122,16 @@ async function openFile(file, isRecipe = false, current) {
       throw Error(
         tr("Choose a file below 50 MB.", "50MB 이하의 파일을 선택해 주세요."),
       );
+    if (isProjectFile(file.name)) {
+      if (!projectControl)
+        throw Error(
+          tr(
+            "Open this project in the full Studio.",
+            "전체 스튜디오에서 프로젝트를 여세요.",
+          ),
+        );
+      return projectControl.openFile(file);
+    }
     if (!isRecipe && isChangeFile(file.name)) {
       if (!table || document.body.classList.contains("runner"))
         throw Error(
@@ -1177,6 +1196,14 @@ async function openFile(file, isRecipe = false, current) {
       source();
       if (!table) gridView.mode(true);
     } else {
+      if (!text.trim())
+        throw Error(
+          tr(
+            "That file is empty. The current source is unchanged.",
+            "내용이 없는 파일이에요. 원래 작업은 그대로 유지했어요.",
+          ),
+        );
+      if (!current) projectControl?.checkpoint(file.name);
       forgetExamples();
       newSource();
       $("raw").value = text;
@@ -1273,6 +1300,64 @@ const gridView = sheet({
   },
 });
 studio({ button });
+if (!seed) {
+  const attach = (book) => {
+    primaryBook = { ...book, table: baseTable };
+    copies.refresh(result !== null);
+    linker.refresh();
+  };
+  projectControl = workspaces({
+    download,
+    connect: attach,
+    capture: () => ({
+      ...current(),
+      raw: $("raw").value,
+      left: baseTable,
+      row,
+      format: $("format").value,
+      textView: !$("raw").hidden,
+      book: sourceBook(),
+      status: $("book").textContent,
+      encoding: $("inputEncoding").textContent,
+      chooseEncoding: $("changeEncoding").hidden
+        ? null
+        : $("changeEncoding").onclick,
+      past: past.slice(),
+      future: future.slice(),
+      search: $("find").value,
+    }),
+    restore(state) {
+      newSource();
+      spec = state.spec;
+      active = state.active;
+      input = state.input;
+      lookup = state.lookup;
+      directory = state.directory;
+      fresh = state.fresh ?? false;
+      row = state.row;
+      $("raw").value = state.raw;
+      $("find").value = state.search || "";
+      $("format").value = state.format;
+      $("book").textContent =
+        state.status ??
+        (state.sheet
+          ? tr("Project · ", "프로젝트 · ") + state.sheet
+          : tr("Local project", "로컬 프로젝트"));
+      if (state.chooseEncoding) {
+        $("inputEncoding").textContent = state.encoding;
+        $("changeEncoding").hidden = false;
+        $("changeEncoding").onclick = state.chooseEncoding;
+      }
+      past.push(...(state.past || []));
+      future.push(...(state.future || []));
+      historyButtons();
+      source();
+      if (state.book && baseTable) attach(state.book);
+      gridView.mode(state.textView || !table);
+      refreshTool?.();
+    },
+  });
+} else $("workButton").hidden = true;
 const paster = pasteStudio({
   download,
   guide: (table) => handbook.fromTable(table),
@@ -1288,6 +1373,7 @@ const paster = pasteStudio({
       )
     )
       return false;
+    projectControl?.checkpoint(tr("Pasted data", "붙여 넣은 자료"));
     fresh = true;
     input = pattern;
     unlink();
@@ -1333,8 +1419,10 @@ gallery({
       )
     )
       return;
-    if (demo) sample(id);
-    else remember();
+    if (demo) {
+      projectControl?.checkpoint();
+      sample(id);
+    } else remember();
     spec = recipe;
     active = 0;
     fresh = demo;
@@ -1353,6 +1441,7 @@ $("sheet").addEventListener("paste", (e) => {
   )
     return;
   e.preventDefault();
+  projectControl?.checkpoint(tr("Pasted data", "붙여 넣은 자료"));
   $("raw").value = text;
   $("raw").oninput();
   gridView.mode(!table);
@@ -1703,6 +1792,7 @@ extraction((lines, rule) => {
     )
   )
     return false;
+  projectControl?.checkpoint(tr("Extracted lines", "추출한 자료"));
   fresh = true;
   input = rule;
   unlink();

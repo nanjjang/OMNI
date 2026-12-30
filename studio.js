@@ -21,6 +21,8 @@ export function studio({ button }) {
   function palette() {
     const ids = [
       "pasteData",
+      "workButton",
+      "workSwitch",
       "tryCards",
       "open",
       "showEntry",
@@ -55,15 +57,22 @@ export function studio({ button }) {
       "undo",
       "redo",
     ];
-    const q = $("query").value.toLowerCase();
+    const q = $("query").value.trim().toLowerCase();
     $("matches").replaceChildren();
     for (const id of ids) {
       const el = $(id),
-        text = el.textContent.trim() || el.title;
+        text =
+          id === "workButton" ? el.title : el.textContent.trim() || el.title;
+      const hints =
+        id === "workButton"
+          ? "project workspace snapshot save open .omni.json 프로젝트 작업 공간 보관 저장 열기"
+          : id === "workSwitch"
+            ? "undo import restore 이전 복구 되돌리기"
+            : "";
       if (
         el.disabled ||
         !el.getClientRects().length ||
-        !text.toLowerCase().includes(q)
+        !(text + " " + hints + " " + el.textContent).toLowerCase().includes(q)
       )
         continue;
       $("matches").append(
@@ -95,15 +104,41 @@ export function studio({ button }) {
   };
   if (!navigator.platform.includes("Mac"))
     document.querySelector("kbd").textContent = "Ctrl K";
+  function commandName() {
+    const key = $("palette").querySelector("kbd").textContent;
+    $("workButton").setAttribute(
+      "aria-keyshortcuts",
+      navigator.platform.includes("Mac") ? "Meta+S" : "Control+S",
+    );
+    $("palette").setAttribute("aria-label", tr("Commands ", "명령 ") + key);
+    $("palette").setAttribute(
+      "aria-keyshortcuts",
+      navigator.platform.includes("Mac") ? "Meta+K" : "Control+K",
+    );
+  }
+  commandName();
+  $("lang").addEventListener("click", commandName);
   document.addEventListener("keydown", (e) => {
     if (
       !document.body.classList.contains("filling") &&
       (e.metaKey || e.ctrlKey) &&
-      e.key.toLowerCase() === "k" &&
+      !e.altKey &&
+      !e.shiftKey &&
+      !e.defaultPrevented &&
+      !e.isComposing &&
       !document.querySelector("dialog[open]")
     ) {
-      e.preventDefault();
-      $("palette").click();
+      if (e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        $("palette").click();
+      } else if (
+        e.key.toLowerCase() === "s" &&
+        $("workButton").getClientRects().length &&
+        !e.target.closest?.("input,textarea,[contenteditable]")
+      ) {
+        e.preventDefault();
+        $("workButton").click();
+      }
     }
   });
   document.addEventListener("dragenter", (e) => {

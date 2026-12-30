@@ -1,0 +1,537 @@
+body:not(.runner) .introcopy .eyebrow:has(#workButton:not([hidden])) {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: 7px;
+}
+#workButton {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  gap: 9px;
+  padding: 4px 6px 4px 5px;
+  min-height: 30px;
+  min-width: 0;
+  max-width: calc(100% - 75px);
+  margin: -5px 0 -5px -5px;
+  font: 590 0.77rem/1.4 var(--mono);
+}
+#workButton:hover {
+  color: var(--accent);
+  background: var(--paper);
+}
+#workButton .online {
+  flex: none;
+}
+#workButton .icon {
+  height: 15px;
+  width: 15px;
+  flex: none;
+}
+#workLabel {
+  display: block;
+  max-width: 33ch;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#workNotice {
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--tint);
+  color: var(--ink);
+  padding: 13px 17px;
+  margin: 0 0 14px;
+}
+#workNotice .icon {
+  color: var(--accent);
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+#workNotice > div {
+  display: flex;
+  gap: 7px 15px;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+}
+#workMessage {
+  font-size: 0.83rem;
+  color: var(--muted);
+  font-weight: 620;
+}
+#workBefore {
+  font-weight: 760;
+  min-width: 0;
+  font-size: 0.93rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#workSwitch {
+  color: var(--accent);
+  border-color: var(--stroke);
+  min-height: 40px;
+}
+#workForget {
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  min-height: 40px;
+}
+#workForget:hover {
+  color: var(--err);
+  background: var(--paper);
+}
+#workForget .icon {
+  color: inherit;
+  width: 16px;
+}
+#workDialog {
+  width: min(698px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 21px;
+  box-shadow: 0 35px 105px #0e153648;
+}
+#workDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#workDialog > * {
+  margin: 0;
+}
+.workBar,
+.workSlot,
+.workRowHeading,
+.workAttach,
+#workHeading,
+#workWarning,
+.workCover {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.workBar {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+#workHeading {
+  font-size: 1.13rem;
+  font-weight: 805;
+  letter-spacing: -0.03em;
+  margin-right: auto;
+  outline: 0;
+  line-height: 1.35;
+}
+#workHeading .icon {
+  font-size: 22px;
+  width: 23px;
+  height: 23px;
+  color: var(--accent);
+}
+.workBar button {
+  min-height: 40px;
+}
+#workDialog .workBar button[aria-label] {
+  min-height: 36px;
+}
+#workBody {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.workCover {
+  background: #141c39;
+  gap: 24px;
+  padding: 14px 26px 14px 27px;
+  min-height: 157px;
+}
+.workCover > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+#workNameLabel {
+  color: #b8c6f0;
+  font-size: 0.8rem;
+  font-weight: 715;
+  margin-bottom: 6px;
+}
+#workName {
+  color: #fff;
+  background: #222d53;
+  border: 1px solid #53638e;
+  padding: 10px 13px;
+  min-height: 48px;
+  border-radius: 10px;
+  font-weight: 745;
+  font-size: 1.15rem;
+  width: 100%;
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#workName:focus-visible {
+  outline-color: #a9baff;
+}
+#workName:read-only {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  font-size: 1.48rem;
+  min-height: 38px;
+}
+.workCover p {
+  color: #81ebdb;
+  font: 550 0.78rem/1.5 var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 9px;
+}
+.workVisual {
+  flex: none;
+  position: relative;
+  width: 31%;
+  max-width: 193px;
+}
+.workVisual svg {
+  width: 100%;
+  display: block;
+}
+#workExtension {
+  color: white;
+  font: 695 0.95rem/1.35 var(--mono);
+  position: absolute;
+  left: 49%;
+  top: 61%;
+  transform: translate(-50%, -50%);
+}
+.workMain {
+  padding: 18px 24px;
+}
+#workContents {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.workItem {
+  color: var(--ink);
+}
+.workItem + .workItem {
+  border-top: 1px solid var(--line);
+}
+.workItem summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 15px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+.workItem summary::-webkit-details-marker {
+  display: none;
+}
+.workItem summary:hover,
+#workDialog .workItem[open] summary {
+  background: var(--soft);
+}
+.workItem summary:focus-visible {
+  outline-offset: -3px;
+}
+.workTag {
+  font: 665 0.78rem var(--mono);
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 35px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--accent);
+}
+.workItemName {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+}
+.workItemName b {
+  overflow-wrap: anywhere;
+  letter-spacing: -0.012em;
+  font-weight: 770;
+}
+.workItemName small {
+  font:
+    600 0.8rem Manrope,
+    "Malgun Gothic",
+    sans-serif;
+  flex-shrink: 0;
+}
+.workChevron {
+  font-size: 1.4rem;
+  font-weight: 590;
+  color: var(--muted);
+}
+.workItem[open] .workChevron {
+  transform: rotate(90deg);
+}
+.workRows {
+  padding: 13px 17px;
+  background: var(--soft);
+}
+.workRowHeading {
+  justify-content: flex-end;
+  gap: 6px;
+}
+.workRowHeading small {
+  font-size: 0.8rem;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.workRowHeading button {
+  min-height: 32px;
+  padding: 5px 9px;
+  font-size: 0.8rem;
+}
+.workRows dl {
+  display: grid;
+  grid-template-columns: minmax(86px, 0.6fr) minmax(0, 1.4fr);
+  gap: 7px 16px;
+  margin: 12px 0 4px;
+  overflow-wrap: anywhere;
+}
+.workRows dt {
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+.workRows dd {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--ink);
+  font: 540 0.83rem/1.55 var(--mono);
+  max-height: 145px;
+  overflow: auto;
+}
+.workAttach,
+#workWarning,
+.workSlot p,
+#workMeta,
+#workError {
+  color: var(--muted);
+  font-size: 0.825rem;
+  font-weight: 565;
+  line-height: 1.52;
+}
+.workAttach {
+  color: var(--accent);
+  background: var(--tint);
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 13px;
+}
+.workAttach .icon,
+#workWarning .icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+#workConnect {
+  flex: none;
+}
+#workWarning {
+  margin: 15px 2px;
+  align-items: flex-start;
+}
+#workWarning .icon {
+  margin-top: 1px;
+}
+.workSlot {
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  padding-top: 15px;
+  gap: 19px;
+}
+.workSlot b {
+  font-size: 0.93rem;
+  font-weight: 760;
+}
+.workSlot p {
+  margin-top: 4px;
+}
+.workSlot button {
+  flex: none;
+}
+.workFooter {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  gap: 13px;
+  justify-content: space-between;
+}
+.workFooter button {
+  min-height: 43px;
+  flex: none;
+}
+.workFooter .dark {
+  padding-inline: 16px;
+}
+#workMeta {
+  margin-right: auto;
+}
+#workError {
+  color: var(--err);
+  font-weight: 665;
+  background: var(--soft);
+  border-top: 1px solid var(--line);
+  padding: 12px 24px;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 16dvh;
+  flex: none;
+}
+@media (max-width: 720px) {
+  #workButton {
+    min-height: 36px;
+    margin-block: -6px -2px;
+  }
+  #workNotice {
+    flex-wrap: wrap;
+    padding: 10px 13px;
+    gap: 8px;
+  }
+  #workNotice > div {
+    flex: 1 1 calc(100% - 42px);
+    gap: 1px 9px;
+  }
+  #workSwitch {
+    flex: 1;
+  }
+  #workForget {
+    padding-inline: 8px;
+  }
+  #workLabel {
+    max-width: 25ch;
+  }
+}
+@media (max-width: 562px) {
+  #workDialog {
+    width: 100%;
+    max-width: 100vw;
+    max-height: 97dvh;
+    border-radius: 16px;
+  }
+  .workBar {
+    padding: 11px 14px;
+    gap: 7px;
+  }
+  #workHeading {
+    font-size: 1rem;
+  }
+  #workChoose {
+    padding-inline: 9px;
+    gap: 5px;
+    font-size: 0.79rem;
+  }
+  .workCover {
+    padding: 17px 15px;
+    gap: 10px;
+    min-height: 119px;
+  }
+  #workName {
+    font-size: 1rem;
+    min-height: 44px;
+  }
+  .workVisual {
+    width: 29%;
+  }
+  #workExtension {
+    font-size: 0.62rem;
+  }
+  .workMain {
+    padding: 13px;
+  }
+  .workItem summary {
+    padding: 11px;
+    gap: 11px;
+  }
+  .workItemName {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .workRows {
+    padding: 10px;
+  }
+  .workRows dl {
+    gap: 8px 12px;
+  }
+  .workItemName small {
+    font-size: 0.8rem;
+  }
+  .workAttach,
+  .workSlot {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .workAttach span {
+    flex: 1;
+  }
+  .workSlot {
+    align-items: flex-start;
+  }
+  .workSlot button,
+  #workConnect {
+    width: 100%;
+  }
+  #workMeta {
+    display: none;
+  }
+  #workError {
+    padding: 10px 15px;
+  }
+  #workWarning,
+  .workSlot p,
+  .workAttach {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 375px) {
+  #workHeading .icon,
+  #workChoose .icon,
+  .workVisual {
+    display: none;
+  }
+  #workLabel {
+    max-width: 20ch;
+  }
+  .workBar {
+    padding-inline: 10px;
+  }
+}
+@media (max-height: 450px) {
+  .workBar {
+    padding-block: 5px;
+  }
+  .workCover {
+    min-height: 0;
+    padding-block: 9px;
+  }
+  .workVisual {
+    display: none;
+  }
+  #workError {
+    padding-block: 6px;
+    max-height: 24dvh;
+  }
+}

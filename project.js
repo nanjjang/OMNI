@@ -173,17 +173,20 @@ export function replayProject(contents) {
 
 // A valid first page is not enough. Check later rows without building a
 // second copy of the entire transformed table just to display a preview.
-export function* projectSteps(state) {
+export function projectSteps(state) {
   const { left, table, spec } = prepare(state);
-  const { keys, transform } = projection(table, spec);
-  const chunk = Math.max(1, Math.floor(4096 / keys.length));
-  let preview;
-  for (const [i, row] of table.rows.entries()) {
-    const result = transform(row, i);
-    if (i === state.row) preview = result;
-    if ((i + 1) % chunk === 0) yield i + 1;
+  return { total: table.rows.length, steps: checkRecords() };
+  function* checkRecords() {
+    const { keys, transform } = projection(table, spec);
+    const chunk = Math.max(1, Math.floor(4096 / keys.length));
+    let preview;
+    for (const [i, row] of table.rows.entries()) {
+      const result = transform(row, i);
+      if (i === state.row) preview = result;
+      if ((i + 1) % chunk === 0) yield i + 1;
+    }
+    return { state, left, keys, preview };
   }
-  return { state, left, keys, preview };
 }
 
 export function sameCells(a, b) {
