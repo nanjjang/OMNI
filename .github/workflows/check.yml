@@ -44,6 +44,7 @@ jobs:
       - run: node verify-guide.js
       - run: node verify-intake.js
       - run: node verify-notes.js
+      - run: node verify-replies.js
       - run: node verify-project.js
       - run: node demo-guide.js --check
       - run: node verify-large.js
