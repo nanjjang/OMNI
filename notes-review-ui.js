@@ -33,7 +33,9 @@ export function sheetReview({ get, download, commit }) {
     $("rvError").hidden = !message;
     set("rvError", message);
   }
+  const grid = () => current?.kind === "grid";
   function changed() {
+    if (grid()) return !dialog.open || !current.valid();
     return (
       !current ||
       !dialog.open ||
@@ -94,13 +96,18 @@ export function sheetReview({ get, download, commit }) {
     );
     set(
       "rvCount",
-      current
+      grid()
         ? tr(
-            num(current.table.rows.length) +
-              (current.table.rows.length === 1 ? " note" : " notes"),
-            "메모 " + num(current.table.rows.length) + "개",
+            num(current.table.rows.length) + " rows",
+            num(current.table.rows.length) + "행",
           )
-        : "",
+        : current
+          ? tr(
+              num(current.table.rows.length) +
+                (current.table.rows.length === 1 ? " note" : " notes"),
+              "메모 " + num(current.table.rows.length) + "개",
+            )
+          : "",
     );
     main.scrollTop = 0;
   }
@@ -144,10 +151,15 @@ export function sheetReview({ get, download, commit }) {
             "Keep a copy of the file you send.",
             "보낸 파일은 사본을 보관하세요.",
           )
-        : tr(
-            "Your notes stay intact until you apply edits.",
-            "반영하기 전까지 원문은 유지돼요.",
-          ),
+        : grid()
+          ? tr(
+              "Review a copy. The source stays intact.",
+              "원본을 유지하고 사본으로 검토해요.",
+            )
+          : tr(
+              "Your notes stay intact until you apply edits.",
+              "반영하기 전까지 원문은 유지돼요.",
+            ),
     );
   }
   function slot(kind) {
@@ -271,10 +283,9 @@ export function sheetReview({ get, download, commit }) {
     try {
       checkReviewKeys(current.table, required);
       valid = true;
-      match.textContent = tr(
-        "✓ Unique in every note",
-        "✓ 메모마다 값이 달라요",
-      );
+      match.textContent = grid()
+        ? tr("✓ Unique in every row", "✓ 행마다 값이 달라요")
+        : tr("✓ Unique in every note", "✓ 메모마다 값이 달라요");
     } catch (e) {
       valid = false;
       match.textContent = e.message;
@@ -332,14 +343,14 @@ export function sheetReview({ get, download, commit }) {
   }
   for (const name of ["Receive", "Page", "Send"])
     $("rv" + name).onclick = () => mode(name);
-  function setup(pageDemo = false) {
+  function setup(pageDemo = false, startPage = false) {
     review = null;
     list.clear();
     announce();
     $("rvResult").hidden = true;
     $("rvSetup").hidden = false;
-    label("rvBack", tr("Notes", "메모"));
-    mode(pageDemo ? "Page" : "Receive", pageDemo);
+    label("rvBack", grid() ? tr("Source", "원본") : tr("Notes", "메모"));
+    mode(pageDemo || startPage ? "Page" : "Receive", pageDemo);
     title();
   }
   $("rvBack").onclick = () => {
@@ -403,6 +414,15 @@ export function sheetReview({ get, download, commit }) {
     if (!review || !list.selected.size || changed()) return;
     try {
       const next = applyReview(review, list.selected);
+      if (grid()) {
+        const plan = current;
+        plan.preview(
+          next,
+          () => current === plan && !changed(),
+          () => dialog.close(),
+        );
+        return;
+      }
       const first = review.items.find((_, i) => list.selected.has(i));
       const n = list.selected.size;
       dialog.close();
@@ -451,16 +471,19 @@ export function sheetReview({ get, download, commit }) {
   dialog.onclose = () => {
     if (!dialog.open) cleanup();
   };
-  async function open(demo = false) {
-    if (!get()?.lines || dialog.open) return;
+  async function open(demo = false, source = null) {
+    if ((!source && !get()?.lines) || dialog.open) return;
     cleanup();
     const id = generation;
-    current = get();
+    current = source || get();
     const fields = current.table.keys;
     key.replaceChildren(...fields.map((k) => new Option(k, k)));
-    const suggestion = fields.find((k) =>
-      /^(code|id|sku|코드|번호|아이디|주문번호)$/i.test(k),
-    );
+    const suggestion =
+      (grid() &&
+        fields.find((k) =>
+          /^(order|id|번호|주문번호|주문|주문 번호|code|코드)$/i.test(k),
+        )) ||
+      fields.find((k) => /^(code|id|sku|코드|번호|아이디|주문번호)$/i.test(k));
     if (suggestion) key.value = suggestion;
     set("rvMatchTitle", tr("Match by value", "같은 값으로 연결"));
     set(
@@ -502,8 +525,17 @@ export function sheetReview({ get, download, commit }) {
     slot("Old");
     slot("New");
     keys();
-    setup(demo === "page");
+    setup(demo === "page", grid() && !source.example);
     dialog.showModal();
+    if (source?.example) {
+      files.New = source.example.incoming;
+      files.Old = source.example.original;
+      slot("New");
+      slot("Old");
+      state();
+      compare();
+      return;
+    }
     if (demo !== true) return;
     try {
       const [incoming, base] = await exampleFiles(current.table);
@@ -525,5 +557,5 @@ export function sheetReview({ get, download, commit }) {
     }
   }
   $("reviewNotes").onclick = () => open();
-  return { open };
+  return { open, table: (plan) => open(false, plan) };
 }

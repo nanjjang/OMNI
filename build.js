@@ -49,6 +49,7 @@ writeFileSync(
             text("review-maker.html"),
           ) +
           text("review-preview.html") +
+          text("reviewed-studio.html") +
           text("workspace.html"),
       )
       .replace("<!--STUDIO_NAV-->", () => text("studio-nav.html"))
@@ -94,7 +95,8 @@ writeFileSync(
         text("workspace.css") +
         text("studio-search.css") +
         text("studio-nav.css") +
-        text("studio-view.css"),
+        text("studio-view.css") +
+        text("reviewed-studio.css"),
     )
     .replace(
       "/*APP*/",

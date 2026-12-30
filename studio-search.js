@@ -21,6 +21,12 @@ const actions = [
     "import upload csv excel xlsx tsv json markdown 불러오기 가져오기 엑셀",
   ],
   [
+    "reviewTable",
+    "Request edits",
+    "수정 요청",
+    "collect review feedback reply exchange share field changes workbook send 협업 검토 답장 보내기 공유 엑셀",
+  ],
+  [
     "workButton",
     "Local workspace",
     "로컬 작업 공간",
@@ -151,6 +157,7 @@ function group(id) {
       "pasteData",
       "open",
       "joinOpen",
+      "reviewTable",
       "joinEdit",
       "compare",
       "extract",

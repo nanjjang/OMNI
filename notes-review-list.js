@@ -49,20 +49,28 @@ export function reviewList() {
     $("rvApply").disabled = !n;
     label(
       "rvApply",
-      tr(
-        n === 0
-          ? "Apply selected"
-          : "Apply " + num(n) + (n === 1 ? " edit" : " edits"),
-        n === 0 ? "선택 항목 반영" : num(n) + "건 반영",
-      ),
+      review.plan.kind === "grid"
+        ? tr(
+            n ? "Preview copy · " + num(n) : "Preview copy",
+            n ? "사본 미리보기 · " + num(n) : "사본 미리보기",
+          )
+        : tr(
+            n === 0
+              ? "Apply selected"
+              : "Apply " + num(n) + (n === 1 ? " edit" : " edits"),
+            n === 0 ? "선택 항목 반영" : num(n) + "건 반영",
+          ),
     );
     $("rvClear").disabled = n === 0;
     $("rvClear").textContent = tr("Clear selection", "선택 해제");
     const keep = review.items.length - n;
-    $("rvFootInfo").textContent = tr(
-      num(keep) + " unchanged · One undo restores all",
-      num(keep) + "건 유지 · 한 번에 실행 취소",
-    );
+    $("rvFootInfo").textContent =
+      review.plan.kind === "grid"
+        ? tr("No changes to the source file", "원본 파일은 바뀌지 않아요")
+        : tr(
+            num(keep) + " unchanged · One undo restores all",
+            num(keep) + "건 유지 · 한 번에 실행 취소",
+          );
     $("rvInfo").textContent = tr(
       num(visible.length) + " shown · " + num(n) + " selected in total",
       num(visible.length) + "건 표시 · 전체 " + num(n) + "건 선택",
@@ -78,7 +86,10 @@ export function reviewList() {
     row.dataset.index = i;
     const box = el("label", "rvOption");
     const id = el("span", "rvIdentity");
-    const desc = tr("Line " + num(item.line), num(item.line) + "번째 줄");
+    const grid = review.plan.kind === "grid";
+    const desc = grid
+      ? tr("Row " + num(item.line), num(item.line) + "행")
+      : tr("Line " + num(item.line), num(item.line) + "번째 줄");
     const code = el("bdi", "rvId", item.key);
     id.append(
       code,
@@ -97,7 +108,11 @@ export function reviewList() {
       view.append(choice(tr("Original", "보낸 값"), item.previous, "rvThen"));
     view.append(
       choice(
-        retained ? tr("Returned", "받은 값") : tr("Now", "내 메모"),
+        retained
+          ? tr("Returned", "받은 값")
+          : grid
+            ? tr("Now", "현재 값")
+            : tr("Now", "내 메모"),
         retained ? item.value : item.before,
         "rvNow",
       ),
@@ -147,10 +162,15 @@ export function reviewList() {
     const summary = el(
       "summary",
       null,
-      tr(
-        "View line " + num(item.line),
-        "원문 " + num(item.line) + "번째 줄 보기",
-      ),
+      grid
+        ? tr(
+            "View source row " + num(item.line),
+            "원본 " + num(item.line) + "행 보기",
+          )
+        : tr(
+            "View line " + num(item.line),
+            "원문 " + num(item.line) + "번째 줄 보기",
+          ),
     );
     details.append(summary);
     details.ontoggle = () => {
@@ -161,6 +181,21 @@ export function reviewList() {
         !details.isConnected
       )
         return;
+      if (grid) {
+        const { keys, rows } = review.plan.table;
+        const source = el("dl", "rvRecord");
+        source.tabIndex = 0;
+        source.setAttribute("aria-label", desc);
+        for (const [c, key] of keys.entries()) {
+          const dt = el("dt", null, key);
+          const dd = el("dd", null, rows[item.row][c] || tr("Empty", "빈 값"));
+          dt.dir = dd.dir = "auto";
+          if (c === item.column) dd.className = "rvSubject";
+          source.append(dt, dd);
+        }
+        details.append(source);
+        return;
+      }
       const { left, right } = sourceCell(review.plan, item.row, item.column);
       const line = (text, kind) => {
         const p = el("p", kind);
@@ -224,10 +259,15 @@ export function reviewList() {
           "rvNoRows",
           items.length
             ? tr("Nothing matches this view.", "조건에 맞는 항목이 없어요.")
-            : tr(
-                "No incoming edits. Your notes stay as they are.",
-                "받은 수정이 없어요. 현재 메모가 유지돼요.",
-              ),
+            : review.plan.kind === "grid"
+              ? tr(
+                  "No incoming edits. The table is unchanged.",
+                  "받은 수정이 없어요. 표가 그대로예요.",
+                )
+              : tr(
+                  "No incoming edits. Your notes stay as they are.",
+                  "받은 수정이 없어요. 현재 메모가 유지돼요.",
+                ),
         ),
       );
     const pages = $("rvPages");

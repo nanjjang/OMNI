@@ -1,0 +1,65 @@
+<dialog id="ccDialog" aria-labelledby="ccHeading">
+  <header class="ccHead">
+    <div>
+      <small id="ccKicker"></small>
+      <h2 id="ccHeading" tabindex="-1"></h2>
+    </div>
+    <button id="ccClose" aria-label="Close">@icon(X)</button>
+  </header>
+  <div class="ccContent">
+    <section class="ccCheck" aria-labelledby="ccReviewLabel">
+      <div class="ccMeta">
+        <span id="ccReviewLabel"></span>
+        <span id="ccCount"></span>
+      </div>
+      <div class="ccSheet">
+        <div class="ccNames"><span id="ccBefore"></span>@icon(ArrowRight)<span id="ccAfter"></span></div>
+        <div id="ccList"></div>
+      </div>
+      <div id="ccPages">
+        <button id="ccPrev">@icon(ChevronLeft)</button>
+        <span id="ccRange" role="status"></span>
+        <button id="ccNext">@icon(ChevronRight)</button>
+      </div>
+      <div id="ccEffect">
+        <h3>@icon(GitMerge)<span id="ccEffectTitle"></span></h3>
+        <p id="ccEffectHelp"></p>
+        <div id="ccLinked"></div>
+      </div>
+    </section>
+    <section class="ccExport">
+      <fieldset>
+        <legend id="ccChoose"></legend>
+        <label id="ccBookLabel">
+          <input type="radio" name="ccMode" value="book" id="ccBook">
+          @icon(FileSpreadsheet)
+          <span><b id="ccBookTitle"></b><small id="ccFile"></small></span>
+        </label>
+        <div class="ccConsentWrap" id="ccConsentWrap">
+          <label><input type="checkbox" id="ccConsent"><span id="ccCaution"></span></label>
+        </div>
+        <label>
+          <input type="radio" name="ccMode" value="table" id="ccTable">
+          @icon(Table2)
+          <span><b id="ccTableTitle"></b><small id="ccTableDetail"></small></span>
+        </label>
+        <label>
+          <input type="radio" name="ccMode" value="changes" id="ccChanges">
+          @icon(FileDiff)
+          <span><b id="ccChangesTitle"></b><small id="ccChangesDetail"></small></span>
+        </label>
+      </fieldset>
+      <div class="ccMessage" id="ccBookStatus" role="status"></div>
+      <div class="ccMessage" id="ccError" role="alert"></div>
+    </section>
+  </div>
+  <footer class="ccFoot">
+    <small id="ccUseHint"></small>
+    <div>
+      <button id="ccBack">@icon(ChevronLeft)<span></span></button>
+      <button id="ccUse">@icon(ArrowUpRight)<span></span></button>
+      <button class="dark" id="ccConfirm" hidden>@icon(ChevronDown)<span></span></button>
+      <button class="dark" id="ccDownload">@icon(Download)<span></span></button>
+    </div>
+  </footer>
+</dialog>

@@ -400,6 +400,7 @@ export function pasteStudio({ use, guide, download }) {
     open(text);
   });
   return {
+    reviewTable: exchange.table,
     demo: () => open(samples().cards[2], true),
     reply: () => {
       const notes = samples().cards[2].split("\n\n");

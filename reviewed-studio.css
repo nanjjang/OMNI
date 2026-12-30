@@ -1,0 +1,555 @@
+/* A source can be sent for corrections even when its result rule needs work. */
+#reviewTable {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: transparent;
+  gap: 7px;
+}
+#reviewTable:hover {
+  border-color: var(--stroke);
+}
+#reviewTable .icon {
+  flex: none;
+}
+@media (min-width: 961px) and (max-width: 1180px), (max-width: 568px) {
+  .source .top #reviewTable {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    gap: 0;
+  }
+  #reviewTable span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 480px) {
+  .source .top #open {
+    width: 36px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+}
+@media (max-width: 372px) {
+  body:not(.runner) .source .top {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .source .top h2 .icon {
+    display: none;
+  }
+  .source .top .seg button {
+    padding-inline: 6px;
+    font-size: 0.73rem;
+  }
+}
+.rvRecord {
+  display: grid;
+  grid-template-columns: minmax(52px, 32%) minmax(0, 1fr);
+  row-gap: 4px;
+  max-height: 224px;
+  overflow: auto;
+  font: 0.77rem/1.55 var(--mono);
+  margin: 8px 0;
+}
+.rvRecord :is(dt, dd) {
+  margin: 0;
+  padding: 5px 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rvRecord dt {
+  color: var(--muted);
+}
+.rvSubject {
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: 6px;
+}
+
+#ccDialog {
+  width: min(948px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 22px;
+  box-shadow: 0 36px 118px #070f3256;
+  --positive: #026353;
+  --positiveBg: #e0f9f2;
+}
+:root[data-theme="night"] #ccDialog {
+  --positive: #78edd7;
+  --positiveBg: #0d403e;
+}
+#ccDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#ccDialog > * {
+  margin: 0;
+}
+#ccDialog button {
+  border-radius: 10px;
+  min-height: 38px;
+  font-size: 0.825rem;
+}
+#ccDialog :is(h2, h3, legend) {
+  margin: 0;
+}
+.ccHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px 19px;
+  flex: none;
+}
+.ccHead small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 0.81rem;
+  font-weight: 720;
+}
+.ccHead small::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#ccHeading {
+  font-size: clamp(1.18rem, 2.6vw, 1.65rem);
+  font-weight: 790;
+  line-height: 1.4;
+  letter-spacing: -0.043em;
+  outline: none;
+}
+#ccClose {
+  width: 39px;
+  padding: 0;
+  flex: none;
+  color: var(--muted);
+}
+.ccContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1.26fr) minmax(332px, 1fr);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ccContent section {
+  min-width: 0;
+  padding: 23px 24px;
+}
+.ccMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#ccReviewLabel,
+#ccChoose {
+  font-size: 0.925rem;
+  font-weight: 760;
+  letter-spacing: -0.014em;
+  color: var(--ink);
+}
+#ccCount {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.ccCheck {
+  background: var(--soft);
+  border-right: 1px solid var(--line);
+}
+.ccSheet {
+  margin-top: 12px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.ccNames,
+.ccMove {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+  gap: 7px;
+  align-items: center;
+}
+.ccNames {
+  background: #18203f;
+  color: #f6f7ff;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  font-weight: 660;
+}
+.ccNames .icon {
+  width: 16px;
+  margin: auto;
+  color: #aab5d8;
+}
+.ccNames span:last-child {
+  color: #77efd2;
+}
+.ccDelta {
+  padding: 13px 16px 16px;
+  overflow-wrap: anywhere;
+}
+.ccDelta + .ccDelta {
+  border-top: 1px solid var(--line);
+}
+.ccField {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  min-width: 0;
+  margin-bottom: 7px;
+}
+.ccField bdi {
+  font-weight: 710;
+  font-size: 0.8rem;
+}
+.ccField small {
+  font: 560 0.74rem/1.55 var(--mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  max-height: 6em;
+  overflow: auto;
+}
+.ccMove {
+  font: 600 0.875rem/1.55 var(--mono);
+}
+.ccMove bdi {
+  display: block;
+  padding: 7px 9px;
+  min-height: 36px;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 155px;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.ccMove bdi:last-child {
+  background: var(--positiveBg);
+  color: var(--positive);
+}
+.ccMove .ccEmpty {
+  font-weight: 500;
+  font-style: italic;
+}
+.ccMove span {
+  color: var(--muted);
+  text-align: center;
+  line-height: 1;
+}
+#ccPages {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  color: var(--muted);
+  font: 0.75rem/1.5 var(--mono);
+}
+#ccPages button {
+  padding: 4px;
+  width: 37px;
+}
+#ccEffect {
+  padding-top: 19px;
+}
+#ccEffect h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-weight: 710;
+  font-size: 0.88rem;
+}
+#ccEffect p {
+  font-size: 0.78rem;
+  line-height: 1.56;
+  margin: 4px 0 9px;
+  color: var(--muted);
+}
+#ccLinked {
+  border: 1px dashed var(--stroke);
+  border-radius: 13px;
+  background: var(--paper);
+}
+#ccLinked .ccDelta {
+  padding: 12px 15px;
+}
+#ccLinked .ccMove {
+  font-size: 0.798rem;
+}
+.ccExport fieldset {
+  margin: 0;
+  min-width: 0;
+}
+.ccExport input {
+  height: 17px;
+  width: 17px;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--solid);
+}
+#ccDialog .ccExport fieldset > label {
+  margin-top: 11px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 12px;
+  cursor: pointer;
+  font-size: 0.87rem;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#ccDialog .ccExport fieldset > label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#ccDialog .ccExport fieldset > label:has(:checked) {
+  background: var(--tint);
+  border-color: var(--stroke);
+  box-shadow: inset 0 0 0 0.6px var(--stroke);
+}
+#ccDialog .ccExport fieldset > label:has(:disabled) {
+  cursor: default;
+  color: var(--muted);
+  background: var(--soft);
+}
+#ccDialog .ccExport label .icon {
+  width: 21px;
+  height: 21px;
+  color: var(--muted);
+  flex: none;
+}
+#ccDialog .ccExport label:has(:checked) .icon {
+  color: var(--accent);
+}
+#ccDialog .ccExport label b {
+  font-weight: 730;
+}
+#ccDialog .ccExport label small {
+  display: block;
+  color: var(--muted);
+  font-weight: 510;
+  line-height: 1.54;
+  margin-top: 3px;
+  font-size: 0.768rem;
+}
+.ccConsentWrap {
+  margin: 9px 2px 15px;
+}
+#ccDialog .ccConsentWrap label {
+  display: flex;
+  align-items: flex-start;
+  font-size: 0.79rem;
+  line-height: 1.53;
+  color: var(--ink);
+  gap: 10px;
+  cursor: pointer;
+}
+.ccConsentWrap input {
+  margin: 2px 0 0;
+}
+.ccMessage {
+  font-size: 0.78rem;
+  line-height: 1.57;
+  color: var(--positive);
+  margin-top: 13px;
+  overflow-wrap: anywhere;
+}
+.ccMessage:empty {
+  display: none;
+}
+#ccError,
+#ccDialog .ccWarn {
+  color: var(--err);
+}
+#ccDialog .ccFoot {
+  flex: none;
+  padding: 15px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.ccFoot > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#ccUseHint {
+  flex: 1;
+  min-width: 212px;
+  color: var(--muted);
+  font-size: 0.77rem;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#ccDialog #ccBack {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  #ccDialog .ccExport fieldset > label:not(:has(:disabled)):hover {
+    border-color: var(--stroke);
+  }
+  #ccDialog #ccBack:hover {
+    background: var(--soft);
+  }
+}
+
+@media (max-width: 818px) {
+  .ccContent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ccCheck {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  #ccDialog {
+    width: min(620px, 96vw);
+  }
+  .ccContent section {
+    padding: 15px;
+  }
+  .ccHead {
+    padding: 14px 15px;
+  }
+  #ccDialog .ccFoot {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .ccFoot > div {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  #ccDialog #ccBack {
+    margin-inline-end: auto;
+    padding-inline: 4px;
+  }
+  #ccDialog .ccFoot button {
+    font-size: 0.8rem;
+    padding-inline: 10px;
+    min-height: 40px;
+    gap: 6px;
+  }
+}
+@media (max-width: 520px) {
+  #ccDialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  #ccDialog .ccFoot {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  #ccDialog .ccFoot button {
+    font-size: 0.78rem;
+    padding-inline: 8px;
+    flex: 1 0 auto;
+  }
+  #ccDialog .ccFoot #ccBack {
+    flex: 0 0 38px;
+    gap: 0;
+  }
+  #ccBack span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ccContent section {
+    padding: 16px 12px;
+  }
+  .ccHead {
+    padding: 12px 14px;
+  }
+  #ccDialog .ccFoot #ccUse .icon {
+    display: none;
+  }
+  .ccNames,
+  .ccMove {
+    gap: 3px;
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+  }
+  .ccNames {
+    padding: 9px 12px;
+  }
+  .ccDelta,
+  #ccLinked .ccDelta {
+    padding: 10px 11px 12px;
+  }
+  .ccMove {
+    font-size: 0.82rem;
+  }
+  .ccMove bdi {
+    padding: 6px 7px;
+  }
+}
+@media (max-height: 550px) {
+  #ccDialog[open] {
+    overflow: auto;
+    display: block;
+  }
+  .ccContent {
+    overflow: visible;
+  }
+}
+#ccDialog .ccFoot small,
+#ccDialog .ccExport fieldset label small {
+  font-family: inherit;
+  letter-spacing: 0;
+  line-height: 1.54;
+}
+#ccDialog .ccExport fieldset label small#ccFile {
+  font-family: var(--mono);
+}
+#ccUseHint {
+  max-height: 6.8em;
+  overflow: auto;
+}
+@media (min-width: 819px) {
+  #ccDialog #ccConfirm {
+    display: none;
+  }
+}
+@media (max-width: 818px) {
+  #ccConfirm:not([hidden]) + #ccDownload {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  #ccDialog .ccFoot button {
+    font-size: 0.73rem;
+    padding-inline: 5px;
+  }
+  #ccConfirm .icon {
+    display: none;
+  }
+}

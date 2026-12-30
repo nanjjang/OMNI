@@ -1,3 +1,5 @@
+import { pickupReply } from "./handoff-example.js";
+import { reviewedStudio } from "./reviewed-studio.js";
 import { workspaceView } from "./studio-view.js";
 import { studioNav } from "./studio-nav.js";
 import { isProjectFile } from "./project.js";
@@ -764,6 +766,7 @@ function source() {
   $("pieceOpen").disabled = !table;
   $("teachOpen").disabled = !table || table.rows.length < 2;
   $("compare").disabled = !table;
+  $("reviewTable").disabled = !baseTable || baseTable.keys.length < 2 || !!seed;
   $("editRow").disabled = !table;
   $("example").disabled = !table;
   gridView.paint();
@@ -926,6 +929,7 @@ const sampleLaunchers = {
   twodesks: () => launchForm("twodesks"),
   shifts: shiftsDemo,
   origin: () => dispatchDemo("origin"),
+  handoff: () => dispatchDemo("handoff"),
   pickup: () => dispatchDemo(true),
   trace: traceDemo,
   dispatch: dispatchDemo,
@@ -1492,6 +1496,85 @@ const paster = pasteStudio({
     return true;
   },
 });
+// Request corrections against the editable source. Lookup columns remain
+// derived, so a reviewer can never write a correction into the wrong sheet.
+const deskCopies = reviewedStudio({
+  download,
+  use({ raw, edit, book }) {
+    projectControl.checkpoint(tr("Reviewed table", "검토한 표"));
+    newSource(true);
+    fresh = false;
+    input = null;
+    forgetExamples();
+    $("raw").value = raw;
+    row = edit.row;
+    source();
+    gridView.mode(false);
+    if (book) {
+      primaryBook = { ...book, table: baseTable };
+      $("book").textContent = book.sheet + " · " + book.filename;
+      copies.refresh(result !== null);
+      linker.refresh();
+    } else if (directory?.sameBook) {
+      directory = { ...directory, sameBook: false };
+    }
+    refreshTool?.();
+    requestAnimationFrame(() => {
+      if (document.querySelector("dialog[open]")) return;
+      const sheet = $("sheet");
+      const target = sheet.querySelector(
+        '.selected [data-field="' + edit.column + '"]',
+      );
+      if (target) target.dataset.found = "";
+      sheet.focus({ preventScroll: true });
+      (target || sheet).scrollIntoView({ block: "center", inline: "center" });
+    });
+  },
+});
+function requestReview(example = null) {
+  if (seed || !baseTable || baseTable.keys.length < 2) return;
+  const left = baseTable,
+    book = sourceBook(),
+    ref = directory,
+    join = lookup,
+    rev = fileRevision,
+    before = table;
+  const plan = {
+    kind: "grid",
+    table: left,
+    example,
+    valid: () =>
+      left === baseTable &&
+      rev === fileRevision &&
+      directory === ref &&
+      join === lookup &&
+      book === sourceBook(),
+    preview(copy, valid, close) {
+      deskCopies.open({
+        book,
+        copy,
+        before,
+        lookup: join,
+        reference: ref?.table,
+        valid,
+        close,
+      });
+    },
+  };
+  paster.reviewTable(plan);
+}
+$("reviewTable").onclick = () => requestReview();
+function reviewButton() {
+  const button = $("reviewTable");
+  button.hidden = !!seed;
+  button.querySelector("span").textContent = tr("Request edits", "수정 요청");
+  button.title = tr(
+    "Request edits or review a reply for the source table",
+    "원본 표의 수정을 요청하거나 답장을 검토하세요",
+  );
+}
+reviewButton();
+$("lang").addEventListener("click", reviewButton);
 if (!seed) offlineStudio({ original, download });
 gallery({
   currentTool,
@@ -2189,7 +2272,7 @@ async function dispatchDemo(connect = false) {
         sameBook: true,
       };
       const fields = ["Pickup time", "Collection point"];
-      if (connect === "origin") {
+      if (connect === "origin" || connect === "handoff") {
         directory = sheetData;
         lookup = {
           on: [{ left: "Desk", right: "Desk" }],
@@ -2200,6 +2283,10 @@ async function dispatchDemo(connect = false) {
         row = 9;
         source();
         results.go(row, 2);
+        if (connect === "handoff") {
+          requestReview(pickupReply(baseTable));
+          return;
+        }
         results.focus();
         values.show(row, 2);
       } else linker.open({ directory: sheetData, fields });
