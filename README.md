@@ -8,13 +8,23 @@
 
 **Try it in the browser.** Choose **Badge** in the preview. Change the first example to `Maya Chen (D-042)`. The second line should read `Alex Kim (R-018)`. Choose **Focus** to see the table, rule and result together. Your files stay in your browser during conversion. No account or API key is required.
 
+## Trade edits by QR
+
+A workshop moved. Show three sessions on another phone, change the room for **0058** and scan the reply back. The staff roster stays with you. You can also try both roles on one screen.
+
+[![Scan to try a schedule change and review the two edited fields](docs/relay.png)](https://nanjjang.github.io/OMNI/#relay)
+
+[Try the QR exchange](https://nanjjang.github.io/OMNI/#relay) · [Open a request](https://nanjjang.github.io/OMNI/#inbox) · [Print a practice sheet](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-QR-Workshop.pdf) · [Use your own data](GUIDE.md#send-a-request-by-qr)
+
+A request QR contains the selected data. Share it only with your reviewer. You can also send a JSON file and a link to the empty reader.
+
 ## Two people edited the same cell
 
 You sent an order for **5** units. Your spreadsheet now says **6**. A teammate replies with **8** and a new pickup desk. [Watch for 30 seconds, then choose what your Excel copy should say](https://nanjjang.github.io/OMNI/watch/).
 
 [![Choose 6 units and desk B3 to move collection to the west entrance](docs/watch/cover.png)](https://nanjjang.github.io/OMNI/watch/)
 
-[Try the full review](https://nanjjang.github.io/OMNI/#handoff) · [Download both sides](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-Kit.zip) · [Use your own spreadsheet](GUIDE.md#keep-one-edit-from-a-reply)
+[Try the full review](https://nanjjang.github.io/OMNI/#handoff) · [Download both sides](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Handoff-Kit.zip) · [Use your own spreadsheet](GUIDE.md#keep-one-edit-from-a-reply)
 
 ## Teach a rule in 30 seconds
 
@@ -30,7 +40,7 @@ The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit w
 
 ## Ask for a correction without sharing the whole schedule
 
-[Make a review page](https://nanjjang.github.io/OMNI/#reply) · [Try the recipient’s view](https://nanjjang.github.io/OMNI/reply/) · [Download the offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip)
+[Make a review page](https://nanjjang.github.io/OMNI/#reply) · [Try the recipient’s view](https://nanjjang.github.io/OMNI/reply/) · [Download the offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Reply-Kit.zip)
 
 Pick three workshops, leave out the staff list and let a teammate edit just the times and rooms. They open one HTML file and send back a small JSON reply. Compare it with your current notes and the copy you sent. Keep your **09:48** change and accept their **Lab 2**. [Follow the handoff](GUIDE.md#send-an-offline-review-page).
 

@@ -4,7 +4,7 @@
 
 ## Keep one edit from a reply
 
-[Film and interactive workbook](https://nanjjang.github.io/OMNI/watch/) · [Open the reply in Studio](https://nanjjang.github.io/OMNI/#handoff) · [Offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-Kit.zip) · [30s MP4](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-en.mp4)
+[Film and interactive workbook](https://nanjjang.github.io/OMNI/watch/) · [Open the reply in Studio](https://nanjjang.github.io/OMNI/#handoff) · [Offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Handoff-Kit.zip) · [30s MP4](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Handoff-en.mp4)
 
 Order `0460` used to have 5 units at desk A1. Your workbook now has 6. A colleague saw 5, asked for 8 and moved pickup to B3. Keep the 6 and accept the new desk.
 
@@ -37,7 +37,7 @@ If a cell is protected, has an unsupported format or cannot keep an exact number
 
 ## Find an order across two sheets
 
-[Open the orders](https://nanjjang.github.io/OMNI/#project) · [Offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Project-Kit.zip) · [Focus mode](docs/focus.png)
+[Open the orders](https://nanjjang.github.io/OMNI/#project) · [Offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Project-Kit.zip) · [Focus mode](docs/focus.png)
 
 The order sheet has the city **부산**. A separate pickup sheet has the location **North hall**. Find the order that matches both.
 
@@ -54,9 +54,43 @@ Switch between **Source** and **Transform** using the bottom bar. Use the arrows
 
 Search without `@` to find commands and examples in English or Korean. Try **Focus** or **집중**. **Rows** searches the source table and linked fields. The magnifying glass in **Output** searches generated results. In a table with no rule, switching the preview leaves all the original columns in the export.
 
+## Send a request by QR
+
+[Try both sides on one screen](https://nanjjang.github.io/OMNI/#relay) · [Open the reader](https://nanjjang.github.io/OMNI/#inbox) · [Print the exercise](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-QR-Workshop.pdf)
+
+Two workshops are in East studio. Move **0058** to **Lab 2**. Leave **0042** where it is.
+
+1. Open the exercise and choose **Show request QR → Try it on this screen**. This practice view passes real QR images to the reader. It uses sample notes, even when you have another table open.
+2. Go to the second record and check **0058**. Change **Room**. Choose **Review reply → Reply QR → Show reply QR → Read as the sender**.
+3. Compare the original and proposed room. Tick the change and apply. Check that the team, the rehearsal and the first room are still in the notes. Use Undo to bring back the old room.
+
+### Use two devices
+
+In your source table choose **Request edits**. In notes choose **Share & review edits → Review page**. Select IDs, records and permissions as described [below](#send-only-what-the-reviewer-needs). Choose **Preview page → QR**.
+
+1. Have the reviewer scan the small link with a phone camera. It opens an empty reader on GitHub Pages. To stay offline, open **Gallery → Inbox** in a saved copy of OMNI instead.
+2. On the reviewing device choose **Scan request**. On the sending device choose **Show request QR**. The large code contains the data. Center it in the scanner. Alternatively, save the QR image and open, paste or drop it in the scanner. A camera is optional. It starts only on request and stops when the scan finishes, the scanner closes or the tab is hidden.
+3. If the request spans codes, show them one at a time or play the sequence. The reader accepts them in any order and shows missing numbers. Reopening the code viewer creates a new set. Reset the reader before changing sets.
+4. The reviewer edits a field, checks **Review reply** and chooses **Reply QR → Show reply QR**. On the original device select **Scan their reply**. The original request stays attached for comparison. Keep a copy before closing the workspace if you need it later.
+5. Choose **Compare**, review the differences and select what to keep. For a later comparison, open **Replies → Scan reply** and add the original request file. A match checks IDs, editable fields and old values. It does not prove who made the edits.
+
+### Print for a workshop
+
+After showing a request, choose **Print handout**. Pick A4 or US Letter. The paper follows the request language. The title and link to the empty reader can be hidden separately. Use **Print or save PDF** at 100% with browser headers and footers off. **Save printable HTML** creates a standalone document that you can open in a browser and print later.
+
+Each page holds up to four numbered data codes. Keep matching set IDs together. To work from a PDF, scan the printed codes or open clear PNG, JPEG or WebP screenshots of entire pages in the reader. If a photo misses a number, move closer and capture just that code. Convert a PDF page to an image before opening it in the reader.
+
+**Anyone who sees the codes can read the data.** Hiding a printed title leaves it in the request. Check the selected fields and rows before showing or printing. The codes are compressed, unencrypted and limited to 48 KiB of UTF-8 JSON and 24 codes. The number of records that fit depends on the content. Save JSON if the transfer is too large.
+
+### Send a data file
+
+For a channel that blocks HTML attachments, set **Send as → JSON** in the preview. Save `Request.omni.review.json` and use **Copy instructions** to send the reader link in the selected language. The text you copy does not include your records. The recipient can open the file in [Inbox](https://nanjjang.github.io/OMNI/#inbox), make changes and download `OMNI-Reply.json`. Inbox can also read an OMNI review HTML file as data and rebuild the form locally.
+
+The [offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Reply-Kit.zip) contains both languages, the two QR images, both JSON files and a ready-to-use HTML review page. Use the same language folder for both sides. Compare the sample reply with `2-Current.txt` to see what happens when you both change the time.
+
 ## Send an offline review page
 
-[Make the page](https://nanjjang.github.io/OMNI/#reply) · [Open as the reviewer](https://nanjjang.github.io/OMNI/reply/) · [Try both sides offline](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip) · [Phone view](docs/reply-phone.png)
+[Make the page](https://nanjjang.github.io/OMNI/#reply) · [Open as the reviewer](https://nanjjang.github.io/OMNI/reply/) · [Try both sides offline](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Reply-Kit.zip) · [Phone view](docs/reply-phone.png)
 
 A workshop organizer wants a teammate to confirm three rooms and times. The organizer also has a private rehearsal and a staffing column. Only the three public workshops should leave the organizer’s computer.
 
@@ -78,7 +112,7 @@ Open the HTML file in a browser you trust. Select **0058**, change the time to `
 
 ### Resolve a difference
 
-Unzip the [exercise](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip). Open `OMNI.html`. In **Paste data**, paste the contents of `en/2-Current.txt`. Choose **Share & review edits → Replies**. Select your reply or `en/OMNI-Reply.json` and the original `en/OMNI-Review.html`. Use **Code** and click **Compare**.
+Unzip the [exercise](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Reply-Kit.zip). Open `OMNI.html`. In **Paste data**, paste the contents of `en/2-Current.txt`. Choose **Share & review edits → Replies**. Select your reply or `en/OMNI-Reply.json` and the original `en/OMNI-Review.html`. Use **Code** and click **Compare**.
 
 [![Only the room is selected. The start time changed to 09:48 locally and 09:55 in the reply.](docs/reply-compare.png)](https://nanjjang.github.io/OMNI/#reply)
 
@@ -94,7 +128,7 @@ Choose **Select simple edits** then **Apply 1 edit**. Compare with `en/3-Room-on
 
 ## Reopen a project on another device
 
-[Open the example](https://nanjjang.github.io/OMNI/#project) · [Download the offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Project-Kit.zip) · [See the phone layout](docs/project-phone.png)
+[Open the example](https://nanjjang.github.io/OMNI/#project) · [Download the offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Project-Kit.zip) · [See the phone layout](docs/project-phone.png)
 
 You stopped at order **0460**. Studio can reopen the source, the three pickup desks, the rules and your place in the table from one file. Try it with the sample orders.
 

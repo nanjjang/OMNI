@@ -8,13 +8,23 @@
 
 **바로 해 보세요.** 미리보기에서 **배송**을 고르고 첫 행의 원하는 결과를 `김하늘 (0021)`로 바꿔 보세요. 두 번째 줄에 `박지우 (0022)`가 나와요. **집중**을 누르면 표와 규칙, 결과를 한 화면에 볼 수 있어요. 변환은 브라우저 안에서 이뤄져요. 계정이나 API 키도 필요 없어요.
 
+## QR로 수정 주고받기
+
+수업 세 개를 휴대폰으로 보내고 **0058**번 장소만 바꿔서 답장해 보세요. 담당자 명단은 내 기기에 남아요. 휴대폰이 없어도 한 화면에서 양쪽을 다 체험할 수 있어요.
+
+[![워크숍 일정과 장소를 고쳐 답장하는 예제 열기](docs/relay-ko.png)](https://nanjjang.github.io/OMNI/#relay)
+
+[한 화면에서 체험](https://nanjjang.github.io/OMNI/#relay) · [받은 요청 열기](https://nanjjang.github.io/OMNI/#inbox) · [실습지 인쇄](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-QR-Workshop.pdf) · [내 자료로 해 보기](GUIDE.ko.md#qr로-수정-주고받기)
+
+요청 QR에는 선택한 자료가 담겨요. 검토할 사람에게만 보여 주세요. JSON 파일과 빈 리더 주소를 따로 보내도 돼요.
+
 ## 두 사람이 같은 셀을 고쳤다면
 
 주문 수량을 **5개**로 적어 보냈어요. 내가 **6개**로 고친 사이 동료는 **8개**로 바꾸고 창구도 옮겨 달라고 했어요. [30초 영상을 보고 사본에 담을 값을 직접 골라 보세요.](https://nanjjang.github.io/OMNI/watch-ko/)
 
 [![수량은 6개로 두고 창구만 B3로 바꾸면 수령 장소가 서쪽 입구로 바뀝니다](docs/watch-ko/cover.png)](https://nanjjang.github.io/OMNI/watch-ko/)
 
-[스튜디오에서 검토](https://nanjjang.github.io/OMNI/#handoff) · [오프라인 예제 받기](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-Kit.zip) · [내 엑셀에 적용하기](GUIDE.ko.md#답장에서-한-항목만-반영하기)
+[스튜디오에서 검토](https://nanjjang.github.io/OMNI/#handoff) · [오프라인 예제 받기](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Handoff-Kit.zip) · [내 엑셀에 적용하기](GUIDE.ko.md#답장에서-한-항목만-반영하기)
 
 ## 30초 만에 규칙 가르치기
 
@@ -30,7 +40,7 @@
 
 ## 담당자 명단은 빼고 수업 일정만 확인받기
 
-[검토 페이지 만들기](https://nanjjang.github.io/OMNI/#reply) · [받는 사람으로 열기](https://nanjjang.github.io/OMNI/reply-ko/) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip)
+[검토 페이지 만들기](https://nanjjang.github.io/OMNI/#reply) · [받는 사람으로 열기](https://nanjjang.github.io/OMNI/reply-ko/) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Reply-Kit.zip)
 
 수업 세 개를 고르고 동료가 시각과 장소만 고칠 수 있게 해 보세요. 동료는 HTML 파일 하나를 열고 수정한 내용만 작은 JSON 파일로 돌려줘요. 보낸 페이지와 내 메모를 대조해 내가 고친 **09:48**은 유지하고 동료가 제안한 **실험실 2**만 반영할 수 있어요. [처음부터 따라 하기](GUIDE.ko.md#오프라인-검토-페이지로-수정-주고받기)
 

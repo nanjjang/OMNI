@@ -4,7 +4,7 @@
 
 ## 답장에서 한 항목만 반영하기
 
-[영상과 엑셀 예제](https://nanjjang.github.io/OMNI/watch-ko/) · [스튜디오로 바로 가기](https://nanjjang.github.io/OMNI/#handoff) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-Kit.zip) · [한국어 영상 30초](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-ko.mp4)
+[영상과 엑셀 예제](https://nanjjang.github.io/OMNI/watch-ko/) · [스튜디오로 바로 가기](https://nanjjang.github.io/OMNI/#handoff) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Handoff-Kit.zip) · [한국어 영상 30초](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Handoff-ko.mp4)
 
 `0460`번 주문을 5개, A1 창구로 적어 보냈어요. 내가 수량을 6개로 고친 사이 동료는 8개로 바꾸고 B3 창구에서 받고 싶다고 답했어요. 수량은 6개로 두고 창구만 옮겨 볼게요.
 
@@ -39,7 +39,7 @@
 
 ## 두 시트에서 주문 한 건 찾기
 
-[주문표 열기](https://nanjjang.github.io/OMNI/#project) · [오프라인 실습](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Project-Kit.zip) · [집중 모드](docs/focus-ko.png)
+[주문표 열기](https://nanjjang.github.io/OMNI/#project) · [오프라인 실습](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Project-Kit.zip) · [집중 모드](docs/focus-ko.png)
 
 주문표에는 **부산**이, 별도 창구 표에는 **North hall**이 적혀 있어요. 둘을 같이 검색해 주문 번호를 찾아보세요.
 
@@ -56,9 +56,43 @@
 
 검색창에 `@` 없이 입력하면 명령과 예시를 찾을 수 있어요. 영어 화면에서 **집중**을 검색해도 되고 한국어 화면에서 **Focus**를 검색해도 돼요. 원본 표와 연결된 열은 **행**에서, 규칙으로 만든 값은 **결과** 영역의 돋보기로 찾으세요. 규칙이 비어 있을 때 미리보기에서 열을 바꿔도 원본 내보내기에 모든 열이 남아요.
 
+## QR로 수정 주고받기
+
+[한 기기로 양쪽 체험](https://nanjjang.github.io/OMNI/#relay) · [받은 요청 열기](https://nanjjang.github.io/OMNI/#inbox) · [실습지 인쇄](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-QR-Workshop.pdf)
+
+수업 두 개의 장소가 **동쪽 작업실**이에요. **0042**는 그대로 두고 **0058**만 **실험실 2**로 옮겨 보세요.
+
+1. 체험 화면에서 **요청 QR 표시 → 이 화면에서 연습**을 누르세요. 실제 QR 이미지를 이 기기에서 읽어요. 다른 표에 작업 중인 내용이 있어도 연습에는 예제 메모를 써요.
+2. 두 번째 수업의 번호가 **0058**인지 확인하고 **장소**를 바꾸세요. **답장 확인 → 답장 QR → 답장 QR 표시 → 이 화면에서 답장 받기**를 누르세요.
+3. 이전 장소와 받은 값을 비교하세요. 바꿀 항목을 선택하고 반영하세요. 담당자와 내부 리허설, 첫 번째 수업의 장소가 그대로 남았는지 확인하세요. 실행 취소로 원상 복구할 수 있어요.
+
+### 두 기기에서 주고받기
+
+표에서는 원본의 **수정 요청**을, 메모에서는 **수정 주고받기 → 검토 페이지**를 누르세요. [보여 줄 내용 고르기](#보여-줄-내용-고르기)를 참고해 기준 열, 보낼 행, 수정할 수 있는 항목을 정하세요. **미리보기 → QR**을 선택하세요.
+
+1. 상대방은 휴대폰 기본 카메라로 작은 QR을 여세요. GitHub Pages에서 데이터가 비어 있는 리더가 열려요. 인터넷 없이 쓰려면 미리 저장한 OMNI에서 **갤러리 → 받은 요청**을 여세요.
+2. 상대방이 **요청 QR 읽기**를 누른 다음, 보내는 쪽에서 **요청 QR 표시**를 누르세요. 큰 QR에는 실제 자료가 들어 있어요. 화면 가운데 맞추세요. 카메라 대신 저장한 이미지를 선택하거나 붙여넣거나 끌어 놓을 수도 있어요. 카메라는 직접 켤 때만 시작하며, 다 읽거나 창을 닫거나 탭을 바꾸면 꺼져요.
+3. 여러 장이면 한 장씩 넘기거나 자동 넘김을 사용하세요. 어떤 순서로 읽어도 빠진 번호를 알려 줘요. QR 창을 닫고 다시 열면 새 묶음이 만들어져요. 새 묶음으로 바꿀 때는 읽기 화면을 초기화하세요.
+4. 상대방이 수정한 뒤 **답장 확인 → 답장 QR → 답장 QR 표시**를 누르세요. 보낸 기기에서 **답장 QR 읽기**를 누르면 처음 보낸 요청이 비교용으로 첨부돼요. 나중에 검토하려면 이 화면에서 원본을 저장해 두세요.
+5. **비교하기**를 눌러 필요한 항목만 반영하세요. 나중에 다시 열 때는 **수정본 → 답장 QR 읽기**에서 답장을 읽고 보낸 요청도 함께 여세요. 원본을 대조하면 기준 값, 수정 가능 항목, 이전 값을 확인할 수 있어요. 작성자의 신원은 별도로 확인하세요.
+
+### 안내지 인쇄하기
+
+요청 QR을 표시한 뒤 **안내지 인쇄**를 누르세요. A4 또는 US Letter를 고르세요. 안내지 언어는 검토 요청에서 지정한 언어를 따라요. 제목과 빈 리더 주소를 각각 숨길 수 있어요. **인쇄 또는 PDF로 저장**을 누른 뒤 배율 100%로 맞추고 머리글과 바닥글을 끄세요. **인쇄용 HTML 저장**으로 파일을 받아 두면 나중에 브라우저에서 바로 인쇄할 수 있어요.
+
+한 쪽에 요청 QR이 네 장까지 들어가요. 같은 묶음 번호끼리 모으세요. [실습지의 두 번째 쪽](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-QR-Workshop.pdf)은 한국어예요. 종이에서 직접 읽거나, PDF의 각 쪽을 PNG, JPEG, WebP 이미지로 저장하고 리더에서 여세요. 빠진 번호가 있다면 그 QR만 가까이에서 다시 읽으세요.
+
+**QR을 본 사람은 누구나 공유한 값을 읽을 수 있어요.** 인쇄물에서 제목을 숨겨도 QR 안에는 제목이 남아요. 인쇄하거나 보여 주기 전에 행과 항목을 확인하세요. QR에는 암호화하지 않은 압축 데이터가 들어가요. UTF-8 JSON 기준 최대 48KiB, QR 24장까지 지원해요. 담을 수 있는 행 수는 내용에 따라 달라요. 더 큰 자료는 JSON으로 저장하세요.
+
+### 데이터 파일 보내기
+
+HTML 첨부가 어려울 때는 미리보기의 **보낼 형식**에서 **JSON**을 고르세요. `Request.omni.review.json`을 저장하고 **안내 문구 복사**를 누르세요. 선택한 언어로 복사되는 안내에는 빈 리더 주소만 들어가고 기록은 들어가지 않아요. 상대방은 [받은 요청](https://nanjjang.github.io/OMNI/#inbox)에서 파일을 열고 고친 내용을 `OMNI-Reply.json`으로 저장해요. 검토용 HTML을 이 화면에 넣으면 자료만 읽고 새 양식을 만들어요.
+
+[오프라인 키트](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Reply-Kit.zip)에는 한국어와 영어 예제, 요청과 답장의 QR 이미지와 JSON, 바로 열 수 있는 검토용 HTML이 있어요. 양쪽에서 같은 언어 폴더를 쓰세요. 예제 답장과 `ko/2-Current.txt`를 비교하면 두 사람이 같은 시각을 서로 다르게 고친 경우를 연습할 수 있어요.
+
 ## 오프라인 검토 페이지로 수정 주고받기
 
-[보내는 화면](https://nanjjang.github.io/OMNI/#reply) · [답장 직접 써 보기](https://nanjjang.github.io/OMNI/reply-ko/) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip) · [휴대폰 화면](docs/reply-phone-ko.png)
+[보내는 화면](https://nanjjang.github.io/OMNI/#reply) · [답장 직접 써 보기](https://nanjjang.github.io/OMNI/reply-ko/) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Reply-Kit.zip) · [휴대폰 화면](docs/reply-phone-ko.png)
 
 워크숍 담당자가 동료에게 수업 세 개의 장소와 시각을 확인해 달라고 부탁하려고 해요. 내부 리허설과 담당자 명단은 내 컴퓨터에 남기고, 공개할 수업만 보내 볼게요.
 
@@ -80,7 +114,7 @@
 
 ### 서로 다르게 고친 값 확인하기
 
-[실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip)의 압축을 풀고 `OMNI.html`을 여세요. **붙여넣기**에서 `ko/2-Current.txt`의 내용을 붙여 넣고 **수정 주고받기 → 수정본**을 누르세요. 직접 저장한 답장이나 `ko/OMNI-Reply.json`을 고르고 원본 `ko/OMNI-Review.html`을 추가하세요. **번호**를 기준 열로 두고 **비교하기**를 누르세요.
+[실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Reply-Kit.zip)의 압축을 풀고 `OMNI.html`을 여세요. **붙여넣기**에서 `ko/2-Current.txt`의 내용을 붙여 넣고 **수정 주고받기 → 수정본**을 누르세요. 직접 저장한 답장이나 `ko/OMNI-Reply.json`을 고르고 원본 `ko/OMNI-Review.html`을 추가하세요. **번호**를 기준 열로 두고 **비교하기**를 누르세요.
 
 [![장소만 선택된 상태에서 내 메모의 09:48과 동료가 제안한 09:55를 비교하는 화면](docs/reply-compare-ko.png)](https://nanjjang.github.io/OMNI/#reply)
 
@@ -96,7 +130,7 @@
 
 ## 다른 기기에서 프로젝트 이어하기
 
-[예시 열기](https://nanjjang.github.io/OMNI/#project) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Project-Kit.zip) · [휴대폰 화면](docs/project-phone-ko.png)
+[예시 열기](https://nanjjang.github.io/OMNI/#project) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Project-Kit.zip) · [휴대폰 화면](docs/project-phone-ko.png)
 
 주문 **0460**을 확인하다가 자리를 비웠어요. 프로젝트 파일 하나로 원본 주문표, 창구 세 곳의 수령 시간표, 라벨 규칙을 다시 열고 보던 행에서 이어갈 수 있어요.
 
