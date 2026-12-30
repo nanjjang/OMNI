@@ -1,0 +1,185 @@
+import { tr } from "./locale.js";
+import { byId as $, el, action } from "./entry-fields.js";
+import {
+  editsForPage,
+  parseReply,
+  replyLimit,
+  replyText,
+} from "./review-page-data.js";
+
+// Only the proposed values, their originals, field names and exact keys
+// leave this editor. The sender can compare with a retained HTML file.
+export function returnReview(data, { get, select, saved, restore }) {
+  const modal = $("summary");
+  const set = (id, s) => ($(id).textContent = s);
+  const showError = (msg) => {
+    set("message", msg);
+    $("message").scrollIntoView({ block: "nearest" });
+  };
+  let visible = [],
+    shown = 0;
+  const n = (x) => x.toLocaleString(document.documentElement.lang);
+  const value = (x) =>
+    el("bdi", x === "" ? "blank" : "", x || tr("(empty)", "(빈 값)"));
+  function more() {
+    const start = shown;
+    const { edits } = get();
+    const delta = $("delta");
+    while (shown < visible.length && shown - start < 30) {
+      const [i, j] = visible[shown++];
+      const key = data.rows[i].slice(0, data.ids.length).join(" · ");
+      const field = data.keys[j];
+      const pair = el("article", "pair");
+      const head = el("div", "pairTop");
+      const edit = action("", tr("Edit", "수정"), () => {
+        modal.close();
+        select(i, j);
+      });
+      edit.setAttribute(
+        "aria-label",
+        tr("Edit " + key + " · " + field, key + " · " + field + " 수정"),
+      );
+      const title = el("h3");
+      title.append(el("bdi", null, key), el("bdi", null, field));
+      head.append(title, edit);
+      const diff = el("div", "diff");
+      const before = el("div"),
+        after = el("div");
+      before.append(
+        el("span", null, tr("Original", "이전 값")),
+        value(data.rows[i][j]),
+      );
+      after.append(
+        el("span", null, tr("New", "수정 값")),
+        value(edits.get(i).get(j)),
+      );
+      diff.append(before, after);
+      pair.append(head, diff);
+      delta.append(pair);
+    }
+    $("more").hidden = shown === visible.length;
+    set(
+      "more",
+      tr("Show more", "더 보기") + " · " + n(shown) + " / " + n(visible.length),
+    );
+    if (start > 0) delta.children[start].querySelector("button").focus();
+  }
+  $("more").onclick = more;
+  $("review").onclick = () => {
+    const { edits, total } = get();
+    set("message", "");
+    if (!total) {
+      $("fields").querySelector("input")?.focus();
+      showError(
+        tr(
+          "Change a field to create a reply.",
+          "답장을 만들려면 먼저 항목을 수정하세요.",
+        ),
+      );
+      return;
+    }
+    set(
+      "summaryTitle",
+      tr(
+        "Review " + n(total) + (total === 1 ? " edit" : " edits"),
+        "수정 " + n(total) + "건 확인",
+      ),
+    );
+    set(
+      "shareNotice",
+      tr(
+        "This file contains IDs, changed field names, original values and new values in plain text. Send it back to the person who gave you this page.",
+        "답장에는 기준 값, 수정한 열 이름, 이전 값과 새 값이 평문으로 들어가요. 이 페이지를 준 사람에게 파일을 돌려보내세요.",
+      ),
+    );
+    set("back", tr("Back", "돌아가기"));
+    $("close").setAttribute("aria-label", tr("Close", "닫기"));
+    $("download").querySelector("span").textContent = tr(
+      "Download reply",
+      "답장 저장",
+    );
+    visible = [];
+    for (const [i, row] of edits)
+      for (const j of row.keys()) visible.push([i, j]);
+    visible.sort(([a, c], [b, d]) => a - b || c - d);
+    shown = 0;
+    more();
+    modal.showModal();
+    $("summaryBody").scrollTop = 0;
+  };
+  $("close").onclick = $("back").onclick = () => modal.close();
+  modal.onclose = () => {
+    if (modal.open) return;
+    visible = [];
+    $("delta").replaceChildren();
+    set("sendError", "");
+  };
+  $("download").onclick = () => {
+    try {
+      const file = new Blob([replyText(data, get().edits)], {
+        type: "application/json;charset=utf-8",
+      });
+      const a = document.createElement("a");
+      const href = URL.createObjectURL(file);
+      a.href = href;
+      a.download = "OMNI-Reply.json";
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 60000);
+      saved();
+      modal.close();
+      set(
+        "announce",
+        tr(
+          "Download requested. Send OMNI-Reply.json back to the sender.",
+          "다운로드를 시작했어요. 보낸 사람에게 OMNI-Reply.json을 돌려주세요.",
+        ),
+      );
+    } catch (e) {
+      set("sendError", e.message);
+    }
+  };
+  let loadVersion = 0;
+  $("load").onclick = () => {
+    $("file").value = "";
+    $("file").click();
+  };
+  $("file").onchange = async () => {
+    const file = $("file").files?.[0];
+    if (!file) return;
+    const revision = ++loadVersion,
+      { version } = get();
+    try {
+      if (file.size > replyLimit)
+        throw Error(
+          tr("Choose a reply under 16 MB.", "16MB 이내의 답장을 선택하세요."),
+        );
+      const payload = new TextDecoder("utf-8", { fatal: true }).decode(
+        await file.arrayBuffer(),
+      );
+      if (revision !== loadVersion) return;
+      const values = editsForPage(data, parseReply(payload));
+      if (get().version !== version || modal.open)
+        throw Error(
+          tr(
+            "Your edits changed while reading. Open the reply again.",
+            "파일을 읽는 중에 내용이 바뀌었어요. 답장을 다시 열어 주세요.",
+          ),
+        );
+      if (
+        get().dirty &&
+        !confirm(
+          tr(
+            "Replace unsaved edits with the changes in this reply?",
+            "저장하지 않은 수정을 이 답장으로 바꿀까요?",
+          ),
+        )
+      )
+        return;
+      restore(values);
+    } catch (e) {
+      if (revision === loadVersion) showError(e.message);
+    }
+  };
+}

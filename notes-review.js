@@ -1,6 +1,6 @@
 // A review is a projection of an existing set of notes. Rows omitted from
 // the sheet are never deletions. IDs identify records and cannot be edited.
-import { recordKey } from "./review-page-data.js";
+import { recordKey, editsForPage } from "./review-page-data.js";
 import { buildIndex } from "./compare.js";
 import { finish } from "./steps.js";
 import { tr } from "./locale.js";
@@ -211,21 +211,13 @@ export function reviewReply(plan, reply, ids, original = null) {
       "Match by " + reply.ids.join(" + ") + " in that order.",
       "답장의 기준 열을 순서대로 고르세요. " + reply.ids.join(" + "),
     );
-  if (original && !sameIds(original.ids))
-    fail(
-      "Choose the page you sent with these IDs.",
-      "같은 기준 열로 보냈던 페이지를 고르세요.",
-    );
+  if (original) editsForPage(original, reply);
   const source = index(plan.table, ids, "notes");
-  const allowed = original ? index(original, ids, "base") : null;
   const fields = new Set();
   const items = [];
   let conflicts = 0,
     same = 0;
   const columns = new Map(plan.table.keys.map((name, i) => [name, i]));
-  const permitted = new Map(
-    original?.editable.map((k) => [k, original.keys.indexOf(k)]),
-  );
   for (const group of reply.rows) {
     const key = recordKey(group.id);
     const row = source.get(key);
@@ -234,31 +226,12 @@ export function reviewReply(plan, reply, ids, original = null) {
         "No matching note for “" + key + "”. Check the ID and leading zeros.",
         "‘" + key + "’에 맞는 메모가 없어요. 기준 열과 앞자리 0을 확인하세요.",
       );
-    const previous = allowed?.get(key);
     for (const { field: name, from, to } of group.changes) {
       const column = columns.get(name);
       if (column == null || ids.includes(name))
         fail(
           "Check the field “" + name + "” against the notes.",
           "원문의 ‘" + name + "’ 열을 확인하세요.",
-        );
-      if (
-        original &&
-        (previous == null ||
-          !permitted.has(name) ||
-          original.rows[previous][permitted.get(name)] !== from)
-      )
-        fail(
-          "This edit doesn't match the records, editable fields or values in the page you sent. Check “" +
-            name +
-            "” for " +
-            key +
-            ".",
-          "보낸 페이지의 대상, 수정 가능 항목 또는 원래 값과 달라요. " +
-            key +
-            "의 ‘" +
-            name +
-            "’ 항목을 확인하세요.",
         );
       fields.add(name);
       const before = plan.table.rows[row][column];

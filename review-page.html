@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="@@LANG@@"><head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>@@TITLE@@ · OMNI</title>
+<style id="typefaces">@@FONTS@@</style><style>@@PAGE_CSS@@</style></head>
+<body>
+<a class="skip" href="#editor" id="skip"></a>
+<header>
+ <div class="rail bar">
+  @@BRAND@@<span id="kind"></span>
+  <div class="actions">
+   <input type="file" id="file" accept=".json,application/json" hidden>
+   <button id="load">@icon(FolderOpen)<span></span></button>
+   <button id="lang"></button>
+   <button id="theme" aria-label="Theme">@icon(Moon)@icon(Sun)</button>
+  </div>
+ </div>
+</header>
+<main class="rail">
+ <section class="cover" aria-labelledby="title">
+  <div class="copy">
+    <div class="where">@icon(CloudOff)<span id="where"></span></div>
+    <h1 dir="auto" id="title"></h1>
+    <p dir="auto" id="note"></p>
+  </div>
+  <svg class="letter" viewBox="0 0 380 196" fill="none" aria-hidden="true">
+   <defs>
+    <pattern width="29" height="29" id="paper-grid" patternUnits="userSpaceOnUse"><path d="M0 29V0H29" stroke="#a9b9ff" opacity=".28"/></pattern>
+    <linearGradient id="front" x1="120" x2="260" y1="98" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#7874ff"/><stop offset="1" stop-color="#4945ef"/></linearGradient>
+   </defs>
+   <rect width="378" height="196" fill="url(#paper-grid)"/>
+   <path d="M-12 137Q73 155 75 91C76 65 20 87 41 120Q75 171 176 127M274 52Q305 9 389 47" stroke="#72dfda" stroke-width="1.75" stroke-linecap="round" stroke-dasharray="4 7"/>
+   <g transform="rotate(-9 199 107)">
+    <path d="M118 76 188 21Q201 12 214 21L290 76V166H118Z" fill="#4545b2"/>
+    <path d="M118 77 188 23Q201 15 214 23L290 77" stroke="#928fff" stroke-width="2.5"/>
+    <g class="paper">
+     <rect x="137" y="40" width="132" height="108" rx="9" fill="#eef1ff"/>
+     <path d="M151 57H209" stroke="#4143c4" stroke-width="7" stroke-linecap="round"/>
+     <path d="M152 74H240M152 85H213M152 96H226" stroke="#a9b3e6" stroke-width="4" stroke-linecap="round"/>
+     <rect x="228" y="49" width="30" height="29" rx="7" fill="#9ef2dc"/>
+     <path d="M236 63 241 68 251 57" stroke="#087d66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <path d="M116 78 201 122 290 78V162Q290 174 278 174H128Q116 174 116 162Z" fill="#948bff"/>
+    <path d="M116 79 203 125 290 79V162Q290 174 278 174H128Q116 174 116 162Z" fill="#6562f0"/>
+    <path d="M118 167 194 111Q203 104 212 111L288 168Q285 174 277 174H129Q121 174 118 167Z" fill="url(#front)"/>
+    <path d="M121 165 194 111Q203 104 212 111L284 165" stroke="#a69eff" stroke-width="2"/>
+    <path d="M182 143H216M207 133L217 143 207 153" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+   </g>
+   <g transform="translate(280 85) rotate(24)">
+    <path d="M9 2Q18-5 27 2V77L18 101 9 77Z" fill="#acffe4"/>
+    <path d="M18 17V77" stroke="#49d8bd" stroke-width="5"/>
+    <path d="M9 77H27L18 101Z" fill="#ffe7b9"/><path d="M14 90H22L18 101Z" fill="#253662"/>
+    <path d="M8 13H28" stroke="#f8fff8" stroke-width="5"/>
+   </g>
+   <path d="M90 40H109M100 30V50M307 57H320M313 50V64" stroke="#ecf2ff" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+ </section>
+ <p id="message" role="alert"></p>
+ <div class="spread">
+  <details id="index" class="panel" open>
+   <summary>@icon(ListFilter)<span id="findLabel"></span><span id="count"></span>@icon(ChevronDown)</summary>
+   <div class="filter">
+    <label>@icon(Search)<span class="sr" id="searchLabel"></span><input type="search" id="search" autocomplete="off" spellcheck="false"></label>
+    <div class="tabs"><button aria-pressed="true" id="all"></button><button aria-pressed="false" id="edited"></button></div>
+   </div>
+   <div id="records"></div>
+   <div id="pages" hidden>
+    <button id="prevPage">@icon(ChevronLeft)</button><span id="range"></span><button id="nextPage">@icon(ChevronRight)</button>
+   </div>
+  </details>
+  <section class="panel" id="editor" tabindex="-1" aria-labelledby="record">
+   <div class="top">
+    <span id="at"></span>
+    <div class="steps"><button id="prev">@icon(ChevronLeft)</button><button id="next">@icon(ChevronRight)</button></div>
+   </div>
+   <div id="recordInfo">
+    <div id="identifiers"></div>
+    <h2 id="record" tabindex="-1" dir="auto"></h2>
+    <dl id="context"></dl>
+   </div>
+   <h3 id="fieldsLabel">@icon(PencilLine)<span></span></h3>
+   <div id="fields"></div>
+   <div id="guide">@icon(Info)<p></p></div>
+  </section>
+ </div>
+ <noscript>Open the HTML file in a browser with JavaScript enabled. 브라우저에서 HTML 파일을 여세요.</noscript>
+</main>
+<footer><div class="rail bar">
+ <div class="progress"><b id="changed"></b><span id="whereNext"></span></div>
+ <button id="undo">@icon(Undo2)<span></span></button>
+ <button class="primary" id="review"><span></span>@icon(ArrowRight)</button>
+</div></footer>
+<div class="sr" id="announce" role="status"></div>
+<dialog id="summary" aria-labelledby="summaryTitle">
+ <div class="bar"><h2 id="summaryTitle"></h2><button id="close">@icon(X)</button></div>
+ <div id="summaryBody">
+  <p id="shareNotice"></p>
+  <div id="delta"></div>
+  <button id="more"></button>
+ </div>
+ <p id="sendError" role="alert"></p>
+ <div class="bar end">
+  <button id="back"></button>
+  <button class="primary" id="download">@icon(Download)<span></span></button>
+ </div>
+</dialog>
+<script type="application/json" id="omni-review-data">@@PAYLOAD@@</script>
+<script>@@PAGE_JS@@</script>
+</body></html>

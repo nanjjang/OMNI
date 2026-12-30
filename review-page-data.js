@@ -223,3 +223,56 @@ export function replyText(page, edits) {
     );
   return payload;
 }
+
+// Loading a partial draft and comparing a returned file must enforce the
+// exact same scope. Validate the whole reply before exposing any changes.
+export function editsForPage(page, reply) {
+  if (
+    page.ids.length !== reply.ids.length ||
+    !page.ids.every((v, i) => v === reply.ids[i])
+  )
+    throw Error(
+      tr(
+        "Choose the page you sent with these IDs.",
+        "같은 기준 열로 보냈던 페이지를 고르세요.",
+      ),
+    );
+  const allowed = new Map();
+  page.rows.forEach((r, i) =>
+    allowed.set(recordKey(r.slice(0, page.ids.length)), i),
+  );
+  const fields = new Map(
+    page.editable.map((name) => [name, page.keys.indexOf(name)]),
+  );
+  const edits = new Map();
+  for (const { id, changes } of reply.rows) {
+    const key = recordKey(id);
+    const row = allowed.get(key);
+    const values = new Map();
+    for (const { field, from, to } of changes) {
+      const col = fields.get(field);
+      if (
+        row === undefined ||
+        col === undefined ||
+        page.rows[row][col] !== from
+      )
+        throw Error(
+          tr(
+            "This edit doesn't match the records, editable fields or values in the page you sent. Check “" +
+              field +
+              "” for " +
+              key +
+              ".",
+            "보낸 페이지의 대상, 수정 가능 항목 또는 원래 값과 달라요. " +
+              key +
+              "의 ‘" +
+              field +
+              "’ 항목을 확인하세요.",
+          ),
+        );
+      values.set(col, to);
+    }
+    edits.set(row, values);
+  }
+  return edits;
+}
