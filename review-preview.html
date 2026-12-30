@@ -5,6 +5,11 @@
     <button id="rmDevice" aria-pressed="false">@icon(Smartphone)<span></span></button>
     <button id="rmSave" class="dark">@icon(Download)<span></span></button>
   </div>
-  <div id="rmMeta"><b id="rmAmount"></b><span id="rmTrial"></span></div>
+  <div id="rmMeta">
+    <label class="rmDelivery"><span id="rmFormatLabel"></span>
+      <select id="rmFormat"><option value="html"></option><option value="json"></option></select>
+    </label>
+    <b id="rmAmount" role="status"></b><span id="rmTrial"></span>
+  </div>
   <div class="rmFrame"><iframe id="rmFrame" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
 </dialog>

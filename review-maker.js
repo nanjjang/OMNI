@@ -3,6 +3,7 @@ import { byId as $, el } from "./entry-fields.js";
 import { reviewScope } from "./review-scope.js";
 import { reviewPage } from "./review-page-data.js";
 import { reviewHTML } from "./review-page-file.js";
+import { requestName, requestText } from "./review-request.js";
 const set = (id, text) => ($(id).textContent = text);
 const label = (id, text) => ($(id).querySelector("span").textContent = text);
 const num = (n) => n.toLocaleString();
@@ -26,7 +27,8 @@ export function reviewMaker({
   const title = $("rmTitle"),
     note = $("rmNote"),
     preview = $("rmDialog"),
-    frame = $("rmFrame");
+    frame = $("rmFrame"),
+    format = $("rmFormat");
   const roles = new Map(),
     scope = reviewScope(state);
   let started = false,
@@ -139,8 +141,8 @@ export function reviewMaker({
     set(
       "rmIntro",
       tr(
-        "Send a page they can edit offline. They send a small reply back.",
-        "브라우저에서 고칠 수 있는 페이지를 보내고, 바뀐 내용만 답장으로 받으세요.",
+        "Choose who and what to include. Preview a browser page or a data file they can open in OMNI.",
+        "보낼 행과 항목을 고르세요. 미리보기에서 검토 페이지와 OMNI용 데이터 파일 중 하나를 선택할 수 있어요.",
       ),
     );
     set("rmTitleLabel", tr("Page title", "페이지 제목"));
@@ -154,13 +156,16 @@ export function reviewMaker({
     set(
       "rmNotice",
       tr(
-        "Anyone with the HTML file can read all included values. Keep a copy to check replies.",
-        "HTML 파일에 담은 값은 누구나 볼 수 있어요. 나중에 답장과 비교할 수 있게 사본을 보관하세요.",
+        "Anyone with the file can read all included values. Keep a copy to check replies.",
+        "파일에 담은 값은 누구나 볼 수 있어요. 나중에 답장과 비교할 수 있게 사본을 보관하세요.",
       ),
     );
     label("rvPreview", tr("Preview page", "미리보기"));
     label("rmEdit", tr("Back", "돌아가기"));
-    label("rmSave", tr("Save HTML", "HTML 저장"));
+    format.value = "html";
+    set("rmFormatLabel", tr("Send as", "보낼 형식"));
+    format.options[0].text = tr("HTML · open directly", "HTML · 바로 열기");
+    format.options[1].text = tr("JSON · open in OMNI", "JSON · OMNI에서 열기");
     set("rmPreviewTitle", tr("Recipient preview", "받는 화면 미리보기"));
     set(
       "rmTrial",
@@ -170,13 +175,6 @@ export function reviewMaker({
       ),
     );
     frame.title = tr("Try the review page", "검토 페이지 미리보기");
-    set(
-      "rmSavedInfo",
-      tr(
-        "Send OMNI-Review.html. You can compare a reply with this copy while the window stays open.",
-        "OMNI-Review.html을 보내세요. 이 창이 열려 있는 동안 방금 저장한 페이지와 답장을 비교할 수 있어요.",
-      ),
-    );
     label(
       "rmUse",
       tr("Use this copy to review a reply", "이 사본으로 답장 검토"),
@@ -229,21 +227,7 @@ export function reviewMaker({
       });
       snapshot = { page, blob };
       href = URL.createObjectURL(blob);
-      set(
-        "rmAmount",
-        tr(
-          num(page.rows.length) +
-            (page.rows.length === 1 ? " record" : " records") +
-            " · " +
-            num(page.keys.length) +
-            " fields",
-          "공유 " +
-            num(page.rows.length) +
-            "행 · " +
-            num(page.keys.length) +
-            "열",
-        ),
-      );
+      showFormat();
       narrow(false);
       frame.src = href + "#preview";
       preview.showModal();
@@ -252,15 +236,94 @@ export function reviewMaker({
       announce(e.message);
     }
   };
+
+  function showFormat() {
+    if (!snapshot) return;
+    const { page, blob } = snapshot;
+    const json = format.value === "json";
+    if (json && !snapshot.data)
+      snapshot.data = new Blob([requestText(page)], {
+        type: "application/json",
+      });
+    const size = (json ? snapshot.data : blob).size;
+    label(
+      "rmSave",
+      json ? tr("Save JSON", "JSON 저장") : tr("Save HTML", "HTML 저장"),
+    );
+    set(
+      "rmAmount",
+      tr(
+        num(page.rows.length) +
+          (page.rows.length === 1 ? " record" : " records") +
+          " · " +
+          num(page.keys.length) +
+          " fields",
+        "공유 " +
+          num(page.rows.length) +
+          "행 · " +
+          num(page.keys.length) +
+          "열",
+      ) +
+        " · " +
+        (size < 1024 ? num(size) + " B" : num(Math.ceil(size / 1024)) + " KiB"),
+    );
+  }
+  format.onchange = showFormat;
   $("rmSave").onclick = () => {
     if (!snapshot || changed()) return;
-    const name = "OMNI-Review.html";
-    download(snapshot.blob, name);
-    saved = { name, page: snapshot.page };
+    const json = format.value === "json";
+    const name = json ? requestName : "OMNI-Review.html";
+    const { page } = snapshot;
+    download(json ? snapshot.data : snapshot.blob, name);
+    saved = { name, page };
     preview.close();
+    set(
+      "rmSavedInfo",
+      json
+        ? tr(
+            "Send the JSON file with these instructions. The link opens an empty reader.",
+            "저장한 JSON 파일과 아래 안내를 보내세요. 링크에는 자료가 들어 있지 않아요.",
+          )
+        : tr(
+            "Send OMNI-Review.html. Keep your own copy to compare the reply.",
+            "OMNI-Review.html을 보내세요. 나중에 답장과 비교할 수 있게 사본을 보관하세요.",
+          ),
+    );
+    $("rmMessageTools").hidden = !json;
+    const url = "https://nanjjang.github.io/OMNI/#inbox";
+    set(
+      "rmInstructions",
+      !json
+        ? ""
+        : page.lang === "ko"
+          ? "첨부한 검토 요청 파일을 " +
+            url +
+            " 에서 열어 주세요. 수정할 내용을 확인하고 저장한 답장 파일을 저에게 보내 주세요."
+          : "Please open the attached request at " +
+            url +
+            " and review the entries. Download your reply and send the reply file back to me.",
+    );
+    label("rmCopyInstructions", tr("Copy instructions", "안내 문구 복사"));
     $("rmSaved").hidden = false;
-    $("rmUse").focus();
+    $(json ? "rmCopyInstructions" : "rmUse").focus();
   };
+  $("rmCopyInstructions").onclick = async () => {
+    const value = $("rmInstructions").textContent;
+    if (!value) return;
+    const copy = saved;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (saved === copy)
+        label(
+          "rmCopyInstructions",
+          tr("Instructions copied", "안내 문구 복사 완료"),
+        );
+    } catch {
+      if (saved === copy)
+        prompt(tr("Copy these instructions", "안내 문구를 복사하세요"), value);
+    }
+  };
+
   $("rmUse").onclick = () => {
     if (saved && !changed()) receive(saved);
   };
@@ -275,6 +338,8 @@ export function reviewMaker({
       roles.clear();
       scope.clear();
       $("rmSaved").hidden = true;
+      set("rmInstructions", "");
+      set("rmSavedInfo", "");
       $("rmRoles").replaceChildren();
       title.value = note.value = "";
     },

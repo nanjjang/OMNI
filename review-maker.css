@@ -400,3 +400,77 @@
     letter-spacing: -0.025em;
   }
 }
+
+/* File type belongs with the snapshot, separate from recipient data. */
+.rmDelivery {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #fff;
+  font-weight: 710;
+}
+#rmFormat {
+  background: #27345c;
+  color: #fff;
+  border: 1px solid #8997c2;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 0.85rem;
+  font-weight: 680;
+  min-height: 39px;
+  max-width: 100%;
+}
+#rmFormat:focus-visible {
+  outline: 3px solid #8af3df;
+  outline-offset: 2px;
+}
+#rmMessageTools {
+  margin-bottom: 11px;
+}
+#rmMessageTools #rmInstructions {
+  overflow-wrap: anywhere;
+  user-select: all;
+  line-height: 1.6;
+  background: var(--panel, var(--paper));
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 10px 13px;
+  border-radius: 9px;
+  margin: 8px 0;
+  font-weight: 550;
+  font-size: 0.88rem;
+}
+#rmSaved button {
+  white-space: normal;
+  min-height: 42px;
+}
+#rmTrial {
+  margin-left: auto;
+}
+@media (max-width: 960px) {
+  #rmTrial {
+    margin-left: 0;
+  }
+  #rmMeta {
+    column-gap: 13px;
+    row-gap: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .rmDelivery {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    width: 100%;
+  }
+  #rmFormat {
+    font-size: 1rem;
+    min-height: 42px;
+  }
+  #rmMeta {
+    column-gap: 8px;
+  }
+  #rmAmount {
+    flex-shrink: 0;
+  }
+}
