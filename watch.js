@@ -42,7 +42,7 @@ movie.addEventListener("click", () => {
   if (!movie.controls) playAt(0);
 });
 movie.addEventListener("play", () => toggleControls(true));
-movie.addEventListener("ended", () => toggleControls(false));
+// Leave the native controls and final QR available after playback.
 for (const btn of chapters) btn.onclick = () => playAt(+btn.dataset.start);
 movie.addEventListener("timeupdate", () => {
   const current = chapters.findLast(
@@ -175,14 +175,19 @@ async function setup() {
       const fragment = suffix ? "#pick" + suffix : "";
       $("language").setAttribute("href", other + fragment);
       if (
-        location.protocol !== "file:" &&
+        /^https?:$/.test(location.protocol) &&
         (fragment || location.hash.startsWith("#pick-"))
-      )
-        history.replaceState(
-          null,
-          "",
-          location.pathname + location.search + fragment,
-        );
+      ) {
+        try {
+          history.replaceState(
+            null,
+            "",
+            location.pathname + location.search + fragment,
+          );
+        } catch {
+          // Sandboxed previews can disallow URL changes. Saving still works.
+        }
+      }
       save.querySelector("span").textContent = copy
         ? tr("Save Excel copy", "엑셀 사본 저장")
         : tr("Get original file", "원본 엑셀 저장");

@@ -49,6 +49,8 @@ jobs:
       - run: node verify-notes.js
       - run: node verify-replies.js
       - run: node verify-handoff.js
+      - run: node watch-build.js --check
+      - run: node verify-watch.js
       - run: node verify-project.js
       - run: node demo-guide.js --check
       - run: node demo-reply.js --check

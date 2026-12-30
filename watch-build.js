@@ -69,7 +69,7 @@ export async function watchPages() {
             stamp(at) +
             " --> " +
             stamp(steps[i + 1]?.[0] || duration) +
-            "\n" +
+            " line:10% align:center\n" +
             (i === 0 ? tr("[Instrumental music] ", "[연주 음악] ") : "") +
             safe(a + " " + b) +
             "\n" +
