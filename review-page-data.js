@@ -148,6 +148,13 @@ export function parseReply(payload) {
   } catch {
     badReply();
   }
+  if (parsed?.kind === "omni.review")
+    throw Error(
+      tr(
+        "This is a request. Use it as the original or open it to write a reply.",
+        "검토 요청 파일이에요. 보낸 원본으로 넣거나 OMNI에서 열어 답장을 작성하세요.",
+      ),
+    );
   if (
     parsed?.kind !== "omni.reply" ||
     parsed.version !== 1 ||

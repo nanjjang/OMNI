@@ -193,8 +193,8 @@ export function sheetReview({ get, download, commit }) {
                 "엑셀(.xlsx) 또는 답장(.json)을 선택하세요",
               )
             : tr(
-                "Add the .xlsx or .html you sent",
-                "보낸 엑셀(.xlsx) 또는 페이지(.html)를 추가하세요",
+                "Add the .xlsx, .html or .json you sent",
+                "보낸 엑셀(.xlsx) 또는 검토 요청(.html, .json)",
               );
     remove.hidden = !data && !invalid.has(kind);
     remove.setAttribute(
@@ -511,8 +511,8 @@ export function sheetReview({ get, download, commit }) {
     set(
       "rvOriginalHelp",
       tr(
-        "Add your original to check for conflicts. An original review page also checks the shared records, editable fields and previous values.",
-        "보낸 원본을 추가하면 양쪽에서 고친 값을 구분해요. 검토 페이지는 공유한 행, 수정 가능 항목과 이전 값도 확인해요.",
+        "Add your original to check for conflicts. A review page or JSON request also checks the shared records, editable fields and previous values.",
+        "보낸 원본을 추가하면 양쪽에서 고친 값을 구분해요. 검토 페이지나 JSON 요청은 공유한 행, 수정 가능 항목과 이전 값도 확인해요.",
       ),
     );
     set(
