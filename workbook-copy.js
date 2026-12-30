@@ -30,7 +30,7 @@ function affects(ref, index) {
       return !m || (column(m[1]) <= index && index <= column(m[2] || m[1]));
     });
 }
-function guard(doc, target, formulas) {
+export function guard(doc, target, formulas) {
   if (formulas)
     refuse(
       "Other formulas could become out of date. Keep all source cells intact and add a new sheet.",
@@ -56,7 +56,7 @@ function guard(doc, target, formulas) {
       "보호된 시트이거나 대상 열에 숨김, 병합, 유효성 검사 설정이 있습니다. 새 시트를 추가하세요.",
     );
 }
-function* physicalRows(doc, width) {
+export function* physicalRows(doc, width) {
   const data = tags(doc, "sheetData");
   if (data.length !== 1 || data[0].namespaceURI !== ns) uncertain();
   let last = 0;
@@ -92,7 +92,7 @@ function* physicalRows(doc, width) {
     if (cells.size) yield { n, row, cells };
   }
 }
-function fillCell({ row, cells }, to, at, value) {
+export function fillCell({ row, cells }, to, at, value) {
   if (/^(1|true)$/.test(row.getAttribute("hidden")))
     refuse(
       at + " is on a hidden row. Add a new sheet to keep it intact.",
@@ -114,6 +114,7 @@ function fillCell({ row, cells }, to, at, value) {
       tags(row, "extLst").find((n) => n.parentNode === row) ??
       null;
     row.insertBefore(cell, next);
+    cells.set(to, cell);
   }
   cellText(value, at);
   cell.setAttribute("t", "inlineStr");
@@ -200,7 +201,12 @@ export function* propose(pkg, columns, mode) {
     result.count = table.rows.length;
     yield* writeWorksheet(zip.entry(sheet.path), table, columns, true);
   } else changes = yield* fill(pkg, columns, mode, result);
-  const total = table.rows.length;
+  result.blob = yield* copyMembers(pkg, changes, zip);
+  return result;
+}
+
+export function* copyMembers(pkg, changes, zip = archive()) {
+  const total = pkg.book.table.rows.length;
   for (const [name, original] of Object.entries(pkg.files)) {
     const data = changes[name] ?? original;
     const member = zip.entry(name, !name.startsWith("xl/media/"));
@@ -210,6 +216,5 @@ export function* propose(pkg, columns, mode) {
     }
     member.push(new Uint8Array(), true);
   }
-  result.blob = zip.finish(true);
-  return result;
+  return zip.finish(true);
 }
