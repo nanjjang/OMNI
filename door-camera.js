@@ -1,4 +1,4 @@
-import { readCode } from "./qr-reader.js";
+import { readFrame } from "./qr-reader.js";
 import { tr } from "./locale.js";
 
 // The camera is entirely opt-in. There is no stream on page load, and
@@ -59,22 +59,13 @@ export function doorCamera({
       const width = video.videoWidth,
         height = video.videoHeight;
       if (video.readyState >= 2 && width && height) {
-        const side = Math.min(width, height),
-          size = Math.min(640, side);
-        if (frame.width !== size || frame.height !== size)
-          frame.width = frame.height = size;
-        canvas.drawImage(
+        const value = readFrame(
           video,
-          (width - side) / 2,
-          (height - side) / 2,
-          side,
-          side,
-          0,
-          0,
-          size,
-          size,
+          canvas,
+          width,
+          height,
+          review ? empty : 0,
         );
-        const value = readCode(canvas.getImageData(0, 0, size, size));
         if (value != null) {
           empty = 0;
           if (value !== seen) {
