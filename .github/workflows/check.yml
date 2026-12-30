@@ -47,6 +47,7 @@ jobs:
       - run: node verify-replies.js
       - run: node verify-project.js
       - run: node demo-guide.js --check
+      - run: node demo-reply.js --check
       - run: node verify-large.js
       - name: Check print layout and decode the rendered QR codes
         run: |
