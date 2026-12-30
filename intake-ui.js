@@ -80,7 +80,7 @@ const help = (plan) => {
       );
 };
 
-export function pasteStudio({ use, guide, download }) {
+export function pasteStudio({ use, guide, download, practice }) {
   const dialog = $("intake"),
     raw = $("intakeRaw"),
     type = $("intakeType");
@@ -128,6 +128,7 @@ export function pasteStudio({ use, guide, download }) {
     },
   });
   const exchange = sheetReview({
+    practice,
     get: () => plan,
     download,
     commit: notes.commit,
@@ -402,7 +403,7 @@ export function pasteStudio({ use, guide, download }) {
   return {
     reviewTable: exchange.table,
     demo: () => open(samples().cards[2], true),
-    reply: () => {
+    reply: (relay = false) => {
       const notes = samples().cards[2].split("\n\n");
       notes.push(
         tr(
@@ -416,7 +417,7 @@ export function pasteStudio({ use, guide, download }) {
           .join("\n\n"),
         true,
       );
-      return exchange.open("page");
+      return exchange.open(relay ? "relay" : "page");
     },
     roundtrip: () => {
       open(samples().cards[2], true);

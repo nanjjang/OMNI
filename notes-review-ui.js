@@ -13,7 +13,7 @@ const set = (id, text) => ($(id).textContent = text);
 const label = (id, text) => ($(id).querySelector("span").textContent = text);
 const num = (n) => n.toLocaleString();
 
-export function sheetReview({ get, download, commit }) {
+export function sheetReview({ get, download, commit, practice }) {
   const dialog = $("sheetReview"),
     main = $("rvBody"),
     key = $("rvKey"),
@@ -45,13 +45,14 @@ export function sheetReview({ get, download, commit }) {
     );
   }
   const maker = reviewMaker({
+    practice,
     get: () => current,
     download,
     announce,
     ids,
     changed,
     valid: () => valid,
-    receive(original, scan = false) {
+    receive(original, scan = false, returned) {
       if (pending.size) {
         announce(
           tr(
@@ -87,6 +88,13 @@ export function sheetReview({ get, download, commit }) {
       mode("Receive");
       $(scan ? "rvScan" : "rvChooseNew").focus();
       if (scan) readCodes();
+      else if (returned) {
+        files.New = returned;
+        invalid.delete("New");
+        slot("New");
+        state();
+        compare();
+      }
     },
   });
   function readCodes() {
@@ -535,8 +543,9 @@ export function sheetReview({ get, download, commit }) {
     slot("Old");
     slot("New");
     keys();
-    setup(demo === "page", grid() && !source.example);
+    setup(demo === "page" || demo === "relay", grid() && !source.example);
     dialog.showModal();
+    if (demo === "relay") return maker.rehearse();
     if (source?.example) {
       files.New = source.example.incoming;
       files.Old = source.example.original;

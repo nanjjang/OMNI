@@ -931,6 +931,7 @@ const sampleLaunchers = {
     ),
   paste: () => paster.demo(),
   reply: () => paster.reply(),
+  relay: () => paster.reply(true),
   roundtrip: () => paster.roundtrip(),
   guide: guideDemo,
   checkin: () => launchForm("checkin"),
@@ -1008,6 +1009,7 @@ function launchSample(id) {
     "inbox",
     "paste",
     "reply",
+    "relay",
     "roundtrip",
     "messages",
     "gallery",
@@ -1478,6 +1480,7 @@ if (!seed) {
   });
 } else $("workButton").hidden = true;
 const paster = pasteStudio({
+  practice: inbox?.practice,
   download,
   guide: (table) => handbook.fromTable(table),
   use({ raw, pattern }) {
@@ -2372,7 +2375,7 @@ if (!JSON.parse($("seed").textContent)) {
   window.addEventListener("hashchange", () => {
     if (
       !seed &&
-      ["#project", "#reply", "#inbox"].includes(location.hash) &&
+      ["#project", "#reply", "#inbox", "#relay"].includes(location.hash) &&
       !document.body.classList.contains("filling") &&
       !document.querySelector("dialog[open]")
     ) {

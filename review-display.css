@@ -356,3 +356,10 @@
     margin: 7px 0 10px;
   }
 }
+#xShow #xPractice {
+  flex: 1 1 100%;
+}
+#xShow #xPractice:disabled {
+  opacity: 0.62;
+  cursor: progress;
+}

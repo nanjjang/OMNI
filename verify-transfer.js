@@ -83,6 +83,7 @@ try {
   await guest.locator("#review").click();
   await guest.locator("#returnQR").click();
   await guest.locator("#xReveal").click();
+  assert.equal(await guest.locator("#xPractice").isVisible(), false);
   const reply = await save(phone, guest.locator("#xSave"));
   await author.click("#xReturn");
   await author.waitForSelector("#xRead[open]");
@@ -113,6 +114,7 @@ try {
   );
   if (engine === chromium) await live(request);
   await sequence(request);
+  await lesson();
   assert.deepEqual(errors, []);
   console.log(
     engine.name(),
@@ -242,4 +244,42 @@ async function sequence(other) {
     "displayed codes restored the selected records in reverse order. The oversized request retained its values in JSON.",
   );
   await big.close();
+}
+
+// In the one-screen lesson only the demo frame gets a private return path.
+// Starting or discarding it must leave the user's actual table untouched.
+async function lesson() {
+  const p = await open("#relay", true);
+  const table = await p.inputValue("#raw");
+  await p.waitForSelector("#xReveal");
+  const notes = await p.inputValue("#intakeRaw");
+  await p.click("#xReveal");
+  await p.click("#xPractice");
+  const f = p.frameLocator("#requestInbox iframe");
+  await f.locator("#identifiers").filter({ hasText: "0042" }).waitFor();
+  await f.locator("#next").click();
+  await f.locator("#identifiers").filter({ hasText: "0058" }).waitFor();
+  assert.equal(await f.locator("#field-3").inputValue(), "동쪽 작업실");
+  await f.locator("#field-3").fill("관측소 2층");
+  await f.locator("#review").click();
+  await f.locator("#returnQR").click();
+  await f.locator("#xReveal").click();
+  await f.locator("#xPractice").click();
+  await p.waitForSelector("#rvResult");
+  assert.equal(await p.isDisabled("#rvApply"), true);
+  assert.match(await p.textContent("#rvList"), /0058/);
+  assert.equal(await p.inputValue("#intakeRaw"), notes);
+  await p.click("#rvBulk");
+  await p.click("#rvApply");
+  const result = await p.inputValue("#intakeRaw");
+  assert.equal(
+    result,
+    notes.replace(
+      "장소: 동쪽 작업실\n번호: 0058",
+      "장소: 관측소 2층\n번호: 0058",
+    ),
+  );
+  assert.equal(await p.inputValue("#raw"), table);
+  assert.deepEqual(await p.evaluate(() => testCamera.calls), []);
+  await p.close();
 }

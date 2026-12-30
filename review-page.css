@@ -1090,3 +1090,94 @@ dialog .end {
     display: none;
   }
 }
+/* Keep the task visible inside the one-screen tutorial. */
+body[data-practice] .where,
+body[data-practice] #guide {
+  display: none;
+}
+body[data-practice] .cover {
+  min-height: 0;
+  border-radius: 15px;
+}
+body[data-practice] .letter {
+  width: 155px;
+}
+body[data-practice] h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+body[data-practice] .copy {
+  padding: 15px 21px;
+}
+body[data-practice] #note {
+  font-size: 0.885rem;
+  max-width: 100%;
+}
+body[data-practice] .spread {
+  margin-top: 14px;
+}
+body[data-practice] main {
+  padding-block: 14px 20px;
+}
+body[data-practice] header .bar {
+  min-height: 55px;
+}
+body[data-practice] #recordInfo {
+  margin-bottom: 15px;
+  padding-bottom: 14px;
+}
+body[data-practice] #record {
+  font-size: 1.61rem;
+  margin-top: 9px;
+}
+@media (min-width: 60rem) {
+  body[data-practice] #fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 46rem) {
+  body[data-practice] #note,
+  body[data-practice] .brand,
+  body[data-practice] .letter {
+    display: none;
+  }
+  body[data-practice] .copy {
+    padding: 12px 15px;
+  }
+  body[data-practice] h1 {
+    margin: 0;
+    width: 100%;
+    font-size: 1.125rem;
+  }
+  body[data-practice] .spread {
+    margin-top: 10px;
+  }
+  body[data-practice] main {
+    padding-block: 9px;
+  }
+  body[data-practice] #record {
+    font-size: 1.28rem;
+  }
+  body[data-practice] #editor {
+    padding: 9px 13px 15px;
+  }
+  body[data-practice] #fields {
+    gap: 10px;
+    margin-top: 8px;
+  }
+  body[data-practice] header .bar {
+    min-height: 46px;
+  }
+  body[data-practice] #kind {
+    display: block;
+    padding: 0;
+    margin: 0;
+    border-left: 0;
+    color: var(--accent);
+    font-size: 0.83rem;
+  }
+  body[data-practice] #recordInfo {
+    padding-bottom: 12px;
+    margin-bottom: 10px;
+  }
+}

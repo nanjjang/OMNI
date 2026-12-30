@@ -4,6 +4,24 @@ import { checkPage } from "./review-page-data.js";
 import { returnReview } from "./review-page-return.js";
 
 const preview = window.top !== window.self && location.hash === "#preview";
+const rehearsal =
+  document.body.hasAttribute("data-practice") &&
+  location.protocol === "blob:" &&
+  location.hash === "#inbox" &&
+  window.parent !== window;
+// Only a generated lesson receives this private port. An attachment, preview
+// or ordinary inbox never offers to send its QR images to another window.
+let local;
+if (rehearsal)
+  window.addEventListener("message", (e) => {
+    if (
+      !local &&
+      e.source === window.parent &&
+      e.data === "omni.practice.start" &&
+      e.ports.length === 1
+    )
+      local = e.ports[0];
+  });
 const data = checkPage(JSON.parse($("omni-review-data").textContent));
 const { rows, keys, ids, editable } = data;
 const inputColumns = new Set(editable.map((k) => keys.indexOf(k)));
@@ -368,7 +386,7 @@ function language() {
   put("skip", tr("Skip to current record", "현재 기록으로 이동"));
   put("kind", tr("Review page", "검토 페이지"));
   label("load", tr("Open reply", "답장 열기"));
-  $("load").hidden = preview;
+  $("load").hidden = preview || rehearsal;
   put("lang", ko ? "EN" : "한국어");
   accessible($("theme"), tr("Switch theme", "화면 테마 변경"));
   put("where", tr("Works offline", "오프라인 사용 가능"));
@@ -416,6 +434,13 @@ $("theme").onclick = () =>
   theme(document.documentElement.dataset.theme !== "night");
 returnReview(data, {
   preview,
+  practice: rehearsal
+    ? (images) => {
+        if (!local)
+          throw Error(tr("Reopen the exercise.", "예제를 다시 여세요."));
+        local.postMessage(images);
+      }
+    : null,
   get: () => ({ edits, total, dirty, version }),
   saved() {
     dirty = false;

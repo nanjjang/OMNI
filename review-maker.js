@@ -24,6 +24,7 @@ export function reviewMaker({
   changed,
   valid,
   receive,
+  practice,
 }) {
   const title = $("rmTitle"),
     note = $("rmNote"),
@@ -279,6 +280,15 @@ export function reviewMaker({
     const { page } = snapshot;
     try {
       const text = requestText(page);
+      function finish(returned) {
+        if (!snapshot || snapshot.page !== page || changed()) return;
+        const file = new File([text], requestName, {
+          type: "application/json",
+        });
+        saved = { name: file.name, page, file };
+        preview.close();
+        receive(saved, !returned, returned);
+      }
       displayCodes({
         kind: "request",
         text,
@@ -287,15 +297,11 @@ export function reviewMaker({
           showFormat();
           $("rmSave").click();
         },
-        receive() {
-          if (!snapshot || snapshot.page !== page || changed()) return;
-          const file = new File([text], requestName, {
-            type: "application/json",
-          });
-          saved = { name: file.name, page, file };
-          preview.close();
-          receive(saved, true);
-        },
+        receive: () => finish(),
+        practice:
+          snapshot.exercise && practice
+            ? (images, active) => practice(images, text, active, finish)
+            : null,
       });
     } catch (e) {
       set("rmTrial", e.message);
@@ -360,6 +366,12 @@ export function reviewMaker({
     if (saved && !changed()) receive(saved);
   };
   return {
+    rehearse() {
+      $("rvPreview").click();
+      if (!snapshot || !preview.open) return;
+      snapshot.exercise = true;
+      $("rmCode").click();
+    },
     start,
     refresh,
     clear() {

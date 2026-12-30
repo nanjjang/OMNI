@@ -10,7 +10,10 @@ import {
 
 // Only the proposed values, their originals, field names and exact keys
 // leave this editor. The sender can compare with a retained HTML file.
-export function returnReview(data, { get, select, saved, restore, preview }) {
+export function returnReview(
+  data,
+  { get, select, saved, restore, preview, practice },
+) {
   const modal = $("summary");
   const set = (id, s) => ($(id).textContent = s);
   const showError = (msg) => {
@@ -132,6 +135,7 @@ export function returnReview(data, { get, select, saved, restore, preview }) {
     try {
       displayCodes({
         kind: "reply",
+        practice,
         text: replyText(data, get().edits),
         saveFile: () => $("download").click(),
       });

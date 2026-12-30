@@ -5,7 +5,7 @@ import { reviewCodes, reviewMatrix } from "./review-codes.js";
 
 // Shared by the author's preview and the recipient's offline reply editor.
 // Don't render any data until the user explicitly reveals the code.
-export function displayCodes({ kind, text, receive, saveFile }) {
+export function displayCodes({ kind, text, receive, saveFile, practice }) {
   const dialog = $("xShow"),
     request = kind === "request",
     mat = dialog.querySelector(".xMat"),
@@ -22,7 +22,8 @@ export function displayCodes({ kind, text, receive, saveFile }) {
     index = 0,
     timer,
     version = 1,
-    modules = 0;
+    modules = 0,
+    turn = 0;
   function message(msg = "") {
     set("xWarning", msg);
     $("xWarning").hidden = !msg;
@@ -71,7 +72,10 @@ export function displayCodes({ kind, text, receive, saveFile }) {
     $("xPlay").setAttribute("aria-pressed", "false");
   }
   function hide() {
+    ++turn;
     stop();
+    $("xPractice").disabled = false;
+    $("xPractice").hidden = true;
     shield.hidden = false;
     guide.hidden = !request || !codes.length;
     aside.hidden = request || !codes.length;
@@ -113,8 +117,9 @@ export function displayCodes({ kind, text, receive, saveFile }) {
     hide();
     codes = [];
     text = null;
-    receive = saveFile = null;
+    receive = saveFile = practice = null;
     for (const id of [
+      "xPractice",
       "xBackup",
       "xSave",
       "xPlay",
@@ -179,6 +184,13 @@ export function displayCodes({ kind, text, receive, saveFile }) {
       ? tr("Show request QR", "요청 QR 표시")
       : tr("Show reply QR", "답장 QR 표시"),
   );
+  label(
+    "xPractice",
+    request
+      ? tr("Try it on this screen", "이 화면에서 연습")
+      : tr("Read as the sender", "이 화면에서 답장 받기"),
+  );
+  $("xReturn").classList.toggle("xSolid", !practice);
   label("xBackup", tr("Save as JSON", "JSON 파일로 저장"));
   message();
   try {
@@ -231,6 +243,38 @@ export function displayCodes({ kind, text, receive, saveFile }) {
             "일반 카메라 대신 OMNI에서 읽으세요. 웹 주소가 아닌 데이터가 들어 있어요.",
           ),
   );
+  if (practice && codes.length) {
+    set(
+      "xReady",
+      request
+        ? tr("Try both sides", "한 화면에서 주고받기")
+        : tr("Return the reply", "보낸 사람에게 돌려주기"),
+    );
+    set(
+      "xPrivacy",
+      request
+        ? tr(
+            "Show the three workshops, then choose Try it on this screen. Only share these codes with someone you trust.",
+            "수업 세 개가 담긴 QR을 표시하고 ‘이 화면에서 연습’을 눌러 보세요. 실제 자료는 믿을 수 있는 사람에게만 보여 주세요.",
+          )
+        : tr(
+            "Show the reply, then choose Read as the sender. Only the IDs and your changes go back.",
+            "답장 QR을 표시하고 ‘이 화면에서 답장 받기’를 눌러 보세요. 기준 값과 변경한 항목만 돌아가요.",
+          ),
+    );
+    set(
+      "xHint",
+      request
+        ? tr(
+            "No second device? Read the QR here and try editing a room.",
+            "두 번째 기기 없이 이 QR을 읽고 장소를 바꿔 볼 수 있어요.",
+          )
+        : tr(
+            "Read this reply on the same screen to compare it with the original.",
+            "이 화면에서 답장을 받아 원문과 비교해 보세요.",
+          ),
+    );
+  }
   hide();
   $("xClose").onclick = () => dialog.close();
   $("xReveal").onclick = () => {
@@ -240,6 +284,7 @@ export function displayCodes({ kind, text, receive, saveFile }) {
     mat.hidden = false;
     steps.hidden = !many;
     $("xSave").hidden = many;
+    $("xPractice").hidden = !practice;
     $("xReturn").hidden = !receive;
     $("xHide").hidden = false;
     if (many)
@@ -264,6 +309,39 @@ export function displayCodes({ kind, text, receive, saveFile }) {
     const next = receive;
     dialog.close();
     next?.();
+  };
+  $("xPractice").onclick = async () => {
+    if (!practice || mat.hidden) return;
+    const own = ++turn;
+    const active = () => own === turn && !mat.hidden && dialog.open;
+    stop();
+    message();
+    $("xPractice").disabled = true;
+    try {
+      const images = [];
+      const card = document.createElement("canvas");
+      for (const code of codes) {
+        paint(card, reviewMatrix(code, version));
+        const image = await new Promise((done) =>
+          card.toBlob(done, "image/png"),
+        );
+        if (!active()) return;
+        if (!image)
+          throw Error(
+            tr(
+              "Could not create the QR image.",
+              "QR 이미지를 만들지 못했어요.",
+            ),
+          );
+        images.push(image);
+      }
+      await practice(images, active);
+      if (active()) dialog.close();
+    } catch (e) {
+      if (active()) message(e.message);
+    } finally {
+      if (active()) $("xPractice").disabled = false;
+    }
   };
   $("xSave").onclick = () => {
     const current = codes[0];

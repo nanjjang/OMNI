@@ -1,7 +1,10 @@
 import { scanReview } from "./review-scan.js";
 import { tr } from "./locale.js";
 import { byId as $ } from "./entry-fields.js";
-import { readRequest } from "./review-request.js";
+import { scanImage } from "./qr-reader.js";
+import { reviewCollector } from "./review-codes.js";
+import { readExchange } from "./review-attachments.js";
+import { readRequest, requestText, requestName } from "./review-request.js";
 import { reviewHTML } from "./review-page-file.js";
 
 // The original attachment is input data. The only document allowed to run
@@ -17,9 +20,13 @@ export function requestInbox(example) {
   let frame,
     href,
     generation = 0,
-    dirty = false;
+    dirty = false,
+    practicePort;
 
   function clearFrame() {
+    practicePort?.close();
+    practicePort = null;
+    $("riLesson").hidden = true;
     if (href) URL.revokeObjectURL(href);
     host.replaceChildren();
     frame = href = null;
@@ -52,9 +59,9 @@ export function requestInbox(example) {
     alert.textContent = message;
     alert.hidden = false;
   }
-  function load(data, name) {
+  function load(data, name, returnToSender) {
     // Build and validate first. Invalid requests never dismiss a draft.
-    const html = reviewHTML(data);
+    const html = reviewHTML(data, !!returnToSender);
     const next = document.createElement("iframe");
     next.setAttribute("sandbox", "allow-scripts allow-downloads");
     next.referrerPolicy = "no-referrer";
@@ -70,11 +77,41 @@ export function requestInbox(example) {
     frame = next;
     href = url;
     $("riName").textContent = name;
+    if (returnToSender) {
+      next.onload = () => {
+        if (frame !== next || !dialog.open || practicePort) return;
+        const { port1, port2 } = new MessageChannel();
+        practicePort = port1;
+        const stillHere = () =>
+          dialog.open && practicePort === port1 && frame === next;
+        port1.onmessage = async ({ data: images }) => {
+          if (!stillHere()) return;
+          try {
+            const returned = await readPictures(images, "reply");
+            if (!stillHere()) return;
+            dirty = false;
+            close();
+            returnToSender(returned);
+          } catch (e) {
+            if (stillHere()) fail(e.message);
+          }
+        };
+        next.contentWindow.postMessage("omni.practice.start", "*", [port2]);
+      };
+    }
     next.src = url + "#inbox";
     host.append(next);
     dialog.classList.add("riActive");
     start.hidden = true;
-    host.hidden = $("riAnother").hidden = false;
+    host.hidden = false;
+    $("riAnother").hidden = !!returnToSender;
+    if (returnToSender) {
+      $("riLesson").hidden = false;
+      $("riLesson").querySelector("span").textContent = tr(
+        "Edit a room. Choose Review reply, then Reply QR.",
+        "장소를 바꾸고 ‘답장 확인’에서 ‘답장 QR’을 선택하세요.",
+      );
+    }
     next.focus();
   }
   window.addEventListener("message", (event) => {
@@ -176,6 +213,7 @@ export function requestInbox(example) {
     e.preventDefault();
     e.stopPropagation();
     dialog.classList.remove("riOver");
+    if (!$("riLesson").hidden) return;
     if (e.dataTransfer.files.length === 1) accept(e.dataTransfer.files[0]);
     else
       fail(
@@ -195,5 +233,50 @@ export function requestInbox(example) {
   dialog.onclose = () => {
     if (!dialog.open && (frame || href)) cleanup();
   };
-  return { open };
+  async function practice(images, expected, active, done) {
+    const incoming = await readPictures(images, "request");
+    if (!active() || dialog.open) return;
+    if (requestText(incoming.page) !== expected)
+      throw Error(
+        tr("Please scan this request again.", "이 요청을 다시 읽어 주세요."),
+      );
+    open();
+    load(incoming.page, tr("Practice · Reviewer", "연습 · 검토자"), done);
+  }
+  return { open, practice };
+}
+
+// The one-screen lesson sends real PNGs through exactly the same decoders and
+// attachment checks. These images are only accepted on its dedicated port.
+async function readPictures(images, kind) {
+  const bad = () =>
+    Error(
+      tr(
+        "Could not read the practice QR. Try again or save the file.",
+        "연습 QR을 읽지 못했어요. 다시 시도하거나 파일로 저장하세요.",
+      ),
+    );
+  if (!Array.isArray(images) || !images.length || images.length > 24)
+    throw bad();
+  const session = reviewCollector(kind);
+  let text;
+  for (const image of images) {
+    if (
+      text ||
+      !(image instanceof Blob) ||
+      image.type !== "image/png" ||
+      image.size > 5000000
+    )
+      throw bad();
+    const code = await scanImage(image).catch(() => {
+      throw bad();
+    });
+    text = session.add(code).text;
+  }
+  if (!text) throw bad();
+  const request = kind === "request";
+  const file = new File([text], request ? requestName : "OMNI-Reply.json", {
+    type: "application/json",
+  });
+  return { ...(await readExchange(file, request ? "Old" : "New")), file };
 }
