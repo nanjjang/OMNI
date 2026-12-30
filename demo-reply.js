@@ -21,7 +21,7 @@ const errors = [];
 async function run(ko) {
   const lang = ko ? "ko" : "en",
     suffix = ko ? "-ko" : "";
-  const root = "work/reply-kit-" + lang + "/";
+  const root = "work/reply-kit-" + (check ? "check-" : "") + lang + "/";
   const site = "docs/reply" + suffix;
   const tr = (a, b) => (ko ? b : a);
   mkdirSync(root, { recursive: true });
@@ -73,8 +73,18 @@ async function run(ko) {
   await author.click("#rvPreview");
   await author.frameLocator("#rmFrame").locator("#field-1").waitFor();
   const page = await save(author, "#rmSave", "OMNI-Review.html");
+  await author.click("#rvPreview");
+  await author.selectOption("#rmFormat", "json");
+  const request = await save(author, "#rmSave", "Request.omni.review.json");
+  await author.click("#rvPreview");
+  await author.click("#rmCode");
+  await shot(author, "relay-intro", "#xShow");
+  await author.click("#xReveal");
+  await shot(author, "relay-send", "#xShow");
+  await save(author, "#xSave", "OMNI-Request-QR.png");
   const text = page.toString();
   const data = parseOriginalPage(text);
+  assert.deepEqual(JSON.parse(request), data);
   assert.doesNotMatch(
     text,
     /Crew [1-4]|준비팀 [1-4]|Staff rehearsal|내부 리허설/,
@@ -94,6 +104,17 @@ async function run(ko) {
     writeFileSync(site + "/index.html", page);
   }
   await ctx.setOffline(true);
+  const inbox = await ctx.newPage();
+  await inbox.goto(pathToFileURL("dist/index.html").href + "#inbox");
+  await inbox.click("#riScan");
+  await inbox.setInputFiles("#xrFile", root + "OMNI-Request-QR.png");
+  const blank = inbox.frameLocator("#requestInbox iframe");
+  await blank.locator("#field-3").waitFor();
+  assert.deepEqual(
+    JSON.parse(await blank.locator("#omni-review-data").textContent()),
+    data,
+  );
+  await inbox.close();
   const guest = await ctx.newPage();
   await guest.setViewportSize({ width: 1280, height: 942 });
   await guest.goto(pathToFileURL(root + "OMNI-Review.html").href);
@@ -110,7 +131,21 @@ async function run(ko) {
   await shot(guest, "reply-phone");
   await guest.click("#review");
   await shot(guest, "reply-check");
+  await guest.click("#returnQR");
+  await guest.click("#xReveal");
+  await shot(guest, "relay-reply");
+  await save(guest, "#xSave", "OMNI-Reply-QR.png");
+  await guest.click("#xClose");
   const bytes = await save(guest, "#download", "OMNI-Reply.json");
+  await author.click("#xReturn");
+  await author.setInputFiles("#xrFile", root + "OMNI-Reply-QR.png");
+  await author.click("#rvStart:enabled");
+  await author.click("#rvBulk");
+  await author.click("#rvApply");
+  assert.equal(
+    await author.inputValue("#intakeRaw"),
+    source.replace("09:45", "09:55").replace(room, moved),
+  );
   assert.deepEqual(JSON.parse(bytes).rows, [
     {
       id: ["0058"],
@@ -166,6 +201,15 @@ if (!check) {
       "",
       "Unzip this kit first. It contains fictional workshop notes and runs offline.",
       "",
+      "Try the QR exchange",
+      "Open OMNI.html → Gallery → Trade edits by QR. Reveal the request and choose",
+      "Try it on this screen. Edit a room, review the reply and choose Reply QR.",
+      "Show it and choose Read as the sender. Check the differences before applying.",
+      "To try your own scanner, choose Gallery → Inbox → Scan request,",
+      "then choose en/OMNI-Request-QR.png. You can open en/Request.omni.review.json",
+      "from Inbox instead. en/OMNI-Reply-QR.png carries the same two edits as the JSON reply.",
+      "",
+      "Try the file exchange",
       "1. Open en/OMNI-Review.html in a browser. Move to workshop 0058.",
       "   Change the time to 09:55 and the room to Lab 2. Review and save your reply.",
       "   Only the ID and the two changes travel back. en/OMNI-Reply.json is a completed example.",
@@ -186,6 +230,15 @@ if (!check) {
       "",
       "먼저 압축을 푸세요. 모든 자료는 가상의 워크숍 메모예요. 인터넷 없이 쓸 수 있어요.",
       "",
+      "QR로 주고받기",
+      "OMNI.html에서 갤러리 → QR로 수정 주고받기를 선택하세요. 요청 QR을 표시하고",
+      "이 화면에서 연습을 누르세요. 장소를 고치고 답장 확인 → 답장 QR을 선택하세요.",
+      "QR을 표시하고 이 화면에서 답장 받기를 누르세요. 검토 후 선택한 내용만 반영해요.",
+      "직접 읽으려면 갤러리 → 받은 요청 → 요청 QR 읽기에서 ko/OMNI-Request-QR.png를 여세요.",
+      "받은 요청에서 ko/Request.omni.review.json을 열어도 돼요.",
+      "ko/OMNI-Reply-QR.png에는 답장 JSON과 동일한 두 항목의 수정 내역이 있어요.",
+      "",
+      "파일로 주고받기",
       "1. ko/OMNI-Review.html을 브라우저에서 열고 두 번째 수업 0058로 이동하세요.",
       "   시각을 09:55, 장소를 실험실 2로 고친 뒤 답장을 확인하고 저장하세요.",
       "   번호와 두 항목의 변경 내역만 돌아가요. ko/OMNI-Reply.json은 완성한 예시예요.",

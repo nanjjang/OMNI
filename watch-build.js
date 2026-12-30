@@ -99,7 +99,7 @@ export async function watchPages() {
           : "../" + tr("watch-ko", "watch") + "/",
         KIT: offline
           ? "../START HERE.txt"
-          : "https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-Kit.zip",
+          : "https://github.com/nanjjang/OMNI/releases/download/v0.29.0/OMNI-Handoff-Kit.zip",
         KITLINK: offline
           ? "@icon(BookOpen) " + tr("Read the exercise", "연습 방법 읽기")
           : "@icon(PackageOpen) " +
