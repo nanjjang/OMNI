@@ -102,10 +102,9 @@ export function resultView({ select, inspect, onError }) {
     state = null;
     field = at = 0;
   }
-  function displayValue(button, text, heading) {
+  function displayValue(button, text, heading, row) {
     const name = node("span", clipped(heading, 100));
     name.className = "dataKey";
-    name.setAttribute("aria-hidden", "true");
     name.dir = "auto";
     const val = node(
       "bdi",
@@ -114,7 +113,17 @@ export function resultView({ select, inspect, onError }) {
     val.className = "dataValue";
     if (text === "") val.classList.add("emptyValue");
     button.title = clipped(text, 320);
-    button.append(name, val);
+    button.append(name, " ", val);
+    // Start with the actual text shown by the compact card, including its
+    // truncation point, so dictating that text identifies this control.
+    label(
+      button,
+      name.textContent +
+        " " +
+        val.textContent +
+        " · " +
+        tr("Row " + n(row + 1), "행 " + n(row + 1)),
+    );
   }
   function reveal() {
     const target = ref(at, field);
@@ -201,15 +210,7 @@ export function resultView({ select, inspect, onError }) {
         b.dataset.col = j;
         b.tabIndex = -1;
         const text = cells[j];
-        displayValue(b, text, keys[j]);
-        label(
-          b,
-          tr("Row " + n(i + 1), "행 " + n(i + 1)) +
-            " · " +
-            clipped(keys[j], 100) +
-            " · " +
-            (text ? clipped(text, 260) : tr("Empty", "빈 값")),
-        );
+        displayValue(b, text, keys[j], i);
         if (
           results?.length &&
           text
