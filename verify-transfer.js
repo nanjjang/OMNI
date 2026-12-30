@@ -188,12 +188,14 @@ async function sequence(other) {
   assert.ok(parts >= 3, "must exercise a missing middle frame");
   const screens = [];
   for (let i = 0; i < parts; i++) {
-    screens.push(
-      await desk
-        .locator("#xSquare")
-        .screenshot({ path: dir + "shot" + i + ".png" })
-        .then(() => dir + "shot" + i + ".png"),
-    );
+    if (i === 0) {
+      screens.push(await save(desk, desk.locator("#xSave")));
+    } else {
+      const name = dir + "screen" + i + ".png";
+      if (i === parts - 1) await desk.screenshot({ path: name });
+      else await desk.locator("#xSquare").screenshot({ path: name });
+      screens.push(name);
+    }
     await desk.click("#xNext");
   }
   await desk.click("#xPlay");
@@ -205,6 +207,23 @@ async function sequence(other) {
   const target = await open("#inbox");
   await target.click("#riScan");
   const end = screens.at(-1);
+  // A pasted full-window screenshot, a duplicate and a different request.
+  // Keep the system clipboard untouched.
+  if (engine === chromium) {
+    await target.locator("#xrStart").evaluate((button, url) => {
+      const bytes = Uint8Array.from(atob(url), (c) => c.charCodeAt(0));
+      const data = new DataTransfer();
+      data.items.add(new File([bytes], "screen.png", { type: "image/png" }));
+      button.dispatchEvent(
+        new ClipboardEvent("paste", {
+          bubbles: true,
+          cancelable: true,
+          clipboardData: data,
+        }),
+      );
+    }, readFileSync(end).toString("base64"));
+    await target.locator("#xrCount").filter({ hasText: "1 of " }).waitFor();
+  }
   await target.setInputFiles("#xrFile", [end, end, other]);
   await target
     .locator("#xrError")

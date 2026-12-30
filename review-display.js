@@ -176,7 +176,6 @@ export function displayCodes({ kind, text, receive, saveFile, practice }) {
   $("xPrev").setAttribute("aria-label", tr("Previous code", "이전 QR"));
   $("xNext").setAttribute("aria-label", tr("Next code", "다음 QR"));
   label("xHide", tr("Hide codes", "QR 숨기기"));
-  label("xSave", tr("Save QR image", "QR 이미지 저장"));
   label("xReturn", tr("Scan their reply", "답장 QR 읽기"));
   label(
     "xReveal",
@@ -283,7 +282,13 @@ export function displayCodes({ kind, text, receive, saveFile, practice }) {
     shield.hidden = true;
     mat.hidden = false;
     steps.hidden = !many;
-    $("xSave").hidden = many;
+    $("xSave").hidden = false;
+    label(
+      "xSave",
+      many
+        ? tr("Save this code", "현재 QR 저장")
+        : tr("Save QR image", "QR 이미지 저장"),
+    );
     $("xPractice").hidden = !practice;
     $("xReturn").hidden = !receive;
     $("xHide").hidden = false;
@@ -344,7 +349,14 @@ export function displayCodes({ kind, text, receive, saveFile, practice }) {
     }
   };
   $("xSave").onclick = () => {
-    const current = codes[0];
+    stop();
+    const current = codes[0],
+      part = many
+        ? "-" +
+          String(index + 1).padStart(2, "0") +
+          "-of-" +
+          String(codes.length).padStart(2, "0")
+        : "";
     square.toBlob((blob) => {
       if (!dialog.open || codes[0] !== current || mat.hidden) return;
       if (!blob) {
@@ -353,7 +365,8 @@ export function displayCodes({ kind, text, receive, saveFile, practice }) {
       }
       const a = document.createElement("a"),
         href = URL.createObjectURL(blob);
-      a.download = request ? "OMNI-Request-QR.png" : "OMNI-Reply-QR.png";
+      a.download =
+        (request ? "OMNI-Request-QR" : "OMNI-Reply-QR") + part + ".png";
       a.href = href;
       document.body.append(a);
       a.click();

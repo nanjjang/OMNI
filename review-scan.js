@@ -179,6 +179,23 @@ function createScanner() {
     input.value = "";
     images(files);
   };
+  // Accept a screenshot only when the user actually pastes into the open scanner.
+  dialog.onpaste = (e) => {
+    if (!active()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const files = Array.from(e.clipboardData?.files || []).filter((f) =>
+      f.type.startsWith("image/"),
+    );
+    if (files.length) images(files);
+    else
+      report(
+        tr(
+          "Paste an image containing one QR code.",
+          "QR 하나가 보이는 이미지를 붙여넣으세요.",
+        ),
+      );
+  };
   dialog.ondragover = (e) => {
     if (!e.dataTransfer.types.includes("Files")) return;
     e.preventDefault();
@@ -223,12 +240,12 @@ function createScanner() {
       "xrIntro",
       request
         ? tr(
-            "Point the camera at the request in OMNI, or open QR images. If there are several codes, scan them in any order.",
-            "카메라로 OMNI의 검토 요청 QR을 비추거나 이미지를 여세요. 여러 장이면 순서와 상관없이 모두 읽어 주세요.",
+            "Center the request QR in the camera, or open or paste its image. Scan multiple codes in any order.",
+            "요청 QR을 화면 가운데 맞추세요. 이미지를 열거나 붙여넣어도 돼요. 여러 장이면 순서와 상관없이 모두 읽어 주세요.",
           )
         : tr(
-            "Scan the reply shown in OMNI or open QR images. You can compare the changes before applying them.",
-            "OMNI에 표시된 답장 QR을 비추거나 이미지를 여세요. 반영하기 전에 변경 내용을 비교할 수 있어요.",
+            "Scan the reply or paste a QR image. You can compare the changes before applying them.",
+            "답장 QR을 화면 가운데 맞추거나 이미지를 붙여넣으세요. 반영하기 전에 변경 내용을 비교할 수 있어요.",
           ),
     );
     label(
