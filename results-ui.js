@@ -150,6 +150,11 @@ export function resultView({ select, inspect, onError }) {
     else if (rect.right > view.left + box.clientWidth)
       box.scrollLeft += rect.right - view.left - box.clientWidth + 1;
   }
+  // Crossing the container breakpoint turns a single line into a tall
+  // record. Restore the selected cell inside the pane without moving the page.
+  new ResizeObserver(() => {
+    if (state && !box.hidden && box.clientWidth) reveal();
+  }).observe(box);
   function active(row, col, moveFocus) {
     const previous = box.querySelector('[data-col][tabindex="0"]');
     if (previous) {

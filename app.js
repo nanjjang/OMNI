@@ -286,16 +286,18 @@ const linker = linkedStudio({
     refreshTool?.();
   },
 });
+function selectPreview(i) {
+  if (table && originalColumns() && i >= 0 && i < table.keys.length) {
+    previewKey = table.keys[i];
+    draw();
+  } else if (i >= 0 && i < spec.length) {
+    active = i;
+    sync();
+  }
+  if (table && result !== null) results.go(row, i);
+}
 const layout = workspaceView({
-  change(i) {
-    if (table && originalColumns() && i >= 0 && i < table.keys.length) {
-      previewKey = table.keys[i];
-      draw();
-    } else if (i >= 0 && i < spec.length) {
-      active = i;
-      sync();
-    }
-  },
+  change: selectPreview,
   choose(i) {
     launchSample(i);
   },
@@ -437,16 +439,37 @@ for (const id of ["name", "example", "rule"]) {
 }
 
 function tabs() {
-  $("tabs").replaceChildren(
-    ...spec.map((c, i) => {
-      let b = button(c.name || "Untitled", () => {
-        active = i;
-        sync();
-      });
-      if (i === active) b.className = "active";
-      return b;
-    }),
-  );
+  const host = $("tabs");
+  const labels = spec.map((c) => c.name || tr("Untitled", "제목 없음"));
+  const updated =
+    host.children.length !== spec.length ||
+    labels.some((s, i) => host.children[i].title !== s);
+  const refocus = host.contains(document.activeElement);
+  if (updated) {
+    host.replaceChildren(
+      ...labels.map((name, i) => {
+        const b = button("", () => {
+          if (!originalColumns()) selectPreview(i);
+        });
+        const text = document.createElement("bdi");
+        text.textContent = name;
+        b.title = name;
+        b.append(text);
+        b.setAttribute("aria-pressed", "false");
+        return b;
+      }),
+    );
+  }
+  const selected = host.children[active];
+  if (selected && !selected.classList.contains("active")) {
+    const previous = host.querySelector(".active");
+    previous?.classList.remove("active");
+    previous?.setAttribute("aria-pressed", "false");
+    selected.classList.add("active");
+    selected.setAttribute("aria-pressed", "true");
+    if (refocus) selected.focus({ preventScroll: true });
+    requestAnimationFrame(layout.reveal);
+  }
   $("remove").disabled = spec.length === 1;
 }
 function identity() {

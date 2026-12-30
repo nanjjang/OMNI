@@ -65,5 +65,19 @@ export function workspaceView({ change, choose }) {
     }
     columns.selectedIndex = active;
   }
-  return { update };
+  // Keep the chosen rule visible when the strip becomes narrower. Scrolling
+  // its parent here would also move the page away from the live preview.
+  const tabs = $("tabs");
+  function reveal() {
+    const item = tabs.querySelector(".active");
+    if (!item || !tabs.clientWidth) return;
+    const parent = tabs.getBoundingClientRect(),
+      rect = item.getBoundingClientRect();
+    if (rect.right > parent.right - 2)
+      tabs.scrollLeft += rect.right - parent.right + 3;
+    else if (rect.left < parent.left + 2)
+      tabs.scrollLeft -= parent.left + 3 - rect.left;
+  }
+  new ResizeObserver(reveal).observe(tabs);
+  return { update, reveal };
 }

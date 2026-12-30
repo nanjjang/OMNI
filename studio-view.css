@@ -411,7 +411,7 @@ body:not(.runner) #livePane {
   }
   body.compactStudio .eyebrow #workButton {
     width: max-content;
-    max-width: 100%;
+    max-width: calc(100% + 5px);
     font-size: 0.77rem;
   }
   body.compactStudio .introcopy .eyebrow > span {
@@ -544,4 +544,13 @@ body:not(.runner) #livePane {
   body.compactStudio:not(.runner) .editbody :is(#rule, #example) {
     height: 44px;
   }
+}
+
+#tabs button {
+  max-width: min(220px, 100%);
+}
+#tabs button bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

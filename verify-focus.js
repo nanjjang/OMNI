@@ -62,6 +62,28 @@ try {
   assert.equal(await p.textContent("#out"), before);
   await p.click("#focusStudio");
   await p.waitForSelector("#liveInputs [data-field]");
+  // Rotate a wide project into a narrow screen. A clipped tab would make
+  // the rule editor look as if it belonged to a different output column.
+  const heading = "Destination and handover instructions";
+  await p.fill("#name", heading);
+  await p.click("#add");
+  await p.fill("#rule", "{{SKU}}");
+  await p.selectOption("#switchField", heading);
+  await p.setViewportSize({ width: 320, height: 720 });
+  await p.click("#go-editor");
+  await p.waitForFunction(() => {
+    const list = document.getElementById("tabs"),
+      r = list.getBoundingClientRect(),
+      a = list.querySelector(".active").getBoundingClientRect();
+    return a.left >= r.left - 1 && a.right <= r.right + 1 && a.width >= 80;
+  });
+  assert.equal(await p.textContent("#tabs .active"), heading);
+  assert.equal(await p.inputValue("#rule"), "USD {{Price}}");
+  await p.focus("#tabs button:first-child");
+  await p.keyboard.press("Enter");
+  assert.equal(await p.inputValue("#example"), "Cloud Chair / CH217");
+  assert.ok(await p.locator("#tabs .active:focus").count());
+  await p.setViewportSize({ width: 1366, height: 768 });
   await p.reload();
   await p.click("#rawView");
   const raw = "Order,City,Qty\n0058,Seoul,8\n0093,Busan,4";
