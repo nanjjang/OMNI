@@ -1,3 +1,4 @@
+import { requestHandout } from "./request-handout.js";
 import { displayCodes } from "./review-display.js";
 import { tr } from "./locale.js";
 import { byId as $, el } from "./entry-fields.js";
@@ -292,6 +293,7 @@ export function reviewMaker({
       displayCodes({
         kind: "request",
         text,
+        print: (codes) => requestHandout(page, codes, download),
         saveFile() {
           format.value = "json";
           showFormat();

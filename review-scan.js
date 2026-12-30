@@ -1,10 +1,10 @@
 import { byId as $ } from "./entry-fields.js";
 import { tr } from "./locale.js";
 import { doorCamera } from "./door-camera.js";
-import { scanImage } from "./qr-reader.js";
+import { inspectImage } from "./qr-reader.js";
 import { reviewCollector } from "./review-codes.js";
 import { readExchange } from "./review-attachments.js";
-import { requestName } from "./review-request.js";
+import { requestName, readerUrl } from "./review-request.js";
 
 let scanner;
 export function scanReview(kind, accept) {
@@ -95,6 +95,15 @@ function createScanner() {
   // Screenshots and camera frames share the same collector. Neither can navigate.
   async function ingest(raw, own) {
     if (!valid(own)) return;
+    if (raw === readerUrl) {
+      report(
+        tr(
+          "That opens the empty reader. Scan the larger request code instead.",
+          "빈 리더를 여는 주소예요. 안내지의 큰 요청 QR을 읽어 주세요.",
+        ),
+      );
+      return;
+    }
     let step;
     try {
       step = collector.add(raw);
@@ -148,15 +157,17 @@ function createScanner() {
       );
       let raw;
       try {
-        raw = await scanImage(files[i]);
+        raw = await readReviewImage(files[i]);
       } catch {
         if (!valid(own)) return;
         unreadable++;
         continue;
       }
       if (!valid(own)) return;
-      await ingest(raw, own);
-      if (!valid(own)) return;
+      for (const value of raw) {
+        await ingest(value, own);
+        if (!valid(own)) return;
+      }
     }
     set("xrIdleText", idle());
     if (unreadable)
@@ -264,4 +275,44 @@ function createScanner() {
     dialog.showModal();
     $("xrStart").focus({ preventScroll: true });
   };
+}
+
+// A screenshot of a handout may include one reader link and up to four
+// request codes. Multiple overlapping QR finder patterns can confuse a
+// single-code decoder. Sample the printed cells before falling back to a
+// regular photograph. The collector checks the code type and set IDs.
+export function readReviewImage(file) {
+  return inspectImage(file, (sample, ratio) => {
+    const values = new Set();
+    let other;
+    function inspect(...args) {
+      const value = sample(...args);
+      if (!value) return;
+      if (/^OMNI:(REQUEST|REPLY):/.test(value)) values.add(value);
+      else other ??= value;
+    }
+    function complete() {
+      if (!values.size) return false;
+      const [, , , , seq, n] = values.values().next().value.split(":");
+      return values.size >= Math.min(4, +n - 4 * Math.floor((+seq - 1) / 4));
+    }
+    if (ratio >= 0.61 && ratio <= 0.87) {
+      inspect(0.05, 0.31, 0.9, 0.55, [890, 1320]);
+      if (!complete()) {
+        for (const x of [0, 0.5]) {
+          inspect(x, 0.335, 0.5, 0.505, [805, 1110]);
+          if (complete()) break;
+          for (const y of [0.32, 0.572]) {
+            inspect(x, y, 0.5, 0.292, [690, 930]);
+            if (complete()) break;
+          }
+          if (complete()) break;
+        }
+      }
+    }
+    if (!values.size) inspect(0, 0, 1, 1, [1050, 1650]);
+    if (values.size) return [...values];
+    if (other) return [other];
+    throw Error("unreadable");
+  });
 }

@@ -1,0 +1,265 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  font-family:
+    manrope, "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
+  color: #141e37;
+  background: #d9deee;
+  font-weight: 540;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body {
+  margin: 0;
+}
+main {
+  width: min(95%, 850px);
+  margin: auto;
+  padding: 16px 0 32px;
+  container-type: inline-size;
+}
+.sheet {
+  background: white;
+  width: 100%;
+  aspect-ratio: 210/297;
+  box-shadow: 0 4px 10px #223b9517;
+  display: flex;
+  flex-direction: column;
+  padding: 4.9cqw 5.5cqw 4.3cqw;
+  line-height: 1.46;
+  font-size: 2.07cqw;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+.letter {
+  aspect-ratio: 215.9/279.4;
+}
+.sheet + .sheet {
+  margin-top: 17px;
+  break-before: page;
+}
+h1,
+h2,
+p,
+figure {
+  margin: 0;
+}
+h1,
+h2 {
+  font-weight: 830;
+  line-height: 1.22;
+  letter-spacing: -0.04em;
+}
+header,
+footer,
+.step,
+.brand,
+.one,
+.meta,
+figure,
+figcaption {
+  display: flex;
+  align-items: center;
+}
+.brand {
+  gap: 1cqw;
+  font-size: 3.37cqw;
+  letter-spacing: -0.067em;
+  line-height: 1;
+  font-weight: 880;
+}
+.brand svg {
+  width: 4.15cqw;
+  height: 4.15cqw;
+}
+header,
+.meta,
+footer {
+  justify-content: space-between;
+}
+header {
+  padding-bottom: 2.1cqw;
+  border-bottom: 0.22cqw solid #1c2747;
+}
+small,
+.mono,
+figcaption,
+code {
+  font-family: jetbrains-mono, Consolas, "Malgun Gothic", monospace;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  font-size: 1.77cqw;
+}
+header small {
+  color: #343a67;
+}
+.subject {
+  margin: 2.6cqw 0;
+}
+.subject h1 {
+  font-size: 4.55cqw;
+  word-break: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta {
+  margin-top: 0.92cqw;
+  gap: 1cqw;
+  color: #4d5c7e;
+  font-size: 1.91cqw;
+  font-weight: 665;
+}
+.meta small {
+  color: #4845cc;
+}
+.one {
+  flex-shrink: 0;
+  justify-content: space-between;
+  background: #eff1ff;
+  border: 0.21cqw solid #c6cbee;
+  border-radius: 2.5cqw;
+  padding: 1.85cqw 2.5cqw;
+  gap: 4cqw;
+}
+.step {
+  gap: 1.2cqw;
+  margin-bottom: 0.87cqw;
+}
+.step span {
+  font:
+    725 1.86cqw/1 jetbrains-mono,
+    monospace;
+  display: inline-grid;
+  place-items: center;
+  border: 0.21cqw solid #4741bf;
+  border-radius: 35%;
+  color: #3932a9;
+  width: 3.82cqw;
+  height: 3.82cqw;
+  flex-shrink: 0;
+}
+.step h2 {
+  font-size: 2.85cqw;
+}
+.one .qr {
+  width: 16.4cqw;
+  height: 16.4cqw;
+  flex: none;
+  border-radius: 0.83cqw;
+  box-shadow: 0 0 0 0.18cqw #bdc7f6;
+}
+.one .qr svg {
+  display: block;
+  width: 100%;
+}
+a {
+  color: #3d38b9;
+  text-decoration: none;
+}
+code {
+  display: block;
+  margin-top: 0.8cqw;
+}
+.scan {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-block: 2.4cqw;
+}
+.scan > p {
+  color: #4c5974;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  gap: 1.15cqw 1.6cqw;
+  flex: 1;
+  margin-top: 1.9cqw;
+}
+.grid.oneCode {
+  grid-template-columns: 1fr;
+}
+.grid.four {
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+figure {
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.7cqw;
+  min-height: 0;
+  min-width: 0;
+  border: 0.19cqw solid #cbd3e6;
+  border-radius: 1.85cqw;
+}
+figure svg {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 55cqw;
+}
+figcaption {
+  flex-shrink: 0;
+  font-size: 1.83cqw;
+  padding: 0.14cqw 1cqw 0.46cqw;
+  gap: 1cqw;
+  line-height: 1.35;
+}
+figcaption b {
+  font-weight: 750;
+  color: #3633b5;
+}
+figcaption i {
+  width: 0.7cqw;
+  height: 0.7cqw;
+  border-radius: 100%;
+  background: #0d907e;
+}
+.last {
+  border-top: 0.2cqw solid #b9c5d9;
+  padding: 2cqw 0;
+}
+footer {
+  margin-top: auto;
+  gap: 1.6cqw;
+  font-size: 1.66cqw;
+  color: #444f70;
+  font-weight: 635;
+}
+footer b {
+  color: #135952;
+  background: #d8f8ef;
+  padding: 0.57cqw 1.15cqw;
+  border-radius: 0.77cqw;
+}
+footer .mono {
+  white-space: nowrap;
+}
+@media print {
+  html,
+  body {
+    background: white;
+  }
+  main {
+    width: 100%;
+    padding: 0;
+  }
+  .sheet,
+  .sheet + .sheet {
+    width: 100%;
+    height: 296mm;
+    aspect-ratio: auto;
+    box-shadow: none;
+    margin: 0;
+  }
+  .sheet.letter {
+    height: 278.4mm;
+  }
+}

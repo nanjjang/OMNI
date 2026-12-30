@@ -14,6 +14,7 @@ if (!server.includes('"__OMNI_EMBEDDED_RECIPE__"'))
 const js = (
   await build({
     define: {
+      __OMNI_HANDOUT__: JSON.stringify(text("request-sheet.css")),
       __OMNI_REVIEW__: JSON.stringify(await reviewTemplate()),
       __OMNI_PROJECT__: JSON.stringify(text("examples/Pickup.omni.json")),
       __OMNI_DISPATCH__: JSON.stringify(
@@ -50,6 +51,7 @@ writeFileSync(
           ) +
           text("review-preview.html") +
           text("review-display.html") +
+          text("request-handout.html") +
           text("request-inbox.html") +
           text("review-scan.html") +
           text("reviewed-studio.html") +
@@ -96,6 +98,7 @@ writeFileSync(
         text("notes-review.css") +
         text("review-maker.css") +
         text("review-display.css") +
+        text("request-handout.css") +
         text("request-inbox.css") +
         text("review-scan.css") +
         text("workspace.css") +

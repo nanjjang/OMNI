@@ -1,0 +1,29 @@
+<dialog id="xpSheet" aria-labelledby="xpHeading" aria-describedby="xpPrivacy">
+  <div class="xpBar">
+    <h2 id="xpHeading" tabindex="-1">@icon(Printer)<span></span></h2>
+    <button id="xpClose">@icon(X)</button>
+  </div>
+  <div class="xpGrid">
+    <div class="xpCanvas">
+     <iframe id="xpFrame" sandbox="allow-same-origin allow-modals" referrerpolicy="no-referrer"></iframe>
+    </div>
+    <div class="xpOptions">
+      <div id="xpStats" role="status"></div>
+      <p id="xpSummary"></p>
+      <label class="xpSize" for="xpSize"><span></span><select id="xpSize">
+        <option value="A4">A4 · 210 × 297 mm</option>
+        <option value="Letter">US Letter · 8.5 × 11 in</option>
+      </select></label>
+      <label><input id="xpLink" type="checkbox"><span></span></label>
+      <p id="xpDestination" dir="ltr"></p>
+      <label><input id="xpTitle" type="checkbox"><span></span></label>
+      <p id="xpPrivacy"></p>
+      <div class="xpActions">
+        <button id="xpPrint" class="dark">@icon(Printer)<span></span></button>
+        <button id="xpSave">@icon(Download)<span></span></button>
+      </div>
+      <p id="xpHelp"></p>
+      <p id="xpError" role="alert" hidden></p>
+    </div>
+  </div>
+</dialog>

@@ -5,7 +5,14 @@ import { reviewCodes, reviewMatrix } from "./review-codes.js";
 
 // Shared by the author's preview and the recipient's offline reply editor.
 // Don't render any data until the user explicitly reveals the code.
-export function displayCodes({ kind, text, receive, saveFile, practice }) {
+export function displayCodes({
+  kind,
+  text,
+  receive,
+  saveFile,
+  practice,
+  print,
+}) {
   const dialog = $("xShow"),
     request = kind === "request",
     mat = dialog.querySelector(".xMat"),
@@ -82,6 +89,7 @@ export function displayCodes({ kind, text, receive, saveFile, practice }) {
     mat.hidden =
       steps.hidden =
       $("xSave").hidden =
+      $("xPrint").hidden =
       $("xReturn").hidden =
       $("xHide").hidden =
         true;
@@ -117,9 +125,10 @@ export function displayCodes({ kind, text, receive, saveFile, practice }) {
     hide();
     codes = [];
     text = null;
-    receive = saveFile = practice = null;
+    receive = saveFile = practice = print = null;
     for (const id of [
       "xPractice",
+      "xPrint",
       "xBackup",
       "xSave",
       "xPlay",
@@ -175,6 +184,7 @@ export function displayCodes({ kind, text, receive, saveFile, practice }) {
   $("xClose").setAttribute("aria-label", tr("Close", "닫기"));
   $("xPrev").setAttribute("aria-label", tr("Previous code", "이전 QR"));
   $("xNext").setAttribute("aria-label", tr("Next code", "다음 QR"));
+  label("xPrint", tr("Print handout", "안내지 인쇄"));
   label("xHide", tr("Hide codes", "QR 숨기기"));
   label("xReturn", tr("Scan their reply", "답장 QR 읽기"));
   label(
@@ -291,6 +301,7 @@ export function displayCodes({ kind, text, receive, saveFile, practice }) {
     );
     $("xPractice").hidden = !practice;
     $("xReturn").hidden = !receive;
+    $("xPrint").hidden = !print;
     $("xHide").hidden = false;
     if (many)
       $("xDots").replaceChildren(
@@ -299,6 +310,12 @@ export function displayCodes({ kind, text, receive, saveFile, practice }) {
     draw(0);
     $("xHide").focus({ preventScroll: true });
     mat.scrollIntoView({ block: "nearest" });
+  };
+  $("xPrint").onclick = () => {
+    if (!mat.hidden) {
+      stop();
+      print?.(codes.slice());
+    }
   };
   $("xHide").onclick = conceal;
   $("xPlay").onclick = resume;

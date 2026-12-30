@@ -1,0 +1,173 @@
+#xpSheet {
+  width: min(984px, 96vw);
+  height: min(920px, 94dvh);
+  max-width: 100vw;
+  max-height: 98dvh;
+  overflow: hidden;
+  padding: 0;
+}
+#xpSheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+#xpSheet > * {
+  margin: 0;
+}
+#xpSheet .xpBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 10px 21px;
+  border-bottom: 1px solid var(--line);
+}
+#xpHeading {
+  font-size: 1.08rem;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: -0.032em;
+}
+#xpSheet #xpClose {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-color: transparent;
+}
+.xpGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.75fr);
+  flex: 1;
+  min-height: 0;
+}
+.xpCanvas {
+  min-height: 0;
+  display: flex;
+  background: #d9deee;
+}
+#xpFrame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  flex: 1;
+}
+.xpOptions {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 27px 26px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#xpStats {
+  color: var(--accent);
+  font-size: 1.34rem;
+  font-weight: 795;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+.xpOptions p {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 8px 0;
+}
+#xpSummary {
+  margin-bottom: 21px;
+}
+#xpSheet .xpOptions label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.92rem;
+  font-weight: 690;
+  cursor: pointer;
+  margin: 13px 0 0;
+}
+#xpSheet .xpOptions label.xpSize {
+  flex-direction: column;
+  gap: 7px;
+  margin: 12px 0 20px;
+}
+#xpSheet .xpOptions input {
+  flex-shrink: 0;
+  margin: 2px 0;
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+#xpSize {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 11px;
+  padding: 8px 11px;
+  font-weight: 570;
+}
+#xpPrivacy {
+  margin: 19px 0;
+  padding: 13px 14px;
+  background: var(--soft);
+  border-radius: 11px;
+  line-height: 1.59;
+}
+#xpDestination {
+  margin: 4px 0 0 27px;
+  color: var(--accent);
+  font: 580 0.76rem/1.55 var(--mono);
+}
+.xpActions {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+#xpSheet .xpActions button {
+  min-height: 45px;
+  font-size: 0.91rem;
+  border-radius: 11px;
+}
+#xpSheet #xpPrint {
+  background: var(--solid);
+  color: white;
+  border-color: transparent;
+}
+#xpHelp {
+  font-size: 0.83rem;
+}
+#xpError {
+  font-size: 0.88rem;
+  color: var(--err);
+  font-weight: 670;
+}
+@media (max-width: 720px) {
+  #xpSheet {
+    max-height: 99dvh;
+    height: 98dvh;
+    width: min(100vw, 545px);
+    border-radius: 16px;
+  }
+  #xpSheet .xpBar {
+    padding: 5px 9px 5px 15px;
+  }
+  .xpGrid {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .xpCanvas {
+    height: clamp(355px, 60dvh, 640px);
+  }
+  .xpOptions {
+    padding: 17px;
+    overflow: visible;
+  }
+  #xpStats {
+    font-size: 1.16rem;
+  }
+  #xpSheet .xpOptions label.xpSize {
+    margin-bottom: 14px;
+  }
+  #xpSummary {
+    margin-bottom: 11px;
+  }
+}

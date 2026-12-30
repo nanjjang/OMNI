@@ -40,7 +40,10 @@ export function readFrame(source, ctx, width, height, misses = 0) {
   return readCode(ctx.getImageData(0, 0, size, size));
 }
 
-export async function scanImage(file, decode = readCode) {
+// Decode an image once even when several print regions need to be sampled.
+// Coordinates are fractions of the EXIF-oriented bitmap. All pixel reads
+// are bounded, regardless of the camera's capture resolution.
+export async function inspectImage(file, visit) {
   if (
     !file ||
     file.size > 50_000_000 ||
@@ -49,27 +52,47 @@ export async function scanImage(file, decode = readCode) {
     throw Error("image");
   const bitmap = await createImageBitmap(file);
   try {
-    if (bitmap.width * bitmap.height > 40_000_000) throw Error("image");
+    const { width: w, height: h } = bitmap;
+    if (!w || !h || w * h > 40_000_000) throw Error("image");
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    // Phone photos can be large. Keep the search bounded and retry at a
-    // second scale when interpolation interferes with the module grid.
-    for (const size of [1050, 1650]) {
-      const factor = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
-      canvas.width = Math.max(1, Math.round(bitmap.width * factor));
-      canvas.height = Math.max(1, Math.round(bitmap.height * factor));
-      ctx.fillStyle = "white";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      const result = decode(
-        ctx.getImageData(0, 0, canvas.width, canvas.height),
-      );
-      if (result) return result;
-      if (factor === 1) break;
+    function sample(x, y, width, height, sizes, decode = readCode) {
+      const original = Math.max(width * w, height * h);
+      for (const bound of sizes) {
+        const factor = Math.min(1, bound / original);
+        canvas.width = Math.max(1, Math.round(w * width * factor));
+        canvas.height = Math.max(1, Math.round(h * height * factor));
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(
+          bitmap,
+          x * w,
+          y * h,
+          width * w,
+          height * h,
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        );
+        const found = decode(
+          ctx.getImageData(0, 0, canvas.width, canvas.height),
+        );
+        if (found) return found;
+        if (factor === 1) break;
+      }
+      return null;
     }
-    throw Error("unreadable");
+    return await visit(sample, w / h);
   } finally {
     bitmap.close();
   }
+}
+export function scanImage(file, decode = readCode) {
+  return inspectImage(file, (sample) => {
+    const result = sample(0, 0, 1, 1, [1050, 1650], decode);
+    if (!result) throw Error("unreadable");
+    return result;
+  });
 }
