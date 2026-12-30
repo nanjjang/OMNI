@@ -1,0 +1,547 @@
+/* The same map powers the full workspace and the compact row strip. */
+body:not(.runner) #livePane {
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 95% 8%, #34378455 0%, transparent 54%),
+    linear-gradient(123deg, #10172f, #161d3b 75%, #171f43);
+  border-color: #293457;
+  box-shadow:
+    0 14px 32px -21px #0b124651,
+    0 4px 11px -7px #17134b35;
+}
+#livePane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    #8ca2ee30 1px,
+    transparent 1.2px
+  );
+  background-size: 18px 18px;
+  mask-image: linear-gradient(
+    180deg,
+    transparent,
+    #000 42%,
+    #000 63%,
+    transparent 100%
+  );
+}
+#livePane .flow {
+  opacity: 0.16;
+}
+#livePane .mapCell {
+  background: color-mix(in srgb, var(--token) 8%, #111a36);
+  border-color: color-mix(in srgb, var(--token) 31%, #141d3d);
+  box-shadow: 0 2px 6px #06092120;
+}
+#livePane .mapCell span {
+  font-weight: 725;
+}
+#livePane .mapCell bdi {
+  font-weight: 620;
+}
+#livePane .livePager button {
+  width: 32px;
+  height: 32px;
+}
+#liveField {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+#liveField > .icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--night-dim);
+}
+#liveField:has(select[hidden]) > .icon {
+  display: none;
+}
+#liveField:has(select:not([hidden])) {
+  background: #253051;
+  border: 1px solid #495784;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+#liveField:has(:focus-visible) {
+  outline: 2px solid #86dbfb;
+  outline-offset: 3px;
+}
+#liveField select {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  min-height: 0;
+  background: #1a2546;
+  color: white;
+}
+#quickSamples {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  gap: 3px;
+  min-width: 0;
+  border-radius: 11px;
+  background: #101732;
+  border: 1px solid #303d62;
+}
+#livePane #quickSamples button {
+  color: #ced6f4;
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  font-weight: 635;
+  min-height: 29px;
+  border-radius: 8px;
+}
+#livePane #quickSamples button[aria-pressed="true"] {
+  color: white;
+  background: #343e66;
+  box-shadow: 0 1px 3px #040b2240;
+}
+#quickSamples:not([hidden]) + #liveHint {
+  display: none;
+}
+#livePane #liveEdit {
+  font-size: 0.82rem;
+  border-radius: 10px;
+  padding-inline: 12px;
+  min-height: 37px;
+  background: #f4f6ff;
+  color: #192649;
+  border: 1px solid #fff;
+}
+#livePane #liveEdit:is(:hover, :focus-visible):not(:disabled) {
+  background: #dce3ff;
+  color: #171c3c;
+  border-color: white;
+}
+#livePane .liveBottom {
+  gap: 8px;
+}
+#focusStudio {
+  display: none;
+}
+#focusStudio[aria-pressed="false"] .icon:nth-child(2),
+#focusStudio[aria-pressed="true"] .icon:first-child {
+  display: none;
+}
+#focusStudio[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--stroke);
+}
+@media (hover: hover) and (pointer: fine) {
+  #livePane #quickSamples button[aria-pressed="false"]:hover {
+    background: #222e52;
+    color: white;
+  }
+  #liveField:has(select:not([hidden])):hover {
+    background: #34416c;
+  }
+}
+@media (min-width: 961px) {
+  body:not(.runner) #focusStudio {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 7px 11px;
+  }
+  body:not(.runner) .intro {
+    padding: 27px 0 23px;
+    gap: 14px 42px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  }
+  body:not(.runner) .introcopy {
+    padding-bottom: 0;
+  }
+  body:not(.runner) .intro h1 {
+    font-size: clamp(2rem, 3.34vw, 3.33rem);
+    margin: 10px 0 7px;
+    text-wrap: balance;
+    line-height: 1.16;
+  }
+  body:not(.runner) .introcopy p {
+    font-size: clamp(0.92rem, 1.16vw, 1.025rem);
+    line-height: 1.55;
+  }
+  body:not(.runner) .startHere {
+    margin-block-start: 21px;
+  }
+  body:not(.runner) .intro .actions {
+    gap: 7px;
+    margin-inline-start: -5px;
+  }
+  body:not(.runner) .intro .actions button {
+    gap: 7px;
+    padding: 6px 7px;
+  }
+  body:not(.runner) .intro .actions #pack {
+    color: var(--accent);
+  }
+  body:not(.runner) .intro .actions #pack::before {
+    content: "";
+    height: 16px;
+    width: 1px;
+    margin: 0 10px 0 -7px;
+    background: var(--line);
+  }
+  body:not(.runner) #livePane {
+    padding: 17px 22px 18px;
+    border-radius: 21px;
+    gap: 13px;
+  }
+  body:not(.runner) #livePane .mapCell {
+    padding: 8px 13px 9px;
+  }
+  body:not(.runner) #liveMap.wired #liveInputs {
+    margin-bottom: 38px;
+  }
+  body:not(.runner) .nav {
+    gap: 28px;
+  }
+  body:not(.runner) .nav nav {
+    gap: 4px;
+  }
+  body:not(.runner) .nav nav button {
+    min-height: 39px;
+    font-size: 0.85rem;
+  }
+  body:not(.runner) #palette {
+    min-width: 150px;
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  body:not(.runner) #palette kbd {
+    margin-left: auto;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 5px;
+    font-size: 0.675rem;
+    padding: 0 5px;
+    line-height: 1.78;
+  }
+  body:not(.runner) .utility {
+    gap: 6px;
+  }
+  body:not(.runner) .nav .brand {
+    letter-spacing: -0.065em;
+  }
+  body:not(.runner) .nav .brand svg {
+    width: 35px;
+  }
+  body:not(.runner) .nav nav button:hover,
+  body:not(.runner) .utility button:hover {
+    color: var(--accent);
+  }
+}
+@media (min-width: 961px) and (max-width: 1245px) {
+  body:not(.runner) .nav {
+    gap: 13px;
+  }
+  body:not(.runner) .nav nav button {
+    font-size: 0.8rem;
+    padding-inline: 8px;
+  }
+  body:not(.runner) #palette {
+    min-width: 0;
+  }
+  body:not(.runner) .intro {
+    column-gap: 22px;
+  }
+  body:not(.runner) #livePane {
+    padding: 13px 16px 15px;
+  }
+  body:not(.runner) #liveMap.wired #liveInputs {
+    margin-bottom: 32px;
+  }
+  body:not(.runner) #livePane .mapCell {
+    padding-inline: 8px;
+  }
+}
+@media (min-width: 961px) and (max-width: 1119px) {
+  #focusStudio span,
+  body:not(.runner) .nav nav .icon {
+    display: none;
+  }
+  body:not(.runner) #focusStudio {
+    padding: 8px;
+  }
+  body:not(.runner) .intro .actions button {
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+  body:not(.runner) #livePane #quickSamples button {
+    padding-inline: 8px;
+  }
+}
+@media (min-width: 961px) and (max-height: 850px) {
+  body:not(.runner) .intro {
+    padding: 16px 0;
+    row-gap: 8px;
+  }
+  body:not(.runner) .intro h1 {
+    font-size: clamp(1.92rem, 3.14vw, 3rem);
+    margin: 6px 0;
+  }
+  body:not(.runner) .startHere {
+    margin-block-start: 14px;
+  }
+  body:not(.runner) #livePane {
+    padding-block: 11px;
+    gap: 8px;
+  }
+  body:not(.runner) #livePane .mapCell {
+    padding-block: 6px;
+  }
+  body:not(.runner) #liveMap.wired #liveInputs {
+    margin-bottom: 28px;
+  }
+  body:not(.runner) #livePane #liveEdit {
+    min-height: 33px;
+  }
+}
+@media (max-width: 960px) {
+  #livePane .livePager button {
+    width: 30px;
+    height: 30px;
+  }
+  #livePane #liveEdit {
+    min-height: 38px;
+    font-size: 0.78rem;
+    padding-inline: 9px;
+  }
+  body:not(.runner) .introcopy h1 {
+    letter-spacing: -0.052em;
+  }
+}
+@media (max-width: 560px) {
+  #livePane #quickSamples button {
+    font-size: 0.75rem;
+    padding: 6px 7px;
+    min-height: 34px;
+  }
+  #livePane .liveBottom {
+    gap: 6px;
+  }
+  #livePane #liveEdit {
+    padding-inline: 8px;
+    font-size: 0.75rem;
+  }
+  #quickSamples {
+    gap: 1px;
+  }
+  #livePane #liveEdit .icon {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  #livePane #quickSamples button {
+    padding-inline: 6px;
+    font-size: 0.72rem;
+  }
+  #livePane #liveEdit {
+    font-size: 0.735rem;
+  }
+}
+@media (max-width: 358px) {
+  #livePane #quickSamples button {
+    padding-inline: 4px;
+    font-size: 0.69rem;
+  }
+  #livePane #liveEdit {
+    font-size: 0.7rem;
+    padding-inline: 5px;
+  }
+  #livePane .liveLabel > :is(small, span) {
+    display: none;
+  }
+}
+
+@media (min-width: 961px) {
+  body.compactStudio:not(.runner) .nav {
+    min-height: 53px;
+  }
+  body.compactStudio:not(.runner) .intro {
+    grid-template-areas: "message actions" "preview preview";
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-rows: auto auto;
+    gap: 9px 15px;
+    padding: 10px 0 12px;
+  }
+  body.compactStudio .introcopy h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body.compactStudio .introcopy p,
+  body.compactStudio #tryCards,
+  body.compactStudio #pasteKeys {
+    display: none;
+  }
+  body.compactStudio:not(.runner) .introcopy {
+    flex-direction: row;
+    align-items: center;
+    gap: 13px;
+    justify-content: flex-start;
+  }
+  body.compactStudio:not(.runner)
+    .introcopy
+    .eyebrow:has(#workButton:not([hidden])) {
+    flex: 0 1 auto;
+    max-width: calc(100% - 247px);
+    font-size: 0;
+    gap: 0;
+    width: max-content;
+  }
+  body.compactStudio .eyebrow #workButton {
+    width: max-content;
+    max-width: 100%;
+    font-size: 0.77rem;
+  }
+  body.compactStudio .introcopy .eyebrow > span {
+    display: none;
+  }
+  body.compactStudio:not(.runner) .startHere {
+    margin: 0;
+    flex: none;
+    gap: 7px;
+  }
+  body.compactStudio:not(.runner) .startHere button {
+    min-height: 36px;
+    font-size: 0.81rem;
+    padding: 6px 11px;
+  }
+  body.compactStudio:not(.runner) .intro .actions {
+    align-self: center;
+    width: max-content;
+    white-space: nowrap;
+  }
+  body.compactStudio:not(.runner) #livePane {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    min-height: 61px;
+    padding: 9px 13px 9px 18px;
+    border-radius: 14px;
+  }
+  body.compactStudio #livePane .liveTop,
+  body.compactStudio #livePane .liveBottom {
+    display: contents;
+  }
+  body.compactStudio #livePane .liveLabel {
+    flex: 0 1 auto;
+    max-width: 24%;
+  }
+  body.compactStudio #livePane .livePager {
+    margin: 0;
+    order: 2;
+  }
+  body.compactStudio #livePane #liveEdit {
+    order: 3;
+    flex: none;
+  }
+  body.compactStudio #livePane #liveInputs,
+  body.compactStudio #livePane #liveWires,
+  body.compactStudio #quickSamples,
+  body.compactStudio #liveHint {
+    display: none;
+  }
+  body.compactStudio #livePane #liveMap {
+    flex: 1;
+    min-width: 0;
+  }
+  body.compactStudio #livePane #liveValue {
+    min-height: 39px;
+    justify-content: safe center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 3px;
+    scrollbar-width: thin;
+    gap: 7px;
+  }
+  body.compactStudio #livePane .tracePiece {
+    min-height: 33px;
+    padding-block: 4px;
+    flex: none;
+  }
+  body.compactStudio .grid {
+    gap: 13px;
+  }
+  body.compactStudio:not(.runner) .top {
+    padding: 8px 15px;
+    min-height: 51px;
+  }
+  body.compactStudio:not(.runner) .sourcebody,
+  body.compactStudio:not(.runner) .editbody {
+    padding: 10px 15px;
+    gap: 7px;
+  }
+  body.compactStudio:not(.runner) .result {
+    margin-top: 13px;
+  }
+  body.compactStudio:not(.runner) .editbody :is(#rule, #example) {
+    height: 51px;
+    min-height: 43px;
+  }
+  body.compactStudio:not(.runner) .sourcebody :is(#raw, #sheet) {
+    min-height: 183px;
+    height: 204px;
+  }
+  body.compactStudio #sheet :is(td, th) {
+    padding-block: 6px;
+  }
+  body.compactStudio:not(.runner) #out {
+    padding-block: 9px;
+    line-height: 1.59;
+  }
+}
+@media (min-width: 961px) and (max-height: 820px) {
+  body.compactStudio:not(.runner) .intro {
+    padding: 7px 0 10px;
+    row-gap: 6px;
+  }
+  body.compactStudio:not(.runner) .top {
+    min-height: 48px;
+    padding-block: 6px;
+  }
+  body.compactStudio:not(.runner) .valueTools {
+    padding-block: 5px;
+  }
+  body.compactStudio:not(.runner) .sourcebody,
+  body.compactStudio:not(.runner) .editbody {
+    padding-block: 8px;
+    gap: 5px;
+  }
+  body.compactStudio:not(.runner) .result {
+    margin-top: 10px;
+  }
+  body.compactStudio:not(.runner) .editbody :is(#rule, #example) {
+    height: 48px;
+  }
+}
+@media (min-width: 961px) and (max-height: 720px) {
+  body.compactStudio:not(.runner) .sourcebody :is(#raw, #sheet) {
+    height: 183px;
+  }
+  body.compactStudio:not(.runner) .editbody :is(#rule, #example) {
+    height: 44px;
+  }
+}

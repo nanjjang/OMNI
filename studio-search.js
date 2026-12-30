@@ -27,6 +27,12 @@ const actions = [
     "project snapshot save open .omni.json 프로젝트 보관 저장 열기",
   ],
   [
+    "focusStudio",
+    "Focus mode",
+    "집중 모드",
+    "view compact layout expand collapse 접기 펼치기",
+  ],
+  [
     "workSwitch",
     "Switch back",
     "이전 작업 복구",

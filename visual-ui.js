@@ -363,7 +363,7 @@ export function visualEditor({ get, apply, navigate, editCell }) {
     open(+column, +record, +segment);
   });
 
-  function refresh() {
+  function refresh(peek) {
     const { table, columns, active, row, valid, sourceWidth } = get();
     map.clear();
     const pane = $("liveValue");
@@ -409,7 +409,7 @@ export function visualEditor({ get, apply, navigate, editCell }) {
         "값을 눌러 바로 편집하세요.",
       );
     } catch (error) {
-      pane.textContent = narrow($("example").value || column.name, 100);
+      pane.textContent = narrow(peek?.text ?? column.name, 100);
       hint.textContent = jobMessage(error);
       edit.disabled = true;
     }

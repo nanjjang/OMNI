@@ -93,7 +93,8 @@ writeFileSync(
         text("review-maker.css") +
         text("workspace.css") +
         text("studio-search.css") +
-        text("studio-nav.css"),
+        text("studio-nav.css") +
+        text("studio-view.css"),
     )
     .replace(
       "/*APP*/",

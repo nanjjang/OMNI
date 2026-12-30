@@ -1,3 +1,4 @@
+import { workspaceView } from "./studio-view.js";
 import { studioNav } from "./studio-nav.js";
 import { isProjectFile } from "./project.js";
 import { workspaces } from "./workspace.js";
@@ -285,12 +286,26 @@ const linker = linkedStudio({
     refreshTool?.();
   },
 });
+const layout = workspaceView({
+  change(i) {
+    if (table && originalColumns() && i >= 0 && i < table.keys.length) {
+      previewKey = table.keys[i];
+      draw();
+    } else if (i >= 0 && i < spec.length) {
+      active = i;
+      sync();
+    }
+  },
+  choose(i) {
+    launchSample(i);
+  },
+});
 const navigation = studioNav();
 const visual = visualEditor({
   get: () => ({
     table,
     columns: table ? rules() : [],
-    active,
+    active: previewIndex(),
     row,
     spec,
     valid: result !== null,
@@ -389,6 +404,7 @@ const copies = workbookStudio({
   download,
 });
 function newSource(keepDirectory = false) {
+  previewKey = null;
   projectControl?.detach();
   results.reset();
   if (directory?.sameBook && !keepDirectory) directory = null;
@@ -436,8 +452,18 @@ function tabs() {
 function identity() {
   return table.keys.map((name) => ({ name, template: "{{" + name + "}}" }));
 }
+function originalColumns() {
+  return spec.length === 1 && spec[0].template === "";
+}
 function rules() {
-  return spec.length === 1 && spec[0].template === "" ? identity() : spec;
+  return originalColumns() ? identity() : spec;
+}
+// A raw table has many visible fields but just one blank rule. Browsing a
+// field must not materialize rules or alter a later export.
+let previewKey = null;
+function previewIndex() {
+  if (!table || !originalColumns()) return active;
+  return Math.max(0, table.keys.indexOf(previewKey));
 }
 function complete() {
   return output(project(table, rules()), $("format").value);
@@ -488,6 +514,9 @@ let suggestion = null;
 function draw() {
   result = null;
   let peek = null;
+  if (!originalColumns()) previewKey = null;
+  const shown = table ? rules() : spec,
+    index = previewIndex();
   const absent = missingFields();
   suggestion = showChoices(table, col(), row, (ref) => {
     remember();
@@ -522,11 +551,11 @@ function draw() {
       keys: table.keys,
       rows: table.rows.slice(offset, offset + 150),
     };
-    const data = project(slice, rules(), offset);
+    const data = project(slice, shown, offset);
     result = output(data, $("format").value);
     peek = {
-      name: data.keys[active],
-      text: data.rows[row - offset][active],
+      name: data.keys[index],
+      text: data.rows[row - offset][index],
       index: row,
       count: table.rows.length,
     };
@@ -538,7 +567,7 @@ function draw() {
     paintOutput(
       $("out"),
       slice,
-      rules(),
+      shown,
       offset,
       result,
       $("format").value,
@@ -547,7 +576,7 @@ function draw() {
     );
     results.update({
       table,
-      columns: rules(),
+      columns: shown,
       row,
       format: $("format").value,
       data,
@@ -579,8 +608,21 @@ function draw() {
   ])
     $(id).disabled = result === null;
   copies.refresh(result !== null);
-  visual.refresh();
+  visual.refresh(result === null ? null : peek);
   navigation.render(result === null ? null : peek);
+  layout.update({
+    spec: shown,
+    active: index,
+    sample:
+      fresh && !seed && !input && !lookup && spec.length === 1
+        ? samples.findIndex(
+            (s) =>
+              Array.isArray(s) &&
+              s[0] === $("raw").value &&
+              s[1] === col().name,
+          )
+        : -1,
+  });
   $("hint").textContent =
     (col().conflicts?.length
       ? tr(

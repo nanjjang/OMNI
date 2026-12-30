@@ -404,7 +404,7 @@ const labels = {
   "Pin example + next": "예시 고정 후 다음 행",
   "Clear examples": "고정 해제",
   "Example output": "원하는 결과",
-  "Learned rule · editable": "추론한 규칙 · 직접 수정 가능",
+  "Learned rule · editable": "변환 규칙",
   "Remove column": "열 삭제",
   Download: "저장",
   "Copy result": "결과 복사",
