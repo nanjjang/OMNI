@@ -102,6 +102,8 @@ export async function captureHandoff(ko, base = local) {
     const marks = { units: "#field-2", desk: "#field-3", id: "#identifiers" };
     await shot(guest, "form", "#editor", marks);
     await guest.fill("#field-2", "8");
+    await guest.locator("#field-2").blur();
+    await shot(guest, "quantity", "#editor", marks);
     await guest.fill("#field-3", "B3");
     await guest.locator("#field-3").blur();
     await shot(guest, "edited", "#editor", marks);
