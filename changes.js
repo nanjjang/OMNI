@@ -69,11 +69,11 @@ export function exportDecisions(report, selected) {
   }
   if (removed === left.rows.length && !added)
     problem("Keep at least one record.", "한 개 이상의 행을 남겨주세요.");
-  const text = JSON.stringify(
-    { format, columns: left.keys, keys: keyNames, changes },
-    null,
-    2,
-  );
+  return encodeChanges(left.keys, keyNames, changes);
+}
+
+function encodeChanges(columns, keys, changes) {
+  const text = JSON.stringify({ format, columns, keys, changes }, null, 2);
   if (new TextEncoder().encode(text).length > 16000000)
     problem(
       "Split the selection into smaller change files.",
@@ -82,6 +82,30 @@ export function exportDecisions(report, selected) {
   return text;
 }
 
+// Reuse the portable decision format for a reviewed subset. No unchanged
+// row values go into this file, but replay does require all column names.
+export function exportCellChanges({ table, ids, edits }) {
+  const keyPositions = ids.map((k) => table.keys.indexOf(k));
+  const changes = [];
+  let units = 0;
+  for (const { row, column, before, value } of edits) {
+    const change = {
+      op: "set",
+      key: keyPositions.map((p) => table.rows[row][p]),
+      field: table.keys[column],
+      before,
+      after: value,
+    };
+    units += JSON.stringify(change).length;
+    if (units > 16000000)
+      problem(
+        "Split the selection into smaller change files.",
+        "선택 항목을 나누어 저장하세요.",
+      );
+    changes.push(change);
+  }
+  return encodeChanges(table.keys, ids, changes);
+}
 export function applyDecisions(source, text) {
   return finish(applySteps(source, text));
 }

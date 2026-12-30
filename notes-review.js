@@ -1,16 +1,17 @@
-// A review is a projection of an existing set of notes. Rows omitted from
+// A review is a projection of a source table or notes. Rows omitted from
 // the sheet are never deletions. IDs identify records and cannot be edited.
 import { recordKey, editsForPage } from "./review-page-data.js";
 import { buildIndex } from "./compare.js";
 import { finish } from "./steps.js";
 import { tr } from "./locale.js";
 import { replaceCells } from "./intake.js";
+import { reviewedCopy } from "./review-copy.js";
 
 function fail(en, ko) {
   throw Error(tr(en, ko));
 }
 const names = () => ({
-  notes: tr("Notes", "원문"),
+  notes: tr("Source", "원본"),
   sheet: tr("Returned sheet", "수정본"),
   base: tr("Original sheet", "보낸 파일"),
 });
@@ -77,7 +78,7 @@ export function reviewSheet(table, ids, fields) {
 }
 
 export function reviewChanges(plan, sheet, ids, base = null) {
-  if (!plan?.lines)
+  if (!plan?.lines && plan?.kind !== "grid")
     fail(
       "Use labelled notes or repeated messages.",
       "항목별 메모나 반복 메시지를 사용하세요.",
@@ -98,7 +99,7 @@ export function reviewChanges(plan, sheet, ids, base = null) {
       prior = base?.keys.indexOf(name);
     if (column < 0)
       fail(
-        "The notes have no field named “" +
+        "The source has no field named “" +
           name +
           "”. Keep the original headers.",
         "원문에 ‘" + name + "’ 열이 없어요. 기존 열 이름을 유지하세요.",
@@ -121,7 +122,7 @@ export function reviewChanges(plan, sheet, ids, base = null) {
     const was = original?.get(key);
     if (row == null)
       fail(
-        "No matching note for “" +
+        "No matching record for “" +
           key +
           "” in record " +
           (j + 1) +
@@ -130,7 +131,7 @@ export function reviewChanges(plan, sheet, ids, base = null) {
           (j + 1) +
           "번째 값 ‘" +
           key +
-          "’에 맞는 메모가 없어요. 기준 열과 앞자리 0을 확인하세요.",
+          "’에 맞는 행이 없어요. 기준 열과 앞자리 0을 확인하세요.",
       );
     if (base && was == null)
       fail(
@@ -152,7 +153,7 @@ export function reviewChanges(plan, sheet, ids, base = null) {
           row,
           column,
           name,
-          line: plan.lines[row][column] + 1,
+          line: plan.kind === "grid" ? row + 1 : plan.lines[row][column] + 1,
           before,
           value,
           previous,
@@ -161,7 +162,7 @@ export function reviewChanges(plan, sheet, ids, base = null) {
         continue;
       }
       const conflict = !!base && previous !== before;
-      const invalid = /[\r\n]/.test(value);
+      const invalid = plan.kind !== "grid" && /[\r\n]/.test(value);
       if (invalid) blocked++;
       if (conflict) conflicts++;
       items.push({
@@ -169,7 +170,7 @@ export function reviewChanges(plan, sheet, ids, base = null) {
         row,
         column,
         name,
-        line: plan.lines[row][column] + 1,
+        line: plan.kind === "grid" ? row + 1 : plan.lines[row][column] + 1,
         before,
         value,
         previous,
@@ -199,7 +200,7 @@ export function reviewChanges(plan, sheet, ids, base = null) {
 // table would turn untouched cells into apparent edits or clears. Map each
 // submitted change independently instead, using the same index as Excel.
 export function reviewReply(plan, reply, ids, original = null) {
-  if (!plan?.lines)
+  if (!plan?.lines && plan?.kind !== "grid")
     fail(
       "Use labelled notes or repeated messages.",
       "항목별 메모나 반복 메시지를 사용하세요.",
@@ -223,14 +224,14 @@ export function reviewReply(plan, reply, ids, original = null) {
     const row = source.get(key);
     if (row == null)
       fail(
-        "No matching note for “" + key + "”. Check the ID and leading zeros.",
-        "‘" + key + "’에 맞는 메모가 없어요. 기준 열과 앞자리 0을 확인하세요.",
+        "No matching record for “" + key + "”. Check the ID and leading zeros.",
+        "‘" + key + "’에 맞는 행이 없어요. 기준 열과 앞자리 0을 확인하세요.",
       );
     for (const { field: name, from, to } of group.changes) {
       const column = columns.get(name);
       if (column == null || ids.includes(name))
         fail(
-          "Check the field “" + name + "” against the notes.",
+          "Check the field “" + name + "” against the source.",
           "원문의 ‘" + name + "’ 열을 확인하세요.",
         );
       fields.add(name);
@@ -246,7 +247,7 @@ export function reviewReply(plan, reply, ids, original = null) {
         row,
         column,
         name,
-        line: plan.lines[row][column] + 1,
+        line: plan.kind === "grid" ? row + 1 : plan.lines[row][column] + 1,
         before,
         value: to,
         previous: from,
@@ -283,5 +284,6 @@ export function applyReview(review, selected) {
       "Check the selection and use single-line values.",
       "선택한 내용을 확인하고 한 줄 값을 사용하세요.",
     );
+  if (review.plan.kind === "grid") return reviewedCopy(review, edits);
   return replaceCells(review.plan, edits);
 }
