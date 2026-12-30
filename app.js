@@ -1,4 +1,6 @@
-import { pickupLink, pickupReply } from "./handoff-example.js";
+import { pickupLink, pickupReply, pickupScenario } from "./handoff-example.js";
+import { requestInbox } from "./request-inbox.js";
+import { isRequestFile } from "./review-request.js";
 import { reviewedStudio } from "./reviewed-studio.js";
 import { workspaceView } from "./studio-view.js";
 import { studioNav } from "./studio-nav.js";
@@ -913,7 +915,14 @@ function launchForm(route) {
   else if (location.hash === "#" + route) reopen();
   else location.hash = route;
 }
+const inbox = seed
+  ? null
+  : requestInbox(async () => {
+      const data = await sampleWorkbook();
+      return pickupScenario(readSource(data.select("Dispatch").csv, null)).page;
+    });
 const sampleLaunchers = {
+  inbox: () => inbox?.open(),
   project: () =>
     projectControl?.openFile(
       new File([__OMNI_PROJECT__], "Pickup.omni.json", {
@@ -996,6 +1005,7 @@ function checkDemo() {
 function launchSample(id) {
   const separate = [
     "project",
+    "inbox",
     "paste",
     "reply",
     "roundtrip",
@@ -1207,6 +1217,7 @@ const cardMaker = cardStudio({ get: currentTool, build: toolHTML, download });
 const canReadCards = !globalThis.chrome?.runtime?.id;
 async function openFile(file, isRecipe = false, current) {
   if (!file) return;
+  if (!isRecipe && inbox && isRequestFile(file.name)) return inbox.open(file);
   const run = ++fileRevision;
   try {
     if (file.size > 50_000_000)
@@ -2235,13 +2246,16 @@ function shiftsDemo() {
     },
   });
 }
+function sampleWorkbook() {
+  const bytes = Uint8Array.from(atob(__OMNI_DISPATCH__), (ch) =>
+    ch.charCodeAt(0),
+  );
+  return openBook(new File([bytes], "OMNI-Dispatch.xlsx"));
+}
 async function dispatchDemo(connect = false, selected = []) {
   const revision = ++fileRevision;
   try {
-    const bytes = Uint8Array.from(atob(__OMNI_DISPATCH__), (ch) =>
-      ch.charCodeAt(0),
-    );
-    const data = await openBook(new File([bytes], "OMNI-Dispatch.xlsx"));
+    const data = await sampleWorkbook();
     if (revision !== fileRevision || document.querySelector("dialog[open]"))
       return;
     const sheet = data.select("Dispatch");
@@ -2358,7 +2372,7 @@ if (!JSON.parse($("seed").textContent)) {
   window.addEventListener("hashchange", () => {
     if (
       !seed &&
-      ["#project", "#reply"].includes(location.hash) &&
+      ["#project", "#reply", "#inbox"].includes(location.hash) &&
       !document.body.classList.contains("filling") &&
       !document.querySelector("dialog[open]")
     ) {

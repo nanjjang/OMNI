@@ -49,6 +49,7 @@ writeFileSync(
             text("review-maker.html"),
           ) +
           text("review-preview.html") +
+          text("request-inbox.html") +
           text("reviewed-studio.html") +
           text("workspace.html"),
       )
@@ -92,6 +93,7 @@ writeFileSync(
         text("intake.css") +
         text("notes-review.css") +
         text("review-maker.css") +
+        text("request-inbox.css") +
         text("workspace.css") +
         text("studio-search.css") +
         text("studio-nav.css") +

@@ -196,7 +196,18 @@ screen.onchange = () => {
 };
 $("index").open = !screen.matches;
 
+let sentDirty;
 function footer() {
+  if (
+    location.protocol === "blob:" &&
+    location.hash === "#inbox" &&
+    window.parent !== window &&
+    dirty !== sentDirty
+  ) {
+    // Signal only the unsaved state. Never send a record, title or edits.
+    window.parent.postMessage({ kind: "omni.review.dirty", dirty }, "*");
+    sentDirty = dirty;
+  }
   $("undo").disabled = !trail.length;
   put(
     "changed",

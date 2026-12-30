@@ -295,6 +295,26 @@ export function studioSearch({ get, select, launch }) {
         rank: exact ? 0 : starts ? 1 : 2,
       });
     }
+    if (
+      launch &&
+      query &&
+      words.every((w) =>
+        fold(
+          "Open a review request inbox file 검토 요청 열기 받은 요청 파일 수신함",
+        ).includes(w),
+      )
+    )
+      add(
+        tr("Open a review request", "받은 검토 요청 열기"),
+        "JSON · HTML",
+        tr("Action", "작업"),
+        $("riPick").querySelector(".icon").cloneNode(true),
+        () => {
+          dlg.close();
+          launch("inbox");
+        },
+        "action",
+      );
     for (const { id, button, title } of list.sort((a, b) => a.rank - b.rank)) {
       const graphic = (
         id === "workButton"

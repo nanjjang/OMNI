@@ -1,0 +1,50 @@
+<dialog id="requestInbox" aria-labelledby="riTitle">
+ <div class="riTop">
+   <h2 id="riTitle" tabindex="-1"></h2>
+   <bdi id="riName"></bdi>
+   <div class="riStatus" role="status" hidden></div>
+   <button id="riAnother" hidden>@icon(FolderOpen)<span></span></button>
+   <button id="riClose">@icon(X)</button>
+ </div>
+ <div class="riStart">
+  <div class="riArt">
+    <svg viewBox="0 0 310 230" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="riMain" x1="88" y1="137" x2="210" y2="211" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#9293ff"/><stop offset="1" stop-color="#5b55f2"/>
+        </linearGradient>
+      </defs>
+      <path d="M-5 153C56 215 81 116 34 134C-9 156 79 219 157 167C225 122 249 70 283 72C321 75 304 122 280 101C261 84 276 49 322 44" stroke="#94a8f0" stroke-dasharray="3 8" stroke-width="2" stroke-linecap="round"/>
+      <path d="M67 116L139 59Q155 47 171 59L243 116V196Q243 209 230 209H80Q67 209 67 196Z" fill="#3e46aa" stroke="#888bff" stroke-width="2"/>
+      <g transform="rotate(-9 142 113)">
+        <rect x="90" y="36" width="131" height="143" rx="12" fill="#d5d4ff"/>
+        <rect x="90" y="32" width="131" height="143" rx="12" fill="#f4f6ff"/>
+        <path d="M110 54H145" stroke="#323964" stroke-width="6" stroke-linecap="round"/>
+        <path d="M110 78H200M110 98H200M110 118H160" stroke="#b4bcef" stroke-width="5" stroke-linecap="round"/>
+        <rect x="153" y="70" width="54" height="17" rx="5" fill="#d0d4ff"/>
+        <path d="M161 78H187" stroke="#665bfa" stroke-width="4" stroke-linecap="round"/>
+        <path d="M185 49H201M193 41V57" stroke="#574aea" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <path d="M67 115L155 162L243 115V196Q243 209 230 209H80Q67 209 67 196Z" fill="#544ed5"/>
+      <path d="M68 201L142 150Q155 141 168 150L242 201Q240 209 229 209H80Q70 209 68 201Z" fill="url(#riMain)"/>
+      <path d="M69 200L142 150Q155 141 168 150L241 200" stroke="#a9acff" stroke-width="2"/>
+      <rect x="190" y="110" width="76" height="44" rx="12" fill="#83f1d8" transform="rotate(7 228 132)"/>
+      <path d="M216 121Q210 120 209 126T204 130Q208 131 207 136T213 142M243 124Q249 125 248 131T252 137Q246 136 245 141T239 145M233 122L222 144" stroke="#123c40" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M49 67H66M57 59V76M253 38H267M260 31V45" stroke="#8ef7e0" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <p>@icon(CloudOff)<span id="riLocal"></span></p>
+  </div>
+  <div class="riBody">
+    <h3 id="riHello"></h3>
+    <p id="riInfo"></p>
+    <button class="riChoose" id="riPick">@icon(FileInput)<b></b><small>JSON · HTML</small></button>
+    <div class="riSample">
+      <button id="riTry"><span></span>@icon(ArrowRight)</button>
+    </div>
+  </div>
+ </div>
+ <input id="riFile" type="file" hidden accept=".json,.html,.htm">
+ <p id="riError" role="alert" hidden></p>
+ <p id="riBusy" role="status" hidden></p>
+ <div class="riReader" hidden></div>
+</dialog>

@@ -150,6 +150,29 @@ export function returnReview(data, { get, select, saved, restore, preview }) {
       set("sendError", e.message);
     }
   };
+  // An isolated reader cannot use browser confirm(). Ask inside the form
+  // and let Escape keep the in-progress reply.
+  function confirmRestore() {
+    const question = $("replaceDraft");
+    set("replaceTitle", tr("Open the saved reply?", "저장한 답장을 열까요?"));
+    set(
+      "replaceHelp",
+      tr(
+        "This will replace the unsaved edits in this tab.",
+        "이 탭에서 저장하지 않은 수정을 불러온 답장으로 바꿔요.",
+      ),
+    );
+    set("keepDraft", tr("Keep editing", "계속 수정"));
+    set("loadDraft", tr("Replace edits", "답장 불러오기"));
+    question.returnValue = "keep";
+    $("keepDraft").onclick = () => question.close("keep");
+    $("loadDraft").onclick = () => question.close("replace");
+    return new Promise((resolve) => {
+      question.onclose = () => resolve(question.returnValue === "replace");
+      question.showModal();
+      $("keepDraft").focus({ preventScroll: true });
+    });
+  }
   let loadVersion = 0;
   $("load").onclick = () => {
     $("file").value = "";
@@ -177,17 +200,9 @@ export function returnReview(data, { get, select, saved, restore, preview }) {
             "파일을 읽는 중에 내용이 바뀌었어요. 답장을 다시 열어 주세요.",
           ),
         );
-      if (
-        get().dirty &&
-        !confirm(
-          tr(
-            "Replace unsaved edits with the changes in this reply?",
-            "저장하지 않은 수정을 이 답장으로 바꿀까요?",
-          ),
-        )
-      )
-        return;
-      restore(values);
+      if (get().dirty && !(await confirmRestore())) return;
+      if (revision === loadVersion && get().version === version && !modal.open)
+        restore(values);
     } catch (e) {
       if (revision === loadVersion) showError(e.message);
     }

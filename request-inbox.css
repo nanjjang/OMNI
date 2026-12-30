@@ -1,0 +1,275 @@
+#requestInbox {
+  width: min(790px, 95vw);
+  max-width: 100vw;
+  border-radius: 21px;
+  overflow: auto;
+  padding: 0;
+}
+#requestInbox > * {
+  margin: 0;
+}
+#requestInbox .riTop {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--line);
+}
+#riTitle {
+  font-size: 1.08rem;
+  letter-spacing: -0.03em;
+  margin: 0;
+  outline: none;
+}
+#riName {
+  max-width: min(44vw, 490px);
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 620;
+}
+#riClose {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-color: transparent;
+  flex-shrink: 0;
+}
+#requestInbox .riTop > .riStatus {
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 0.79rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+#riAnother {
+  flex-shrink: 0;
+  min-height: 42px;
+}
+#requestInbox .riTop > :is(#riAnother, #riClose) {
+  margin-left: auto;
+}
+#riAnother:not([hidden]) + #riClose {
+  margin-left: 0 !important;
+}
+.riStart {
+  display: grid;
+  grid-template-columns: 0.82fr 1.15fr;
+  align-items: stretch;
+}
+.riArt {
+  background:
+    radial-gradient(ellipse at top left, #32397655, transparent 63%),
+    radial-gradient(#46568266 1px, transparent 1px) 0 0/25px 25px,
+    #141d3c;
+  color: #abeedd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 30px;
+}
+.riArt > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 340px;
+}
+.riArt p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: inherit;
+}
+.riBody {
+  padding: 35px 31px 25px;
+  word-break: keep-all;
+}
+.riBody h3 {
+  font-size: 1.53rem;
+  letter-spacing: -0.048em;
+  margin: 0;
+}
+.riBody p {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  font-weight: 530;
+  margin: 10px 0 20px;
+}
+#requestInbox .riChoose {
+  border: 1.5px dashed var(--stroke);
+  background: var(--tint);
+  color: var(--accent);
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto auto;
+  place-content: center;
+  border-radius: 15px;
+  padding: 21px 12px;
+  gap: 4px 11px;
+  text-align: start;
+  font-size: 0.99rem;
+  letter-spacing: -0.018em;
+  transition:
+    background-color 145ms ease-out,
+    border-color 145ms ease-out;
+}
+.riChoose .icon {
+  width: 27px;
+  height: 27px;
+  grid-row: span 2;
+  align-self: center;
+}
+.riChoose small {
+  font: 590 0.79rem var(--mono);
+  color: var(--muted);
+}
+#requestInbox.riOver .riChoose {
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--stroke);
+}
+.riSample {
+  display: flex;
+  justify-content: center;
+  margin-top: 13px;
+}
+#riTry {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  min-height: 42px;
+}
+#riError,
+#riBusy {
+  padding: 13px 21px;
+  border-top: 1px solid var(--line);
+  color: var(--err);
+  font-size: 0.85rem;
+  font-weight: 630;
+}
+#riBusy {
+  color: var(--muted);
+}
+#requestInbox[open].riActive {
+  width: min(1380px, 98vw);
+  height: 96dvh;
+  max-height: 96dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#requestInbox.riActive .riTop {
+  padding: 8px 15px;
+}
+.riReader {
+  flex: 1;
+  min-height: 0;
+  background: var(--soft);
+  display: flex;
+}
+.riReader iframe {
+  border: 0;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (hover: hover) {
+  #riTry:hover {
+    background: var(--soft);
+    color: var(--ink);
+  }
+  #riPick.riChoose:hover {
+    border-color: var(--accent);
+  }
+}
+@media (max-width: 730px) {
+  #requestInbox {
+    width: min(94vw, 470px);
+    border-radius: 17px;
+  }
+  #requestInbox .riTop {
+    padding: 8px 12px 8px 17px;
+    gap: 8px;
+  }
+  .riStart {
+    display: block;
+  }
+  .riArt {
+    flex-direction: row;
+    gap: 8px;
+    padding: 0 8px 0 0;
+    justify-content: center;
+  }
+  .riArt > svg {
+    width: 39%;
+    max-width: 145px;
+  }
+  .riArt p {
+    font-size: 0.82rem;
+  }
+  .riBody {
+    padding: 22px 20px 13px;
+  }
+  .riBody h3 {
+    font-size: 1.29rem;
+  }
+  #requestInbox[open].riActive {
+    height: 100dvh;
+    width: 100vw;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  #requestInbox.riActive .riTop {
+    padding: 6px 8px 6px 14px;
+    gap: 6px;
+  }
+  .riActive #riTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #riName {
+    max-width: none;
+    flex: 1;
+  }
+  #riAnother {
+    padding: 9px;
+    font-size: 0.83rem;
+  }
+  #riAnother .icon {
+    display: none;
+  }
+  #requestInbox .riTop > .riStatus {
+    font-size: 0.71rem;
+    padding: 5px;
+  }
+}
+@media (max-height: 510px) {
+  .riArt {
+    display: none;
+  }
+  .riStart {
+    display: block;
+  }
+  .riBody {
+    padding-block: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #requestInbox .riChoose {
+    transition: none;
+  }
+}

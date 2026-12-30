@@ -107,6 +107,14 @@
   <button class="primary" id="download">@icon(Download)<span></span></button>
  </div>
 </dialog>
+<dialog id="replaceDraft" aria-labelledby="replaceTitle" aria-describedby="replaceHelp">
+ <div class="bar"><h2 id="replaceTitle"></h2></div>
+ <p id="replaceHelp"></p>
+ <div class="bar end">
+  <button value="keep" id="keepDraft"></button>
+  <button value="replace" id="loadDraft" class="primary"></button>
+ </div>
+</dialog>
 <script type="application/json" id="omni-review-data">@@PAYLOAD@@</script>
 <script>@@PAGE_JS@@</script>
 </body></html>

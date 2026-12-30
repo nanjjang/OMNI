@@ -1054,3 +1054,17 @@ dialog .end {
     color: GrayText;
   }
 }
+#replaceDraft {
+  width: min(440px, 96%);
+  height: auto;
+  margin: auto;
+}
+#replaceHelp {
+  padding: 18px 21px;
+  margin: 0;
+  line-height: 1.55;
+}
+#replaceDraft .end {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
