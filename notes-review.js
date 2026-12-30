@@ -1,5 +1,6 @@
 // A review is a projection of an existing set of notes. Rows omitted from
 // the sheet are never deletions. IDs identify records and cannot be edited.
+import { recordKey } from "./review-page-data.js";
 import { buildIndex } from "./compare.js";
 import { finish } from "./steps.js";
 import { tr } from "./locale.js";
@@ -191,6 +192,112 @@ export function reviewChanges(plan, sheet, ids, base = null) {
     matched: incoming.size,
     omitted: source.size - incoming.size,
     hasBase: !!base,
+  };
+}
+
+// A reply is sparse. Filling in the missing columns from the sender's current
+// table would turn untouched cells into apparent edits or clears. Map each
+// submitted change independently instead, using the same index as Excel.
+export function reviewReply(plan, reply, ids, original = null) {
+  if (!plan?.lines)
+    fail(
+      "Use labelled notes or repeated messages.",
+      "항목별 메모나 반복 메시지를 사용하세요.",
+    );
+  const sameIds = (other) =>
+    ids.length === other.length && ids.every((id, i) => id === other[i]);
+  if (!sameIds(reply.ids))
+    fail(
+      "Match by " + reply.ids.join(" + ") + " in that order.",
+      "답장의 기준 열을 순서대로 고르세요. " + reply.ids.join(" + "),
+    );
+  if (original && !sameIds(original.ids))
+    fail(
+      "Choose the page you sent with these IDs.",
+      "같은 기준 열로 보냈던 페이지를 고르세요.",
+    );
+  const source = index(plan.table, ids, "notes");
+  const allowed = original ? index(original, ids, "base") : null;
+  const fields = new Set();
+  const items = [];
+  let conflicts = 0,
+    same = 0;
+  const columns = new Map(plan.table.keys.map((name, i) => [name, i]));
+  const permitted = new Map(
+    original?.editable.map((k) => [k, original.keys.indexOf(k)]),
+  );
+  for (const group of reply.rows) {
+    const key = recordKey(group.id);
+    const row = source.get(key);
+    if (row == null)
+      fail(
+        "No matching note for “" + key + "”. Check the ID and leading zeros.",
+        "‘" + key + "’에 맞는 메모가 없어요. 기준 열과 앞자리 0을 확인하세요.",
+      );
+    const previous = allowed?.get(key);
+    for (const { field: name, from, to } of group.changes) {
+      const column = columns.get(name);
+      if (column == null || ids.includes(name))
+        fail(
+          "Check the field “" + name + "” against the notes.",
+          "원문의 ‘" + name + "’ 열을 확인하세요.",
+        );
+      if (
+        original &&
+        (previous == null ||
+          !permitted.has(name) ||
+          original.rows[previous][permitted.get(name)] !== from)
+      )
+        fail(
+          "This edit doesn't match the records, editable fields or values in the page you sent. Check “" +
+            name +
+            "” for " +
+            key +
+            ".",
+          "보낸 페이지의 대상, 수정 가능 항목 또는 원래 값과 달라요. " +
+            key +
+            "의 ‘" +
+            name +
+            "’ 항목을 확인하세요.",
+        );
+      fields.add(name);
+      const before = plan.table.rows[row][column];
+      if (to === before) {
+        same++;
+        continue;
+      }
+      const conflict = before !== from;
+      if (conflict) conflicts++;
+      items.push({
+        key,
+        row,
+        column,
+        name,
+        line: plan.lines[row][column] + 1,
+        before,
+        value: to,
+        previous: from,
+        conflict,
+        invalid: false,
+      });
+    }
+  }
+  items.sort((a, b) => a.line - b.line || a.column - b.column);
+  return {
+    plan,
+    items,
+    retained: [],
+    fields: [...fields],
+    ids: [...ids],
+    conflicts,
+    kept: 0,
+    same,
+    blocked: 0,
+    matched: reply.rows.length,
+    omitted: source.size - reply.rows.length,
+    hasBase: true,
+    reply: true,
+    checkedPage: !!original,
   };
 }
 
