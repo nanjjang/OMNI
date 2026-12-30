@@ -1,12 +1,8 @@
 import { byId as $, el } from "./entry-fields.js";
 import { tr } from "./locale.js";
-import {
-  reviewChanges,
-  reviewSheet,
-  applyReview,
-  checkReviewKeys,
-} from "./notes-review.js";
-import { readReviewFile, exampleFiles } from "./review-workbook.js";
+import { reviewSheet, applyReview, checkReviewKeys } from "./notes-review.js";
+import { exampleFiles } from "./review-workbook.js";
+import { readExchange, compareExchange } from "./review-attachments.js";
 import { reviewList } from "./notes-review-list.js";
 import { workbookSteps } from "./xlsx.js";
 import { runJob } from "./job.js";
@@ -49,7 +45,7 @@ export function sheetReview({ get, download, commit }) {
       "rvHeading",
       review
         ? tr("Review edits", "수정 내용 검토")
-        : tr("Exchange Excel edits", "엑셀로 수정 주고받기"),
+        : tr("Exchange edits", "수정 주고받기"),
     );
     set(
       "rvCount",
@@ -65,6 +61,15 @@ export function sheetReview({ get, download, commit }) {
   }
   function state() {
     const waiting = pending.size > 0;
+    const incomingIds = files.New?.reply?.ids;
+    const useIds = $("rvUseIds");
+    useIds.hidden =
+      !incomingIds ||
+      !incomingIds.every((k) => current.table.keys.includes(k)) ||
+      JSON.stringify(incomingIds) === JSON.stringify(ids());
+    useIds.textContent = useIds.hidden
+      ? ""
+      : tr("Match by ", "기준으로 사용 · ") + incomingIds.join(" + ");
     $("rvStart").disabled = !files.New || !valid || waiting || invalid.size > 0;
     $("rvSave").disabled = !shared.size || !valid || waiting;
     label(
@@ -106,9 +111,10 @@ export function sheetReview({ get, download, commit }) {
       pick = $("rvChoose" + kind),
       remove = $("rvClear" + kind);
     box.classList.toggle("loaded", !!data);
+    const length = (data?.table || data?.reply || data?.page)?.rows.length;
     pick.querySelector("b").textContent = incoming
-      ? tr("Returned workbook", "받은 수정본")
-      : tr("Original workbook · optional", "보낸 원본 · 선택 사항");
+      ? tr("Returned edits", "받은 수정본")
+      : tr("Original file · optional", "보낸 원본 · 선택 사항");
     const small = pick.querySelector("small");
     small.dir = "auto";
     small.textContent = invalid.has(kind)
@@ -121,23 +127,23 @@ export function sheetReview({ get, download, commit }) {
         : data
           ? data.name +
             " · " +
-            num(data.table.rows.length) +
-            tr(data.table.rows.length === 1 ? " row" : " rows", "행")
+            num(length) +
+            tr(length === 1 ? " row" : " rows", "행")
           : incoming
             ? tr(
-                "Open or drop an edited .xlsx",
-                "엑셀 파일을 열거나 여기에 놓으세요",
+                "Open or drop an .xlsx or reply .json",
+                "엑셀(.xlsx) 또는 답장(.json)을 선택하세요",
               )
             : tr(
-                "Add the unedited .xlsx you sent",
-                "처음 보낸 엑셀 파일을 추가하세요",
+                "Add the .xlsx or .html you sent",
+                "보낸 엑셀(.xlsx) 또는 페이지(.html)를 추가하세요",
               );
     remove.hidden = !data && !invalid.has(kind);
     remove.setAttribute(
       "aria-label",
       incoming
-        ? tr("Remove returned workbook", "수정본 빼기")
-        : tr("Remove original workbook", "보낸 원본 빼기"),
+        ? tr("Remove returned edits", "수정본 빼기")
+        : tr("Remove original file", "보낸 원본 빼기"),
     );
     const sample = $("rvSample" + kind);
     sample.hidden = !data?.file;
@@ -161,7 +167,7 @@ export function sheetReview({ get, download, commit }) {
     pending.add(kind);
     slot(kind);
     try {
-      const data = await readReviewFile(file);
+      const data = await readExchange(file, kind);
       if (id === revisions[kind] && !changed()) files[kind] = data;
     } catch (e) {
       if (id === revisions[kind] && !changed()) {
@@ -199,7 +205,7 @@ export function sheetReview({ get, download, commit }) {
       e.stopPropagation();
       area.classList.remove("over");
       if (e.dataTransfer.files.length !== 1) {
-        announce(tr("Drop one workbook here.", "파일 하나만 놓으세요."));
+        announce(tr("Drop one file here.", "파일 하나만 놓으세요."));
         return;
       }
       setFile(kind, e.dataTransfer.files[0]);
@@ -249,6 +255,18 @@ export function sheetReview({ get, download, commit }) {
     state();
   }
   key.onchange = extra.onchange = keys;
+  $("rvUseIds").onclick = () => {
+    const fields = files.New?.reply?.ids;
+    if (!fields) return;
+    key.value = fields[0];
+    extra.value = "";
+    keys();
+    if (fields.length > 1) {
+      extra.value = fields[1];
+      keys();
+    }
+    key.focus({ preventScroll: true });
+  };
   function mode(send) {
     sending = send;
     $("rvReceive").setAttribute("aria-pressed", String(!sending));
@@ -313,7 +331,7 @@ export function sheetReview({ get, download, commit }) {
     if (!files.New || pending.size || invalid.size || changed()) return;
     announce();
     try {
-      review = reviewChanges(current, files.New.table, ids(), files.Old?.table);
+      review = compareExchange(current, files.New, ids(), files.Old);
       $("rvResult").hidden = false;
       $("rvSetup").hidden = true;
       $("rvStart").hidden = $("rvSave").hidden = true;
@@ -368,6 +386,7 @@ export function sheetReview({ get, download, commit }) {
       "rvExtra",
       "rvFields",
       "rvMatchResult",
+      "rvUseIds",
       "rvCount",
       "rvFieldsInfo",
     ])
@@ -406,15 +425,15 @@ export function sheetReview({ get, download, commit }) {
     set(
       "rvImportHint",
       tr(
-        "Keep the ID and headers. Rows and columns can move. Use one sheet of text.",
-        "기준 값과 열 이름을 유지하면 순서는 바꿔도 돼요. 한 시트에 텍스트만 담으세요.",
+        "Open a reply from a review page, or a workbook with one sheet of text. Match by the original IDs.",
+        "검토 페이지에서 저장한 답장이나 텍스트로 된 엑셀 한 시트를 열고 원래 기준 값을 선택하세요.",
       ),
     );
     set(
       "rvOriginalHelp",
       tr(
-        "Made changes since you sent the file? Include the original to spot conflicts and protect your edits.",
-        "파일을 보낸 뒤 메모도 고쳤다면 보낸 원본을 추가하세요. 양쪽에서 고친 값을 구분할 수 있어요.",
+        "Add your original to check for conflicts. An original review page also checks the shared records, editable fields and previous values.",
+        "보낸 원본을 추가하면 양쪽에서 고친 값을 구분해요. 검토 페이지는 공유한 행, 수정 가능 항목과 이전 값도 확인해요.",
       ),
     );
     set(

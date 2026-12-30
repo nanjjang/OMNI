@@ -204,7 +204,7 @@ export function reviewList() {
       visible.push(i);
     });
     $("rvViewRetained").setAttribute("aria-pressed", String(retained));
-    $("rvBulk").hidden = retained;
+    $("rvBulk").hidden = retained || (review.reply && !review.checkedPage);
     label("rvBulk", tr("Select simple edits", "일반 수정 선택"));
     $("rvBulk").title = tr(
       "Select matching edits across pages. Clearing a value or resolving a conflict always requires an individual choice.",
@@ -253,6 +253,7 @@ export function reviewList() {
     reset();
   };
   $("rvBulk").onclick = () => {
+    if (review?.reply && !review.checkedPage) return;
     for (const i of visible) if (regular(review.items[i])) selected.add(i);
     render();
   };
@@ -309,7 +310,19 @@ export function reviewList() {
           "보낸 파일이 없어 충돌을 비교하지 않았어요",
         ),
       );
-    if (hasBase)
+    if (data.reply)
+      detail.push(
+        data.checkedPage
+          ? tr(
+              "Matches the records and fields in the original page",
+              "보낸 페이지의 행과 항목을 확인했어요",
+            )
+          : tr(
+              "Original values supplied in the reply. Check each edit or add the page you sent.",
+              "답장에 적힌 이전 값이에요. 수정을 하나씩 확인하거나 보낸 페이지를 추가하세요.",
+            ),
+      );
+    else if (hasBase)
       detail.push(tr("Compared with the original", "보낸 파일과 비교했어요"));
     if (conflicts || items.some((c) => !c.value.trim()))
       detail.push(

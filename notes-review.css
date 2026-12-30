@@ -303,6 +303,14 @@
 .rvDemoFiles button {
   color: var(--accent);
 }
+#sheetReview #rvUseIds {
+  color: var(--accent);
+  background: var(--tint);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+  max-width: 100%;
+}
 #rvFields {
   display: grid;
   grid-template-columns: 1fr 1fr;
