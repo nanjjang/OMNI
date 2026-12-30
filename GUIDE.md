@@ -2,9 +2,42 @@
 
 [Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
 
+## Keep one edit from a reply
+
+[Film and interactive workbook](https://nanjjang.github.io/OMNI/watch/) · [Open the reply in Studio](https://nanjjang.github.io/OMNI/#handoff) · [Offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-Kit.zip) · [30s MP4](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-en.mp4)
+
+Order `0460` used to have 5 units at desk A1. Your workbook now has 6. A colleague saw 5, asked for 8 and moved pickup to B3. Keep the 6 and accept the new desk.
+
+1. [Open the example](https://nanjjang.github.io/OMNI/#handoff). **Units** shows all three values. Expand the source row to confirm the city, 부산.
+2. Choose **Select simple edits**. Only **Desk** is checked. **Preview copy** shows cell F11, the new 10:30 pickup time and the west entrance. The reference sheet itself stays unchanged.
+3. Choose **Keep workbook formatting**. Confirm that the copy includes both worksheets and save. Reopen the copy, choose **Dispatch** and search for `#10`. D11 should still be 6 and F11 should now be B3.
+4. To work with the updated table, choose **Open in Studio**. This refreshes the linked output and clears pinned examples. Use **Local workspace** to switch back to the previous version in this tab.
+
+[![One selected field and its effect on the collection time and place](docs/handoff.png)](https://nanjjang.github.io/OMNI/#handoff-desk)
+
+[Compare the three quantities](docs/handoff-choices.png) · [Review on a phone](docs/handoff-phone.png) · [Reopen the saved workbook](docs/handoff-saved.png)
+
+### Try both sides offline
+
+Extract the entire kit. Open `en/Watch.html` for the interactive version. To make your own reply, open `en/Pickup-Review.html`, move to the second order, enter 8 and B3, then download the reply. In `OMNI.html`, open `OMNI-Dispatch.xlsx` and choose **Dispatch**. Use **Request edits → Replies** with the reply and the original page. Choose **Order** as the ID. **Compare** opens the same decision. The full Studio example also connects the pickup sheet. The kit includes the finished workbook, the approved change file and the linked CSV.
+
+### Review your own table
+
+Open a table, choose **Request edits** and pick one or two columns whose combined values uniquely identify each row. On **Review page**, include only the rows and fields you want the recipient to see. Mark editable fields. Keep your own unchanged copy of the page. The **Excel** tab makes a separate one-sheet text workbook for the same exchange.
+
+After the recipient replies, open the **current** table. Choose **Request edits → Replies**. Pair a JSON reply with the original HTML page, or a returned workbook with the original review workbook. Select the same ID columns in the same order and compare. Resolve clears and conflicts individually. Check every selection before saving.
+
+| Download | Contents |
+| --- | --- |
+| Keep workbook formatting | The complete source workbook, including other sheets, metadata and possibly earlier cell text. OMNI reopens the copy to check all values in the edited sheet. |
+| New workbook | All rows and columns of the reviewed source sheet as text, including fields left out of the request. Excludes linked fields and other sheets. |
+| Changes only | All source column names, affected IDs and approved old and new values in `.omni.changes.json`. |
+
+If a cell is protected, has an unsupported format or cannot keep an exact number, the first option may be unavailable. You can still save the reviewed table or just the changes. Only share a review page with the intended rows and fields. [Data handling](SECURITY.md)
+
 ## Find an order across two sheets
 
-[Open the orders](https://nanjjang.github.io/OMNI/#project) · [Offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Project-Kit.zip) · [Focus mode](docs/focus.png)
+[Open the orders](https://nanjjang.github.io/OMNI/#project) · [Offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Project-Kit.zip) · [Focus mode](docs/focus.png)
 
 The order sheet has the city **부산**. A separate pickup sheet has the location **North hall**. Find the order that matches both.
 
@@ -23,7 +56,7 @@ Search without `@` to find commands and examples in English or Korean. Try **Foc
 
 ## Send an offline review page
 
-[Make the page](https://nanjjang.github.io/OMNI/#reply) · [Open as the reviewer](https://nanjjang.github.io/OMNI/reply/) · [Try both sides offline](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Reply-Kit.zip) · [Phone view](docs/reply-phone.png)
+[Make the page](https://nanjjang.github.io/OMNI/#reply) · [Open as the reviewer](https://nanjjang.github.io/OMNI/reply/) · [Try both sides offline](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip) · [Phone view](docs/reply-phone.png)
 
 A workshop organizer wants a teammate to confirm three rooms and times. The organizer also has a private rehearsal and a staffing column. Only the three public workshops should leave the organizer’s computer.
 
@@ -45,7 +78,7 @@ Open the HTML file in a browser you trust. Select **0058**, change the time to `
 
 ### Resolve a difference
 
-Unzip the [exercise](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Reply-Kit.zip). Open `OMNI.html`. In **Paste data**, paste the contents of `en/2-Current.txt`. Choose **Share & review edits → Replies**. Select your reply or `en/OMNI-Reply.json` and the original `en/OMNI-Review.html`. Use **Code** and click **Compare**.
+Unzip the [exercise](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip). Open `OMNI.html`. In **Paste data**, paste the contents of `en/2-Current.txt`. Choose **Share & review edits → Replies**. Select your reply or `en/OMNI-Reply.json` and the original `en/OMNI-Review.html`. Use **Code** and click **Compare**.
 
 [![Only the room is selected. The start time changed to 09:48 locally and 09:55 in the reply.](docs/reply-compare.png)](https://nanjjang.github.io/OMNI/#reply)
 
@@ -61,7 +94,7 @@ Choose **Select simple edits** then **Apply 1 edit**. Compare with `en/3-Room-on
 
 ## Reopen a project on another device
 
-[Open the example](https://nanjjang.github.io/OMNI/#project) · [Download the offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Project-Kit.zip) · [See the phone layout](docs/project-phone.png)
+[Open the example](https://nanjjang.github.io/OMNI/#project) · [Download the offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Project-Kit.zip) · [See the phone layout](docs/project-phone.png)
 
 You stopped at order **0460**. Studio can reopen the source, the three pickup desks, the rules and your place in the table from one file. Try it with the sample orders.
 

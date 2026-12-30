@@ -8,7 +8,13 @@
 
 **Try it in the browser.** Choose **Badge** in the preview. Change the first example to `Maya Chen (D-042)`. The second line should read `Alex Kim (R-018)`. Choose **Focus** to see the table, rule and result together. Your files stay in your browser during conversion. No account or API key is required.
 
-**Find one order across two sheets.** [Open Morning pickup](https://nanjjang.github.io/OMNI/#project), choose **Open project**, then press **Ctrl K** or **⌘ K** and type `@north 부산`. One order matches. [Follow order 0460 on a laptop or phone](GUIDE.md#find-an-order-across-two-sheets) · [Offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Project-Kit.zip)
+## Two people edited the same cell
+
+You sent an order for **5** units. Your spreadsheet now says **6**. A teammate replies with **8** and a new pickup desk. [Watch for 30 seconds, then choose what your Excel copy should say](https://nanjjang.github.io/OMNI/watch/).
+
+[![Choose 6 units and desk B3 to move collection to the west entrance](docs/watch/cover.png)](https://nanjjang.github.io/OMNI/watch/)
+
+[Try the full review](https://nanjjang.github.io/OMNI/#handoff) · [Download both sides](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-Kit.zip) · [Use your own spreadsheet](GUIDE.md#keep-one-edit-from-a-reply)
 
 ## Teach a rule in 30 seconds
 
@@ -24,7 +30,7 @@ The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit w
 
 ## Ask for a correction without sharing the whole schedule
 
-[Make a review page](https://nanjjang.github.io/OMNI/#reply) · [Try the recipient’s view](https://nanjjang.github.io/OMNI/reply/) · [Download the offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Reply-Kit.zip)
+[Make a review page](https://nanjjang.github.io/OMNI/#reply) · [Try the recipient’s view](https://nanjjang.github.io/OMNI/reply/) · [Download the offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip)
 
 Pick three workshops, leave out the staff list and let a teammate edit just the times and rooms. They open one HTML file and send back a small JSON reply. Compare it with your current notes and the copy you sent. Keep your **09:48** change and accept their **Lab 2**. [Follow the handoff](GUIDE.md#send-an-offline-review-page).
 
@@ -40,6 +46,7 @@ Two workshop notes say **East studio**. Only the 09:45 session moved. [Open the 
 
 | Start with | Try it in Studio |
 | --- | --- |
+| A city and a pickup location on different sheets | [Open order 0460](https://nanjjang.github.io/OMNI/#project) · [Search both sheets](GUIDE.md#find-an-order-across-two-sheets) |
 | My work on a second device | [Reopen order 0460](https://nanjjang.github.io/OMNI/#project) · [Save and resume](GUIDE.md#reopen-a-project-on-another-device) |
 | Two people changed the same schedule | [Choose which edits to keep](https://nanjjang.github.io/OMNI/#roundtrip) · [Two Excel files and offline editor](https://github.com/nanjjang/OMNI/releases/download/v0.24.0/OMNI-Review-Kit.zip) · [How it works](GUIDE.md#reconcile-a-returned-workbook-with-notes) |
 | A workshop schedule with internal notes | [Pick your own timetable](https://nanjjang.github.io/OMNI/guide/) · [Build a public guide](https://nanjjang.github.io/OMNI/#guide) |

@@ -8,7 +8,13 @@
 
 **바로 해 보세요.** 미리보기에서 **배송**을 고르고 첫 행의 원하는 결과를 `김하늘 (0021)`로 바꿔 보세요. 두 번째 줄에 `박지우 (0022)`가 나와요. **집중**을 누르면 표와 규칙, 결과를 한 화면에 볼 수 있어요. 변환은 브라우저 안에서 이뤄져요. 계정이나 API 키도 필요 없어요.
 
-**두 시트에서 주문 한 건을 찾아보세요.** [Morning pickup](https://nanjjang.github.io/OMNI/#project)에서 **프로젝트 열기**를 누른 뒤 **Ctrl K** 또는 **⌘ K**로 검색을 열고 `@north 부산`을 입력하세요. 딱 한 건이 나와요. [컴퓨터와 휴대폰에서 0460번 주문 찾기](GUIDE.ko.md#두-시트에서-주문-한-건-찾기) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Project-Kit.zip)
+## 두 사람이 같은 셀을 고쳤다면
+
+주문 수량을 **5개**로 적어 보냈어요. 내가 **6개**로 고친 사이 동료는 **8개**로 바꾸고 창구도 옮겨 달라고 했어요. [30초 영상을 보고 사본에 담을 값을 직접 골라 보세요.](https://nanjjang.github.io/OMNI/watch-ko/)
+
+[![수량은 6개로 두고 창구만 B3로 바꾸면 수령 장소가 서쪽 입구로 바뀝니다](docs/watch-ko/cover.png)](https://nanjjang.github.io/OMNI/watch-ko/)
+
+[스튜디오에서 검토](https://nanjjang.github.io/OMNI/#handoff) · [오프라인 예제 받기](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Handoff-Kit.zip) · [내 엑셀에 적용하기](GUIDE.ko.md#답장에서-한-항목만-반영하기)
 
 ## 30초 만에 규칙 가르치기
 
@@ -24,7 +30,7 @@
 
 ## 담당자 명단은 빼고 수업 일정만 확인받기
 
-[검토 페이지 만들기](https://nanjjang.github.io/OMNI/#reply) · [받는 사람으로 열기](https://nanjjang.github.io/OMNI/reply-ko/) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Reply-Kit.zip)
+[검토 페이지 만들기](https://nanjjang.github.io/OMNI/#reply) · [받는 사람으로 열기](https://nanjjang.github.io/OMNI/reply-ko/) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.28.0/OMNI-Reply-Kit.zip)
 
 수업 세 개를 고르고 동료가 시각과 장소만 고칠 수 있게 해 보세요. 동료는 HTML 파일 하나를 열고 수정한 내용만 작은 JSON 파일로 돌려줘요. 보낸 페이지와 내 메모를 대조해 내가 고친 **09:48**은 유지하고 동료가 제안한 **실험실 2**만 반영할 수 있어요. [처음부터 따라 하기](GUIDE.ko.md#오프라인-검토-페이지로-수정-주고받기)
 
@@ -40,6 +46,7 @@
 
 | 상황 | 바로 실행하기 |
 | --- | --- |
+| 두 시트에 흩어진 주문 정보 | [주문 0460 열기](https://nanjjang.github.io/OMNI/#project) · [검색으로 찾기](GUIDE.ko.md#두-시트에서-주문-한-건-찾기) |
 | 다른 기기에서 이어서 작업할 때 | [주문 0460 다시 열기](https://nanjjang.github.io/OMNI/#project) · [저장하고 이어하기](GUIDE.ko.md#다른-기기에서-프로젝트-이어하기) |
 | 둘이 같은 시간표를 다르게 고쳤어요 | [어느 값을 남길지 고르기](https://nanjjang.github.io/OMNI/#roundtrip) · [엑셀 2개와 오프라인 편집기](https://github.com/nanjjang/OMNI/releases/download/v0.24.0/OMNI-Review-Kit.zip) · [따라 하기](GUIDE.ko.md#동료가-돌려준-엑셀을-메모에-반영하기) |
 | 공개 수업과 내부 메모가 한 표에 있어요 | [나만의 시간표 만들기](https://nanjjang.github.io/OMNI/guide-ko/) · [안내서 편집하기](https://nanjjang.github.io/OMNI/#guide) |

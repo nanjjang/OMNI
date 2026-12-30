@@ -34,6 +34,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - Run `node verify-teach.js` to distinguish overlapping patterns, block stale and conflicting answers, preserve already-filled cells, and replay a taught column on new input.
 - Run `node verify-extract.js` for a full round trip from sample lines through browser, saved recipe, offline tool, CLI and ZIP conversion.
 - Run `node verify-encoding.js` for a mixed-encoding batch, two versions of a Korean CSV, a corrupt byte past the preview and the exported Node and HTML tools. Pass firefox or webkit to verify another engine.
+- Run `node verify-handoff.js` to check workbook edits against an independent Excel reader. Exercise the linked field preview, verify that the original sheet still reopens and ask what private values a recipient could see.
 - Run `node verify-search.js` for a multilingual lookup in a wide table of 28,032 rows, interrupted searches and draft recovery. `node verify-mobile.js` follows touch jumps and checks the active row after a correction or invalid rule. `node verify-focus.js` checks that previewing another field preserves the raw export and undo history. Try Firefox and WebKit by passing the page URL and engine as arguments.
 - Run `node demo-studio.js` after building. It follows the English and Korean examples from the README and guide, including a lookup across the linked pickup sheets. Review the captures in `work/` at laptop and phone widths.
 - Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.
@@ -56,6 +57,15 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - On Windows with .NET 10, build using `windows/package.ps1`. Run the Korean OCR fixture only with the corresponding language pack. Manually verify your actual screenshot separately.
 
 A change is ready when the affected real workflow works, including an input that ought to be rejected. Explain remaining limitations in the pull request.
+
+## Rebuild the interactive film
+
+Start with `npm run build`. The checked-in films are optional first-party media. The standalone Studio and its service worker do not load or cache them.
+
+1. Run `node watch-build.js` to write the English and Korean Pages lessons and guest pages. Run `node watch-cover.js` with Chromium to update the sharing cards. Run `node verify-watch.js` to compare each decision against a fresh Studio download, including a rapid change of choice and a language switch. On browsers with H.264, it also seeks to the conflict and checks that the captions describe the right action.
+2. Run `node demo-handoff.js` to edit the real guest form, compare the reply, export the result, reimport the XLSX and package both lessons. Run `node verify-watch.js --kit` to repeat the exercise with the extracted archive. Pass `firefox` or `webkit` as the last argument to use another installed engine.
+3. To reshoot, run `node film-handoff.js` and repeat with `--ko`. Inspect the storyboards in `work/handoff-en` and `work/handoff-ko`. Add `--render` to encode a silent master with FFmpeg. Only add `--sound=path/to/local.wav` for a track you can redistribute. The released edit uses original AI-generated instrumental music. A fresh silent capture can be made without the soundtrack.
+4. For new scored masters in `work/OMNI-Handoff-en.mp4` and `work/OMNI-Handoff-ko.mp4`, run `node pack-film.js`. This replaces the web copies and posters, and checks that the end card still decodes after downscaling to 384 pixels. Use `node pack-film.js --check` to read the existing media without replacing it. Rebuild the kit after changing media.
 
 ## Record the print demo
 
