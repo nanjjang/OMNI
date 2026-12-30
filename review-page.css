@@ -1068,3 +1068,25 @@ dialog .end {
   justify-content: flex-end;
   flex-wrap: wrap;
 }
+#returnQR {
+  color: var(--accent);
+  background: var(--tint);
+  padding: 8px 14px;
+  margin-left: auto;
+  min-height: 46px;
+  font-weight: 740;
+}
+@media (max-width: 520px) {
+  #summary .bar.end {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+  }
+  #summary .end button {
+    padding: 8px;
+    font-size: 0.84rem;
+  }
+  #returnQR .icon {
+    display: none;
+  }
+}

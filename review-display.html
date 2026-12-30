@@ -1,0 +1,41 @@
+<dialog id="xShow" aria-labelledby="xTitle" aria-describedby="xPrivacy">
+  <div class="xHead"><h2 id="xTitle"></h2><button id="xClose">@icon(X)</button></div>
+  <div class="xBody">
+    <div class="xStation">
+      <div id="xShield">
+        <div class="xSymbol">@icon(QrCode)</div>
+        <b id="xReady"></b>
+        <p id="xPrivacy"></p>
+        <button id="xBackup" class="xSolid" hidden>@icon(Download)<span></span></button>
+        <button id="xReveal" class="xSolid">@icon(Eye)<span></span></button>
+      </div>
+      <div class="xMat" hidden>
+        <canvas id="xSquare" role="img"></canvas>
+      </div>
+      <div class="xSteps" hidden>
+        <button id="xPrev">@icon(ChevronLeft)</button>
+        <button id="xPlay" aria-pressed="false">@icon(Play)@icon(Pause)<span></span></button>
+        <button id="xNext">@icon(ChevronRight)</button>
+      </div>
+    </div>
+    <div id="xGuide" hidden>
+      <div class="xMeta">@icon(Smartphone)<span id="xJoinLabel"></span></div>
+      <canvas id="xJoin" role="img"></canvas>
+      <code id="xLink" dir="ltr"></code>
+      <p id="xJoinText"></p>
+    </div>
+    <div class="xAside">
+      <div class="xMeta">@icon(Smartphone)<span id="xDirection"></span></div>
+      <div class="xCounter"><strong id="xPosition"></strong><div id="xDots" aria-hidden="true"></div></div>
+      <p id="xNextStep"></p>
+      <code id="xAddress" dir="ltr"></code>
+      <p id="xHint"></p>
+      <div class="xActions">
+        <button id="xSave" hidden>@icon(ImageDown)<span></span></button>
+        <button id="xReturn" class="xSolid" hidden>@icon(ScanQrCode)<span></span></button>
+        <button id="xHide" hidden>@icon(EyeOff)<span></span></button>
+      </div>
+      <p id="xWarning" role="alert" hidden></p>
+    </div>
+  </div>
+</dialog>

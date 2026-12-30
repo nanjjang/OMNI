@@ -1,0 +1,34 @@
+<dialog id="xRead" aria-labelledby="xrTitle" aria-describedby="xrIntro">
+  <div class="xrHead">
+    <h2 id="xrTitle"></h2>
+    <button id="xrClose">@icon(X)</button>
+  </div>
+  <div class="xrMain">
+    <div class="xrView">
+      <video id="xrVideo" muted playsinline hidden aria-hidden="true"></video>
+      <div class="xrIdle">
+        @icon(ScanQrCode)
+        <span id="xrIdleText"></span>
+      </div>
+      <div class="xrFrame" aria-hidden="true"></div>
+    </div>
+    <div class="xrInfo">
+      <p id="xrIntro"></p>
+      <div class="xrOptions">
+        <button id="xrStart">@icon(Camera)<span></span></button>
+        <button id="xrPick">@icon(Images)<span></span></button>
+        <input type="file" id="xrFile" multiple hidden accept="image/png,image/jpeg,image/webp">
+      </div>
+      <div class="xrProgress" hidden>
+        <div class="xrCount">
+          <b id="xrCount" role="status"></b>
+          <button id="xrClear">@icon(RotateCcw)<span></span></button>
+        </div>
+        <div id="xrDots" aria-hidden="true"></div>
+        <p id="xrMissing"></p>
+      </div>
+      <p id="xrError" role="alert" hidden></p>
+      <p id="xrFoot">@icon(CloudOff)<span></span></p>
+    </div>
+  </div>
+</dialog>

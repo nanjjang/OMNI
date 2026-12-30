@@ -1,0 +1,267 @@
+#xRead {
+  width: min(812px, 96vw);
+  max-height: 96dvh;
+  padding: 0;
+  margin: auto;
+  overscroll-behavior: contain;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#xRead > * {
+  margin: 0;
+}
+.xrHead,
+.xrCount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.xrHead {
+  padding: 11px 14px 11px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.xrHead h2 {
+  font-size: 1.14rem;
+}
+#xRead #xrClose,
+#xRead #xrClear {
+  background: transparent;
+  border: 1px solid transparent;
+  min-width: 42px;
+  min-height: 42px;
+}
+#xRead #xrClose {
+  padding: 0;
+}
+.xrMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(305px, 1.1fr);
+  align-items: center;
+}
+.xrView {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  background:
+    radial-gradient(#364366 1px, transparent 1px) center / 26px 26px,
+    #121b36;
+  overflow: hidden;
+  isolation: isolate;
+  color: #98ffe8;
+}
+.xrView::before,
+.xrIdle,
+.xrFrame,
+#xrVideo {
+  grid-area: 1/1;
+}
+.xrView::before {
+  content: "";
+  aspect-ratio: 1;
+  width: 100%;
+}
+#xrVideo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  background: #0e1830;
+}
+.xrIdle {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 17px;
+  font-weight: 650;
+  color: #e3ecff;
+  padding: 25px 16%;
+  text-align: center;
+  font-size: 0.88rem;
+}
+.xrIdle .icon {
+  width: 78px;
+  height: 78px;
+  color: #99f5de;
+  stroke-width: 1.3;
+}
+#xrVideo:not([hidden]) + .xrIdle {
+  display: none;
+}
+.xrFrame {
+  width: 78%;
+  aspect-ratio: 1;
+  position: relative;
+  --corner: linear-gradient(#8af3de 0 0);
+  background:
+    var(--corner) left top,
+    var(--corner) right top,
+    var(--corner) left bottom,
+    var(--corner) right bottom,
+    var(--corner) left top,
+    var(--corner) right top,
+    var(--corner) left bottom,
+    var(--corner) right bottom;
+  background-size:
+    22px 3px,
+    22px 3px,
+    22px 3px,
+    22px 3px,
+    3px 22px,
+    3px 22px,
+    3px 22px,
+    3px 22px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+#xRead.xrDrag .xrView {
+  background-color: #243568;
+  outline: 4px solid var(--accent);
+  outline-offset: -4px;
+}
+.xrInfo {
+  padding: 24px 29px 23px;
+  min-width: 0;
+}
+#xrIntro {
+  font-size: 0.98rem;
+  line-height: 1.57;
+  font-weight: 585;
+}
+.xrOptions {
+  display: grid;
+  gap: 9px;
+  margin: 18px 0;
+}
+#xRead .xrOptions button {
+  font-size: 0.92rem;
+  min-height: 46px;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+#xRead #xrStart {
+  background: var(--solid);
+  border-color: transparent;
+  color: white;
+}
+#xRead #xrStart[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--err);
+  border-color: var(--line);
+}
+#xRead #xrPick {
+  background: var(--paper);
+  border-color: var(--stroke);
+  color: var(--accent);
+}
+#xrFoot,
+#xrError,
+#xrMissing {
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+#xrError {
+  color: var(--err);
+  font-weight: 660;
+  margin-top: 14px;
+}
+#xrFoot {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+}
+#xrFoot .icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  width: 18px;
+  height: 18px;
+}
+.xrProgress {
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+}
+#xRead #xrClear {
+  padding: 9px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+#xrCount {
+  font-size: 0.91rem;
+  letter-spacing: -0.026em;
+}
+#xrDots {
+  display: flex;
+  gap: 3px;
+  margin: 4px 0 9px;
+}
+#xrDots i {
+  height: 7px;
+  flex: 1;
+  background: var(--line);
+  border-radius: 3px;
+}
+#xrDots .on {
+  background: var(--accent);
+}
+@media (hover: hover) {
+  #xRead #xrClear:hover,
+  #xRead #xrClose:hover {
+    background: var(--soft);
+  }
+  #xRead #xrPick:hover {
+    background: var(--tint);
+  }
+  #xRead #xrStart:not([aria-pressed="true"]):hover {
+    background: #4338cc;
+  }
+}
+@media (max-width: 710px) {
+  #xRead {
+    width: min(460px, 100vw);
+    max-height: 99dvh;
+    border-radius: 15px;
+  }
+  .xrMain {
+    display: block;
+  }
+  .xrHead {
+    padding: 6px 9px 6px 15px;
+  }
+  .xrInfo {
+    padding: 19px;
+  }
+  .xrView {
+    min-height: 0;
+    height: clamp(173px, 30dvh, 285px);
+  }
+  .xrView::before {
+    display: none;
+  }
+  .xrView:has(#xrVideo:not([hidden])) {
+    height: min(96vw, 42dvh);
+  }
+  .xrFrame {
+    width: min(78%, clamp(139px, 24dvh, 230px));
+  }
+  .xrView:has(#xrVideo:not([hidden])) .xrFrame {
+    width: min(76%, 34dvh);
+  }
+  .xrIdle {
+    gap: 10px;
+    max-width: 275px;
+  }
+  .xrIdle .icon {
+    width: 55px;
+    height: 55px;
+  }
+  .xrOptions {
+    margin: 13px 0;
+  }
+  #xrIntro {
+    font-size: 0.92rem;
+  }
+}

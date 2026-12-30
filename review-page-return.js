@@ -1,3 +1,4 @@
+import { displayCodes } from "./review-display.js";
 import { tr } from "./locale.js";
 import { byId as $, el, action } from "./entry-fields.js";
 import {
@@ -88,8 +89,8 @@ export function returnReview(data, { get, select, saved, restore, preview }) {
     set(
       "shareNotice",
       tr(
-        "This file contains IDs, changed field names, original values and new values in plain text. Send it back to the person who gave you this page.",
-        "답장에는 기준 값, 수정한 열 이름, 이전 값과 새 값이 평문으로 들어가요. 이 페이지를 준 사람에게 파일을 돌려보내세요.",
+        "Your reply contains IDs, edited fields and old and new values in plain text. Share it only with the sender.",
+        "답장에는 기준 값, 고친 항목, 이전 값과 새 값이 평문으로 들어가요. 요청을 보낸 사람에게만 보여 주세요.",
       ),
     );
     set("back", tr("Back", "돌아가기"));
@@ -98,6 +99,8 @@ export function returnReview(data, { get, select, saved, restore, preview }) {
       "Download reply",
       "답장 저장",
     );
+    $("returnQR").hidden = preview;
+    $("returnQR").querySelector("span").textContent = tr("Reply QR", "답장 QR");
     if (preview) {
       set(
         "shareNotice",
@@ -123,6 +126,18 @@ export function returnReview(data, { get, select, saved, restore, preview }) {
     visible = [];
     $("delta").replaceChildren();
     set("sendError", "");
+  };
+  $("returnQR").onclick = () => {
+    if (preview || !modal.open) return;
+    try {
+      displayCodes({
+        kind: "reply",
+        text: replyText(data, get().edits),
+        saveFile: () => $("download").click(),
+      });
+    } catch (e) {
+      set("sendError", e.message);
+    }
   };
   $("download").onclick = () => {
     try {

@@ -3,6 +3,7 @@ import { tr } from "./locale.js";
 import { reviewSheet, applyReview, checkReviewKeys } from "./notes-review.js";
 import { exampleFiles } from "./review-workbook.js";
 import { readExchange, compareExchange } from "./review-attachments.js";
+import { scanReview } from "./review-scan.js";
 import { reviewMaker } from "./review-maker.js";
 import { reviewList } from "./notes-review-list.js";
 import { workbookSteps } from "./xlsx.js";
@@ -50,7 +51,7 @@ export function sheetReview({ get, download, commit }) {
     ids,
     changed,
     valid: () => valid,
-    receive(original) {
+    receive(original, scan = false) {
       if (pending.size) {
         announce(
           tr(
@@ -84,9 +85,17 @@ export function sheetReview({ get, download, commit }) {
         keys();
       }
       mode("Receive");
-      $("rvChooseNew").focus();
+      $(scan ? "rvScan" : "rvChooseNew").focus();
+      if (scan) readCodes();
     },
   });
+  function readCodes() {
+    const own = generation;
+    scanReview("reply", (file) => {
+      if (own === generation && !changed()) setFile("New", file);
+    });
+  }
+  $("rvScan").onclick = readCodes;
   function title() {
     set(
       "rvHeading",
@@ -500,12 +509,13 @@ export function sheetReview({ get, download, commit }) {
     );
     label("rvSend", tr("Excel", "엑셀"));
     label("rvPage", tr("Review page", "검토 페이지"));
+    label("rvScan", tr("Scan reply", "답장 QR 읽기"));
     label("rvReceive", tr("Replies", "수정본"));
     set(
       "rvImportHint",
       tr(
-        "Open a reply from a review page, or a workbook with one sheet of text. Match by the original IDs.",
-        "검토 페이지에서 저장한 답장이나 텍스트로 된 엑셀 한 시트를 열고 원래 기준 값을 선택하세요.",
+        "Scan a reply or open a returned file. Match by the original IDs.",
+        "답장 QR이나 받은 파일을 열고 원래 기준 값을 선택하세요.",
       ),
     );
     set(

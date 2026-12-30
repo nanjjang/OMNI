@@ -1,3 +1,4 @@
+import { scanReview } from "./review-scan.js";
 import { tr } from "./locale.js";
 import { byId as $ } from "./entry-fields.js";
 import { readRequest } from "./review-request.js";
@@ -119,14 +120,18 @@ export function requestInbox(example) {
       cleanup();
       $("riTitle").textContent = tr("Review request", "받은 검토 요청");
       $("riLocal").textContent = tr("Stays on this device", "내 기기에서 처리");
-      $("riHello").textContent = tr("Ready to reply?", "답장할 파일을 여세요");
+      $("riHello").textContent = tr("Ready to reply?", "검토 요청을 여세요");
       $("riInfo").textContent = tr(
-        "Choose the request you received. Check the entries, then download your reply to send it back.",
-        "받은 파일에서 변경할 항목을 확인하세요. 수정한 내용은 답장 파일로 저장해 직접 돌려보낼 수 있어요.",
+        "Open a file or scan a request. Check the entries, then return your edits by file or QR.",
+        "파일이나 QR로 받은 내용을 확인하세요. 바꾼 항목만 답장 파일이나 QR로 돌려보낼 수 있어요.",
       );
       $("riPick").querySelector("b").textContent = tr(
         "Choose or drop a request",
         "파일 선택 또는 끌어놓기",
+      );
+      $("riScan").querySelector("span").textContent = tr(
+        "Scan request",
+        "요청 QR 읽기",
       );
       $("riTry").querySelector("span").textContent = tr(
         "Practice with three orders",
@@ -146,6 +151,13 @@ export function requestInbox(example) {
     if (file) return accept(file);
   }
   $("riPick").onclick = $("riAnother").onclick = () => picker.click();
+  $("riScan").onclick = () => {
+    generation++;
+    busy.hidden = alert.hidden = true;
+    scanReview("request", (file) => {
+      if (dialog.open) accept(file);
+    });
+  };
   $("riTry").onclick = () => accept(null, true);
   picker.onchange = () => {
     const file = picker.files[0];

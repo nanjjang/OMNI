@@ -1,9 +1,10 @@
+import { displayCodes } from "./review-display.js";
 import { tr } from "./locale.js";
 import { byId as $, el } from "./entry-fields.js";
 import { reviewScope } from "./review-scope.js";
 import { reviewPage } from "./review-page-data.js";
 import { reviewHTML } from "./review-page-file.js";
-import { requestName, requestText } from "./review-request.js";
+import { requestName, requestText, readerUrl } from "./review-request.js";
 const set = (id, text) => ($(id).textContent = text);
 const label = (id, text) => ($(id).querySelector("span").textContent = text);
 const num = (n) => n.toLocaleString();
@@ -166,6 +167,10 @@ export function reviewMaker({
     set("rmFormatLabel", tr("Send as", "보낼 형식"));
     format.options[0].text = tr("HTML · open directly", "HTML · 바로 열기");
     format.options[1].text = tr("JSON · open in OMNI", "JSON · OMNI에서 열기");
+    $("rmCode").setAttribute(
+      "aria-label",
+      tr("Show request as QR", "요청 QR 표시"),
+    );
     set("rmPreviewTitle", tr("Recipient preview", "받는 화면 미리보기"));
     set(
       "rmTrial",
@@ -269,6 +274,33 @@ export function reviewMaker({
     );
   }
   format.onchange = showFormat;
+  $("rmCode").onclick = () => {
+    if (!snapshot || changed()) return;
+    const { page } = snapshot;
+    try {
+      const text = requestText(page);
+      displayCodes({
+        kind: "request",
+        text,
+        saveFile() {
+          format.value = "json";
+          showFormat();
+          $("rmSave").click();
+        },
+        receive() {
+          if (!snapshot || snapshot.page !== page || changed()) return;
+          const file = new File([text], requestName, {
+            type: "application/json",
+          });
+          saved = { name: file.name, page, file };
+          preview.close();
+          receive(saved, true);
+        },
+      });
+    } catch (e) {
+      set("rmTrial", e.message);
+    }
+  };
   $("rmSave").onclick = () => {
     if (!snapshot || changed()) return;
     const json = format.value === "json";
@@ -290,7 +322,7 @@ export function reviewMaker({
           ),
     );
     $("rmMessageTools").hidden = !json;
-    const url = "https://nanjjang.github.io/OMNI/#inbox";
+    const url = readerUrl;
     set(
       "rmInstructions",
       !json

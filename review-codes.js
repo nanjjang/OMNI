@@ -54,8 +54,8 @@ export function reviewCodes(kind, payload) {
       packed.slice(n * width, n * width + width),
   );
 }
-export function reviewMatrix(code) {
-  return encode(code, { border: 4, ecc: "M", maxVersion: 18 }).data;
+export function reviewMatrix(code, minVersion = 1) {
+  return encode(code, { border: 4, ecc: "M", minVersion, maxVersion: 18 }).data;
 }
 function restore(text) {
   const result = new Uint8Array(limit + 1);
@@ -138,5 +138,11 @@ export function reviewCollector(kind) {
       clear();
     }
   }
-  return { add, clear };
+  return {
+    add,
+    clear,
+    get count() {
+      return parts.size;
+    },
+  };
 }

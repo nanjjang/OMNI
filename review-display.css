@@ -1,0 +1,358 @@
+/* The same QR viewer runs in Studio and in the portable recipient form. */
+#xShow {
+  width: min(862px, 96vw);
+  max-width: 100vw;
+  min-width: 0;
+  height: fit-content;
+  max-height: 96dvh;
+  overflow: auto;
+  border-radius: 20px;
+  padding: 0;
+  margin: auto;
+  text-align: left;
+}
+#xShow[open] {
+  display: block;
+}
+#xShow > * {
+  margin: 0;
+}
+#xShow button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 42px;
+  min-height: 43px;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 0.87rem;
+  font-weight: 710;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--ink);
+  background: var(--paper, var(--sheet));
+  white-space: normal;
+}
+#xShow .xSolid {
+  background: #5147df;
+  color: white;
+  border-color: #5147df;
+}
+#xShow .xHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 15px 10px 22px;
+  border-bottom: 1px solid var(--line);
+}
+#xShow #xClose {
+  border-color: transparent;
+  padding: 0;
+}
+#xShow h2 {
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+#xShow .xBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+#xShow .xStation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  background:
+    radial-gradient(#35426a 1px, transparent 1px) center / 26px 26px,
+    #121b36;
+  color: #fff;
+  min-height: 400px;
+  padding: 22px;
+}
+#xShield {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 310px;
+  text-align: center;
+  word-break: keep-all;
+}
+#xShield .xSymbol {
+  display: grid;
+  place-items: center;
+  background: #2a3458;
+  color: #92fbe4;
+  border-radius: 19px;
+  width: 81px;
+  height: 81px;
+  margin-bottom: 16px;
+}
+#xShield .icon {
+  height: 42px;
+  width: 42px;
+}
+#xShield b {
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+#xShield #xPrivacy {
+  font-size: 0.93rem;
+  line-height: 1.61;
+  color: #dfe5ff;
+  margin: 12px 0 23px;
+}
+#xShow #xBackup,
+#xShow #xReveal {
+  background: #a3f8e7;
+  color: #103536;
+  border: 0;
+  padding: 12px 20px;
+}
+#xShow #xBackup .icon,
+#xShow #xReveal .icon {
+  height: 20px;
+  width: 20px;
+}
+#xShow .xMat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 396px;
+  border-radius: 12px;
+  background: white;
+}
+#xSquare {
+  height: auto;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+}
+#xShow .xSteps {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+#xShow .xSteps button {
+  background: #283458;
+  color: white;
+  border-color: #64729d;
+}
+#xShow .xSteps #xPlay {
+  min-width: 122px;
+}
+#xPlay[aria-pressed="true"] svg:first-child,
+#xPlay[aria-pressed="false"] svg:nth-child(2) {
+  display: none;
+}
+#xShow :is(#xNext, #xPrev) {
+  padding: 0;
+}
+#xGuide,
+#xShow .xAside {
+  align-self: center;
+  min-width: 0;
+  padding: 29px;
+  word-break: keep-all;
+}
+#xShow .xMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 740;
+}
+#xShow .xCounter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 9px;
+}
+#xPosition {
+  font: 740 1.71rem var(--mono);
+  letter-spacing: -0.047em;
+}
+#xDots {
+  display: flex;
+  gap: 3px;
+}
+#xDots i {
+  height: 6px;
+  flex: 1;
+  border-radius: 2px;
+  background: var(--line);
+}
+#xDots i.on {
+  background: var(--accent);
+}
+#xJoinText,
+#xShow #xNextStep {
+  font-size: 0.98rem;
+  line-height: 1.57;
+  color: var(--ink);
+  margin: 10px 0;
+}
+#xLink,
+#xAddress {
+  display: block;
+  font: 600 0.81rem var(--mono);
+  color: var(--accent);
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+#xShow #xHint,
+#xShow #xWarning {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+#xShow #xWarning {
+  color: var(--err, var(--error));
+  font-weight: 680;
+  margin-top: 16px;
+}
+#xShow .xActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 17px;
+}
+#xShow .xActions button {
+  flex: 1 1 auto;
+}
+@media (max-width: 730px) {
+  #xShow {
+    width: min(460px, 100vw);
+    max-height: 99dvh;
+    border-radius: 16px;
+  }
+  #xShow .xHead {
+    padding: 6px 9px 6px 15px;
+  }
+  #xShow .xBody {
+    display: block;
+  }
+  #xShow .xStation {
+    min-height: 0;
+    gap: 10px;
+    padding: 13px;
+  }
+  #xShield {
+    padding: 10px 4px;
+  }
+  #xShield .xSymbol {
+    height: 56px;
+    width: 56px;
+    margin-bottom: 11px;
+  }
+  #xShield .icon {
+    height: 32px;
+    width: 32px;
+  }
+  #xShield #xPrivacy {
+    margin: 9px 0 18px;
+  }
+  #xGuide,
+  #xShow .xAside {
+    padding: 16px 18px 20px;
+  }
+  #xShow .xMat {
+    max-width: clamp(260px, 44dvh, 357px);
+  }
+  #xShow .xCounter {
+    display: block;
+    margin-top: 6px;
+  }
+  #xDots:not(:empty) {
+    margin-top: 6px;
+  }
+  #xPosition {
+    font-size: 1.2rem;
+  }
+  #xJoinText,
+  #xShow #xNextStep {
+    font-size: 0.91rem;
+    margin: 7px 0;
+  }
+  #xShow #xHint {
+    font-size: 0.82rem;
+  }
+  #xShow .xActions {
+    margin-top: 12px;
+  }
+  #xShow .xActions button {
+    font-size: 0.815rem;
+    padding: 9px 11px;
+  }
+}
+@media (hover: hover) {
+  #xShow button:hover {
+    border-color: var(--accent);
+  }
+  #xShow .xSteps button:hover {
+    border-color: #adbaff;
+  }
+}
+#xGuide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+#xGuide #xJoinText {
+  font-size: 0.92rem;
+  margin: 0;
+  max-width: 335px;
+}
+#xJoin {
+  margin-top: 15px;
+  display: block;
+  width: calc(5px * var(--link-modules, 37));
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  background: white;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+#xGuide #xLink {
+  margin: 10px 0 13px;
+}
+#xShow.xLarge .xBody {
+  display: block;
+}
+#xShow.xLarge {
+  width: min(485px, 97vw);
+}
+#xShow.xLarge .xStation {
+  min-height: 0;
+  padding: 36px 25px;
+}
+#xShow.xLarge .xAside {
+  display: none;
+}
+@media (max-width: 730px) {
+  #xGuide #xJoin {
+    width: calc(4px * var(--link-modules, 37));
+    margin-top: 12px;
+  }
+  #xGuide #xJoinText {
+    font-size: 0.855rem;
+  }
+  #xGuide #xLink {
+    margin: 7px 0 10px;
+  }
+}

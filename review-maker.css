@@ -380,7 +380,7 @@
   #rmDialog #rmPreviewTitle {
     display: none;
   }
-  #rmSave {
+  #rmCode {
     margin-left: auto;
   }
   .rmBulk button {
@@ -472,5 +472,20 @@
   }
   #rmAmount {
     flex-shrink: 0;
+  }
+}
+@media (max-width: 540px) {
+  #rmDialog .rmTop button {
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  #rmDialog #rmCode {
+    color: var(--accent);
+  }
+}
+@media (max-width: 369px) {
+  #rmEdit .icon,
+  #rmCode .icon {
+    display: none;
   }
 }

@@ -260,6 +260,21 @@
   height: 23px;
   flex: none;
 }
+#sheetReview #rvScan {
+  color: var(--accent);
+  border: 1px solid var(--stroke);
+  background: var(--tint);
+  min-height: 43px;
+  width: 100%;
+  font-size: 0.9rem;
+  margin-top: 12px;
+  border-radius: 12px;
+}
+@media (hover: hover) {
+  #sheetReview #rvScan:hover {
+    border-color: var(--accent);
+  }
+}
 #rvNewSlot .rvPick > .icon:first-child {
   background: var(--seaTint);
   color: var(--sea);

@@ -3,6 +3,7 @@
 import { checkPage, pageLimit, parseOriginalPage } from "./review-page-data.js";
 import { tr } from "./locale.js";
 
+export const readerUrl = "https://nanjjang.github.io/OMNI/#inbox";
 export const requestName = "Request.omni.review.json";
 export const isRequestFile = (name) =>
   /\.omni\.review(?: \(\d+\))?\.json$/i.test(name);

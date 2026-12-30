@@ -11,6 +11,7 @@ export function doorCamera({
   report,
   active,
   starting,
+  review = false,
 }) {
   let request = 0,
     stream,
@@ -44,6 +45,14 @@ export function doorCamera({
     stop();
     report(message);
   }
+  function fallback(message) {
+    return review
+      ? tr(
+          "Could not use the camera. Choose a QR image instead.",
+          "카메라를 사용할 수 없어요. QR 이미지를 선택하세요.",
+        )
+      : message;
+  }
   function tick(revision) {
     if (!active() || revision !== request || !stream) return;
     try {
@@ -76,9 +85,11 @@ export function doorCamera({
       }
     } catch {
       fail(
-        tr(
-          "Cannot read this camera. Open a pass image or type the QR value.",
-          "카메라 화면을 읽을 수 없어요. 패스 이미지를 열거나 값을 입력하세요.",
+        fallback(
+          tr(
+            "Cannot read this camera. Open a pass image or type the QR value.",
+            "카메라 화면을 읽을 수 없어요. 패스 이미지를 열거나 값을 입력하세요.",
+          ),
         ),
       );
       return;
@@ -93,9 +104,11 @@ export function doorCamera({
     starting();
     if (!navigator.mediaDevices?.getUserMedia || !globalThis.isSecureContext) {
       report(
-        tr(
-          "Camera unavailable here. Open a pass image or enter its value.",
-          "이 환경에서 카메라를 쓸 수 없어요. 패스 이미지를 열거나 값을 입력하세요.",
+        fallback(
+          tr(
+            "Camera unavailable here. Open a pass image or enter its value.",
+            "이 환경에서 카메라를 쓸 수 없어요. 패스 이미지를 열거나 값을 입력하세요.",
+          ),
         ),
       );
       return;
@@ -136,13 +149,20 @@ export function doorCamera({
       if (own !== request) return;
       fail(
         e.name === "NotAllowedError"
-          ? tr(
-              "Camera permission was not granted. Choose a pass image or type the QR value.",
-              "카메라 권한을 받지 못했어요. 패스 이미지를 열거나 값을 입력하세요.",
-            )
-          : tr(
-              "Could not start the camera. Choose a pass image or type the QR value.",
-              "카메라를 켤 수 없어요. 패스 이미지를 열거나 값을 입력하세요.",
+          ? review
+            ? tr(
+                "Camera permission was not granted. Choose a QR image.",
+                "카메라 권한을 받지 못했어요. QR 이미지를 선택하세요.",
+              )
+            : tr(
+                "Camera permission was not granted. Choose a pass image or type the QR value.",
+                "카메라 권한을 받지 못했어요. 패스 이미지를 열거나 값을 입력하세요.",
+              )
+          : fallback(
+              tr(
+                "Could not start the camera. Choose a pass image or type the QR value.",
+                "카메라를 켤 수 없어요. 패스 이미지를 열거나 값을 입력하세요.",
+              ),
             ),
       );
     }
