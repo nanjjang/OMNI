@@ -1,14 +1,30 @@
 # OMNI
 
-**Turn one example into a tool you can share.** Paste a table, type the result you want for one row and check how the rule works on the rest. Give someone a single HTML file they can use offline with their own data.
+**Turn one example into an offline tool.** Paste a table, type the answer for one row and see how each part of the result connects to a cell. Check the other rows. Export a single HTML file that someone else can run with their own data.
 
 [Open Studio](https://nanjjang.github.io/OMNI/) · [Try a live example](https://nanjjang.github.io/OMNI/#trace) · [Download offline](https://github.com/nanjjang/OMNI/releases/latest/download/omni.html) · [Guide](GUIDE.md) · [한국어](README.ko.md) · [MIT](LICENSE)
 
+[![Five rows of names, codes and teams beside a single reusable rule and the five finished badges](docs/focus.png)](https://nanjjang.github.io/OMNI/)
+
+**Try it in the browser.** Choose **Badge** in the preview. Change the first example to `Maya Chen (D-042)`. The second line should read `Alex Kim (R-018)`. Choose **Focus** to see the table, rule and result together. Your files stay in your browser during conversion. No account or API key is required.
+
+**Find one order across two sheets.** [Open Morning pickup](https://nanjjang.github.io/OMNI/#project), choose **Open project**, then press **Ctrl K** or **⌘ K** and type `@north 부산`. One order matches. [Follow order 0460 on a laptop or phone](GUIDE.md#find-an-order-across-two-sheets) · [Offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Project-Kit.zip)
+
+## Teach a rule in 30 seconds
+
 [![Trace an extra digit to its source, correct one label and use the exported app offline](docs/visual.gif)](https://nanjjang.github.io/OMNI/#trace)
+
+The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit would add the 2 in A2. Six other labels would still look right.
+
+1. [Open the editor](https://nanjjang.github.io/OMNI/#trace) and change **Split by separator** to **All digits**.
+2. Select **Changes only**. Follow the highlighted 2 back to the original code.
+3. Choose **Cancel** to keep the working rule. Select **Export mini app** to save it.
+
+[Watch the demo](https://github.com/nanjjang/OMNI/releases/download/v0.17.0/OMNI-Visual-en.mp4) · [Static preview](docs/visual.png) · [Get the finished tool](https://github.com/nanjjang/OMNI/releases/download/v0.17.0/OMNI-Label-Desk.html) · [Try a fresh table](GUIDE.md#where-did-that-extra-digit-come-from)
 
 ## Ask for a correction without sharing the whole schedule
 
-[Make a review page](https://nanjjang.github.io/OMNI/#reply) · [Try the recipient’s view](https://nanjjang.github.io/OMNI/reply/) · [Download the offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.26.0/OMNI-Reply-Kit.zip)
+[Make a review page](https://nanjjang.github.io/OMNI/#reply) · [Try the recipient’s view](https://nanjjang.github.io/OMNI/reply/) · [Download the offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Reply-Kit.zip)
 
 Pick three workshops, leave out the staff list and let a teammate edit just the times and rooms. They open one HTML file and send back a small JSON reply. Compare it with your current notes and the copy you sent. Keep your **09:48** change and accept their **Lab 2**. [Follow the handoff](GUIDE.md#send-an-offline-review-page).
 
@@ -20,21 +36,11 @@ Two workshop notes say **East studio**. Only the 09:45 session moved. [Open the 
 
 [28s video](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-en.mp4) · [Offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.23.0/OMNI-Notes-Kit.zip) · [Step by step](GUIDE.md#edit-a-single-line-through-a-table)
 
-## Teach a rule in 30 seconds
-
-The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit would add the 2 in A2. Six other labels would still look right.
-
-1. [Open the editor](https://nanjjang.github.io/OMNI/#trace) and change **Split by separator** to **All digits**.
-2. Select **Changes only**. Follow the highlighted 2 back to the original code.
-3. Choose **Cancel** to keep the working rule. Select **Export mini app** to save it.
-
-[Watch the demo](https://github.com/nanjjang/OMNI/releases/download/v0.17.0/OMNI-Visual-en.mp4) · [Static preview](docs/visual.png) · [Get the finished tool](https://github.com/nanjjang/OMNI/releases/download/v0.17.0/OMNI-Label-Desk.html) · [Try a fresh table](GUIDE.md#where-did-that-extra-digit-come-from)
-
 ## What do you want to make?
 
 | Start with | Try it in Studio |
 | --- | --- |
-| My work on a second device | [Reopen order 0460](https://nanjjang.github.io/OMNI/#project) · [Offline project kit](https://github.com/nanjjang/OMNI/releases/download/v0.25.0/OMNI-Project-Kit.zip) · [Save and resume](GUIDE.md#reopen-a-project-on-another-device) |
+| My work on a second device | [Reopen order 0460](https://nanjjang.github.io/OMNI/#project) · [Save and resume](GUIDE.md#reopen-a-project-on-another-device) |
 | Two people changed the same schedule | [Choose which edits to keep](https://nanjjang.github.io/OMNI/#roundtrip) · [Two Excel files and offline editor](https://github.com/nanjjang/OMNI/releases/download/v0.24.0/OMNI-Review-Kit.zip) · [How it works](GUIDE.md#reconcile-a-returned-workbook-with-notes) |
 | A workshop schedule with internal notes | [Pick your own timetable](https://nanjjang.github.io/OMNI/guide/) · [Build a public guide](https://nanjjang.github.io/OMNI/#guide) |
 | Two desks have no Wi-Fi | [Combine four check-ins into three guests](https://nanjjang.github.io/OMNI/#twodesks) · [Scan a pass](https://nanjjang.github.io/OMNI/#arrivals) · [24s film](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrivals-en.mp4) · [Offline kit](GUIDE.md#check-in-at-two-desks) |
@@ -52,7 +58,7 @@ The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit w
 
 ## Keep the work on your device
 
-[Studio](https://nanjjang.github.io/OMNI/) processes files in your browser without an account or API key. Open CSV, TSV, XLSX, JSON, JSON Lines and simple Markdown tables. Check the result, convert a batch or export a reusable tool. You can also [save Studio offline](GUIDE.md#take-studio-offline).
+Open CSV, TSV, XLSX, JSON, JSON Lines and simple Markdown tables. Check the result, convert a batch or export a reusable tool. You can also [save Studio offline](GUIDE.md#take-studio-offline).
 
 **Pick up where you stopped.** Click **Local workspace** to save a private project or take a snapshot in this tab. A project contains the full source and linked table in plain text. [Preview a saved order](https://nanjjang.github.io/OMNI/#project) and step through the matched pickup desks before opening.
 

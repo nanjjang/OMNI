@@ -2,9 +2,28 @@
 
 [처음으로](README.ko.md) · [English](GUIDE.md) · [웹 앱 실행](https://nanjjang.github.io/OMNI/)
 
+## 두 시트에서 주문 한 건 찾기
+
+[주문표 열기](https://nanjjang.github.io/OMNI/#project) · [오프라인 실습](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Project-Kit.zip) · [집중 모드](docs/focus-ko.png)
+
+주문표에는 **부산**이, 별도 창구 표에는 **North hall**이 적혀 있어요. 둘을 같이 검색해 주문 번호를 찾아보세요.
+
+1. 미리보기에서 **프로젝트 열기**를 누르세요. 컴퓨터에서는 **집중**을 누르면 큰 제목 자리에 현재 행의 결과가 보여요. 미리보기의 열 이름을 눌러 **Collection point**를 고르고 이전 행으로 한 칸 가 보세요.
+2. 검색 버튼을 누르거나 **Ctrl K** 또는 **⌘ K**를 누르세요. `@north`를 입력하면 연결한 수령 장소가 일치하는 주문 다섯 건이 떠요.
+3. `@north 부산`으로 좁히고 **Enter**를 누르세요. 열이 서로 달라도 두 값이 같은 행에 있으면 찾아줘요. 첫 검색어가 있는 수령 장소 열까지 가로로 이동해요. 10행의 주문 번호는 **0460**, 수령 장소는 **North hall, first floor**예요.
+4. **#10**을 검색하면 열 번째 데이터 행으로 바로 가요. 주문 번호를 찾으려면 **@0460**을 입력하세요. **↑**와 **↓**로 결과를 고르고 **Esc**로 검색을 닫을 수 있어요.
+
+[![창구 표에서 North와 일치하는 다섯 건에 주문 번호와 상품 코드가 함께 나와요](docs/search-ko.png)](https://nanjjang.github.io/OMNI/#project)
+
+**휴대폰에서 확인하기** · [변환 화면](docs/phone-editor-ko.png) · [결과 화면](docs/phone-result-ko.png)
+
+하단에서 **원본**과 **변환**을 오가며 미리보기 양옆의 화살표로 행을 바꿔 보세요. 값을 누르면 해당 행과 열의 편집 화면이 열려요. **결과**로 가면 선택한 주문이 강조돼요.
+
+검색창에 `@` 없이 입력하면 명령과 예시를 찾을 수 있어요. 영어 화면에서 **집중**을 검색해도 되고 한국어 화면에서 **Focus**를 검색해도 돼요. 원본 표와 연결된 열은 **행**에서, 규칙으로 만든 값은 **결과** 영역의 돋보기로 찾으세요. 규칙이 비어 있을 때 미리보기에서 열을 바꿔도 원본 내보내기에 모든 열이 남아요.
+
 ## 오프라인 검토 페이지로 수정 주고받기
 
-[보내는 화면](https://nanjjang.github.io/OMNI/#reply) · [답장 직접 써 보기](https://nanjjang.github.io/OMNI/reply-ko/) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.26.0/OMNI-Reply-Kit.zip) · [휴대폰 화면](docs/reply-phone-ko.png)
+[보내는 화면](https://nanjjang.github.io/OMNI/#reply) · [답장 직접 써 보기](https://nanjjang.github.io/OMNI/reply-ko/) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Reply-Kit.zip) · [휴대폰 화면](docs/reply-phone-ko.png)
 
 워크숍 담당자가 동료에게 수업 세 개의 장소와 시각을 확인해 달라고 부탁하려고 해요. 내부 리허설과 담당자 명단은 내 컴퓨터에 남기고, 공개할 수업만 보내 볼게요.
 
@@ -26,7 +45,7 @@
 
 ### 서로 다르게 고친 값 확인하기
 
-[실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.26.0/OMNI-Reply-Kit.zip)의 압축을 풀고 `OMNI.html`을 여세요. **붙여넣기**에서 `ko/2-Current.txt`의 내용을 붙여 넣고 **수정 주고받기 → 수정본**을 누르세요. 직접 저장한 답장이나 `ko/OMNI-Reply.json`을 고르고 원본 `ko/OMNI-Review.html`을 추가하세요. **번호**를 기준 열로 두고 **비교하기**를 누르세요.
+[실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Reply-Kit.zip)의 압축을 풀고 `OMNI.html`을 여세요. **붙여넣기**에서 `ko/2-Current.txt`의 내용을 붙여 넣고 **수정 주고받기 → 수정본**을 누르세요. 직접 저장한 답장이나 `ko/OMNI-Reply.json`을 고르고 원본 `ko/OMNI-Review.html`을 추가하세요. **번호**를 기준 열로 두고 **비교하기**를 누르세요.
 
 [![장소만 선택된 상태에서 내 메모의 09:48과 동료가 제안한 09:55를 비교하는 화면](docs/reply-compare-ko.png)](https://nanjjang.github.io/OMNI/#reply)
 
@@ -42,7 +61,7 @@
 
 ## 다른 기기에서 프로젝트 이어하기
 
-[예시 열기](https://nanjjang.github.io/OMNI/#project) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.25.0/OMNI-Project-Kit.zip) · [휴대폰 화면](docs/project-phone-ko.png)
+[예시 열기](https://nanjjang.github.io/OMNI/#project) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Project-Kit.zip) · [휴대폰 화면](docs/project-phone-ko.png)
 
 주문 **0460**을 확인하다가 자리를 비웠어요. 프로젝트 파일 하나로 원본 주문표, 창구 세 곳의 수령 시간표, 라벨 규칙을 다시 열고 보던 행에서 이어갈 수 있어요.
 

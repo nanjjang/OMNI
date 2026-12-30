@@ -25,6 +25,14 @@ try {
     await page.goto(url);
     await page.click("#focusStudio");
     await shot("focus");
+    await page.click("#focusStudio");
+    await page.click(ko ? '[data-sample="2"]' : '[data-sample="0"]');
+    await page.fill("#example", ko ? "김하늘 (0021)" : "Maya Chen (D-042)");
+    assert.ok(
+      (await page.innerText("#out")).includes(
+        ko ? "박지우 (0022)" : "Alex Kim (R-018)",
+      ),
+    );
     await page.goto("about:blank");
     await page.goto(url + "#project");
     await page.click("#workResume");

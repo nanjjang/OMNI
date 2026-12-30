@@ -2,9 +2,28 @@
 
 [Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
 
+## Find an order across two sheets
+
+[Open the orders](https://nanjjang.github.io/OMNI/#project) · [Offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Project-Kit.zip) · [Focus mode](docs/focus.png)
+
+The order sheet has the city **부산**. A separate pickup sheet has the location **North hall**. Find the order that matches both.
+
+1. Choose **Open project**. On a laptop, select **Focus** to keep the current result in a strip above the table. Change the preview column to **Collection point** and step back one row.
+2. Select Search or press **Ctrl K** or **⌘ K**. Enter `@north` to see the five orders whose linked location matches.
+3. Narrow the query to `@north 부산` and press **Enter**. Words can occur in different fields of the same row. Studio scrolls sideways to the first matching term. Row 10 is order **0460**. Its collection point is **North hall, first floor**.
+4. Enter `#10` to jump straight to the tenth data row. Use `@0460` to look up the order number. The arrow keys move through matches. Escape closes Search.
+
+[![Five matching orders with their order numbers and product codes](docs/search.png)](https://nanjjang.github.io/OMNI/#project)
+
+**On a phone** · [Transform view](docs/phone-editor.png) · [Output view](docs/phone-result.png)
+
+Switch between **Source** and **Transform** using the bottom bar. Use the arrows on the preview to move between rows. Tap its value to open the visual editor for that field and row. Select **Output** to see the current order highlighted.
+
+Search without `@` to find commands and examples in English or Korean. Try **Focus** or **집중**. **Rows** searches the source table and linked fields. The magnifying glass in **Output** searches generated results. In a table with no rule, switching the preview leaves all the original columns in the export.
+
 ## Send an offline review page
 
-[Make the page](https://nanjjang.github.io/OMNI/#reply) · [Open as the reviewer](https://nanjjang.github.io/OMNI/reply/) · [Try both sides offline](https://github.com/nanjjang/OMNI/releases/download/v0.26.0/OMNI-Reply-Kit.zip) · [Phone view](docs/reply-phone.png)
+[Make the page](https://nanjjang.github.io/OMNI/#reply) · [Open as the reviewer](https://nanjjang.github.io/OMNI/reply/) · [Try both sides offline](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Reply-Kit.zip) · [Phone view](docs/reply-phone.png)
 
 A workshop organizer wants a teammate to confirm three rooms and times. The organizer also has a private rehearsal and a staffing column. Only the three public workshops should leave the organizer’s computer.
 
@@ -26,7 +45,7 @@ Open the HTML file in a browser you trust. Select **0058**, change the time to `
 
 ### Resolve a difference
 
-Unzip the [exercise](https://github.com/nanjjang/OMNI/releases/download/v0.26.0/OMNI-Reply-Kit.zip). Open `OMNI.html`. In **Paste data**, paste the contents of `en/2-Current.txt`. Choose **Share & review edits → Replies**. Select your reply or `en/OMNI-Reply.json` and the original `en/OMNI-Review.html`. Use **Code** and click **Compare**.
+Unzip the [exercise](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Reply-Kit.zip). Open `OMNI.html`. In **Paste data**, paste the contents of `en/2-Current.txt`. Choose **Share & review edits → Replies**. Select your reply or `en/OMNI-Reply.json` and the original `en/OMNI-Review.html`. Use **Code** and click **Compare**.
 
 [![Only the room is selected. The start time changed to 09:48 locally and 09:55 in the reply.](docs/reply-compare.png)](https://nanjjang.github.io/OMNI/#reply)
 
@@ -42,7 +61,7 @@ Choose **Select simple edits** then **Apply 1 edit**. Compare with `en/3-Room-on
 
 ## Reopen a project on another device
 
-[Open the example](https://nanjjang.github.io/OMNI/#project) · [Download the offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.25.0/OMNI-Project-Kit.zip) · [See the phone layout](docs/project-phone.png)
+[Open the example](https://nanjjang.github.io/OMNI/#project) · [Download the offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.27.0/OMNI-Project-Kit.zip) · [See the phone layout](docs/project-phone.png)
 
 You stopped at order **0460**. Studio can reopen the source, the three pickup desks, the rules and your place in the table from one file. Try it with the sample orders.
 
