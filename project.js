@@ -2,7 +2,8 @@
 // the literal source. It never serializes the page, closures or workbook.
 import { checkedTable, projection, project } from "./engine.js";
 import { decodeRecipe, encodeRecipe, readSource } from "./recipe.js";
-import { linkTables } from "./lookup.js";
+import { referenceSteps, scanLookupSteps, mergeLookupSteps } from "./lookup.js";
+import { finish } from "./steps.js";
 import { tr } from "./locale.js";
 
 const formats = new Set(["txt", "csv", "tsv", "json", "jsonl", "html", "md"]);
@@ -148,16 +149,20 @@ export function formatProject(state) {
   return contents;
 }
 
-function prepare(state) {
-  const left = readSource(state.raw, state.input);
-  const table = state.lookup
-    ? linkTables(left, state.directory.table, state.lookup)
-    : left;
+function* prepare(state, left) {
+  let table = left,
+    matches = null;
+  if (state.lookup) {
+    const ref = yield* referenceSteps(state.directory.table, state.lookup);
+    const plan = yield* scanLookupSteps(left, ref);
+    table = yield* mergeLookupSteps(plan);
+    matches = plan.matches;
+  }
   if (state.row >= table.rows.length) invalid();
   const spec = state.spec;
   const pass = spec.length === 1 && spec[0].template === "";
   return {
-    left,
+    matches,
     table,
     spec: pass
       ? table.keys.map((name) => ({ name, template: "{{" + name + "}}" }))
@@ -167,25 +172,38 @@ function prepare(state) {
 
 export function replayProject(contents) {
   const state = parseProject(contents);
-  const { table, spec } = prepare(state);
+  const { table, spec } = finish(
+    prepare(state, readSource(state.raw, state.input)),
+  );
   return { format: state.format, result: project(table, spec) };
 }
 
 // A valid first page is not enough. Check later rows without building a
 // second copy of the entire transformed table just to display a preview.
 export function projectSteps(state) {
-  const { left, table, spec } = prepare(state);
-  return { total: table.rows.length, steps: checkRecords() };
+  const left = readSource(state.raw, state.input);
+  const cost = state.lookup
+    ? state.directory.table.rows.length + left.rows.length * 2
+    : 0;
+  return { total: cost + left.rows.length, steps: checkRecords() };
   function* checkRecords() {
+    const { matches, table, spec } = yield* prepare(state, left);
     const { keys, transform } = projection(table, spec);
     const chunk = Math.max(1, Math.floor(4096 / keys.length));
-    let preview;
     for (const [i, row] of table.rows.entries()) {
-      const result = transform(row, i);
-      if (i === state.row) preview = result;
-      if ((i + 1) % chunk === 0) yield i + 1;
+      transform(row, i);
+      if ((i + 1) % chunk === 0) yield cost + i + 1;
     }
-    return { state, left, keys, preview };
+    // Rebuild one result on demand with its own projection budget. Inspecting
+    // a row twice must never consume the budget of the file-wide validation.
+    function record(i) {
+      const slice = { keys: table.keys, rows: [table.rows[i]] };
+      return {
+        reference: matches?.[i] ?? -1,
+        values: project(slice, spec, i).rows[0],
+      };
+    }
+    return { left, keys, record };
   }
 }
 

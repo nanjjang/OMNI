@@ -51,6 +51,26 @@ try {
   assert.match(await p.inputValue("#intakeRaw"), /Room: Lab 2/);
   await p.click('[data-close="intake"]');
   assert.equal(await p.inputValue("#raw"), raw);
+  // A pasted URL in the current tab should preview before replacing a draft.
+  await p.goto(app + "#project");
+  await p.waitForSelector("#workResume:visible");
+  await p.click("#workCancel");
+  assert.equal(await p.inputValue("#raw"), raw);
+  // Starting a project from the gallery is a preview, too. Opening at a
+  // selected record must be reversible without caching the previous draft.
+  await p.click("#recipes");
+  await p.fill("#browseFilter", "프로젝트 replay");
+  await p.press("#browseFilter", "Enter");
+  await p.waitForSelector("#workRow");
+  await p.fill("#workRow", "11");
+  await p.press("#workRow", "Enter");
+  assert.match(await p.innerText(".recordFields"), /HELSINKI/);
+  assert.equal(await p.inputValue("#raw"), raw);
+  await p.click("#workResume");
+  assert.match(await p.textContent("#index"), /11/);
+  assert.match(await p.inputValue("#example"), /HELSINKI/);
+  await p.click("#workSwitch");
+  assert.equal(await p.inputValue("#raw"), raw);
   await p.click("#recipes");
   p.once("dialog", (d) => d.dismiss());
   await p.click('[data-starter="badges"]');

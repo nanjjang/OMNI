@@ -135,9 +135,20 @@ try {
   await load(q, dataFile);
   await q.waitForSelector("#workResume:visible");
   assert.equal(await q.inputValue("#raw"), unsaved);
-  await q.locator("#workContents summary").last().click();
-  await q.waitForSelector("#workContents details[open] dd");
-  assert.match(await q.innerText("#workContents"), /#0004 \/ 부산/);
+  await q.waitForSelector("#workContents .recordFields dd");
+  const preview = () => q.innerText(".recordFields");
+  assert.match(await preview(), /#0004 \/ 부산/);
+  // Two consecutive orders use different lookup rows. Show the matched row,
+  // even when a different reference happens to occur first in the workbook.
+  await q.click("#workNext");
+  assert.match(await preview(), /HELSINKI/);
+  await q.click('[data-record="reference"]');
+  assert.match(await preview(), /West entrance, third floor/);
+  assert.doesNotMatch(await preview(), /North hall/);
+  assert.equal(await q.inputValue("#raw"), unsaved);
+  await q.click("#workSaved");
+  assert.match(await preview(), /North hall, first floor/);
+  await q.click('[data-record="result"]');
   assert.ok(
     await q
       .locator("#workDialog")

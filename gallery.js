@@ -74,6 +74,13 @@ const starters = [
     "동료의 수정본과 내 메모를 비교해요.",
   ],
   [
+    "project",
+    "Resume a project",
+    "프로젝트 이어하기",
+    "Reopen two linked tables at order 0460.",
+    "연결된 표 두 개를 0460번 주문에서 다시 열어요.",
+  ],
+  [
     "twodesks",
     "Merge attendance",
     "출석부 합치기",

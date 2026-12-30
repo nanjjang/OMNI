@@ -836,6 +836,12 @@ function launchForm(route) {
   else location.hash = route;
 }
 const sampleLaunchers = {
+  project: () =>
+    projectControl?.openFile(
+      new File([__OMNI_PROJECT__], "Pickup.omni.json", {
+        type: "application/json",
+      }),
+    ),
   paste: () => paster.demo(),
   roundtrip: () => paster.roundtrip(),
   guide: guideDemo,
@@ -906,6 +912,7 @@ function checkDemo() {
 }
 function launchSample(id) {
   const separate = [
+    "project",
     "paste",
     "roundtrip",
     "messages",
@@ -2211,6 +2218,18 @@ function reopen() {
 }
 if (!JSON.parse($("seed").textContent)) {
   window.addEventListener("hashchange", () => {
+    if (
+      !seed &&
+      location.hash === "#project" &&
+      !document.body.classList.contains("filling") &&
+      !document.querySelector("dialog[open]")
+    ) {
+      // This route only previews a sample. Stay in the same tab so closing
+      // the preview preserves any workbook and unfinished changes.
+      history.replaceState(null, "", initial);
+      sampleLaunchers.project();
+      return;
+    }
     if (
       location.hash === "#offline" &&
       !$("offlineOpen").hidden &&

@@ -1,0 +1,81 @@
+{
+  "kind": "omni.project",
+  "version": 1,
+  "title": "Morning pickup",
+  "source": "\"Order\",\"SKU\",\"City\",\"Units\",\"Label\",\"Desk\"\n\"0007\",\"KR-0042-NAVY\",\"Seoul\",\"2\",\"#0042 / SEOUL\",\"A1\"\n\"0019\",\"JP-10527-WHITE\",\"Tokyo\",\"1\",\"#10527 / TOKYO\",\"A1\"\n\"0102\",\"UK-816-ICE-XL\",\"London\",\"4\",\"#816 / LONDON\",\"B3\"\n\"0126\",\"A2-03064-INK\",\"Lima\",\"3\",\"#03064 / LIMA\",\"C2\"\n\"0214\",\"PT-018-SAND\",\"Porto\",\"1\",\"\",\"B3\"\n\"0231\",\"US-8993-GREEN\",\"Denver\",\"7\",\"\",\"C2\"\n\"0299\",\"BR-00432-BLK\",\"Recife\",\"1\",\"\",\"C2\"\n\"0308\",\"NZ-202-LIME-A\",\"Auckland\",\"2\",\"\",\"A1\"\n\"0421\",\"Q7-00121-RED-11\",\"São Paulo\",\"2\",\"\",\"C2\"\n\"0460\",\"K9-0004-OAK\",\"부산\",\"6\",\"\",\"A1\"\n\"0498\",\"FI-260-WARM\",\"Helsinki\",\"2\",\"\",\"B3\"\n\"0603\",\"JP-70000-PEACH-M\",\"Kyoto\",\"4\",\"\",\"A1\"",
+  "recipe": {
+    "version": 2,
+    "lookup": {
+      "on": [
+        {
+          "left": "Desk",
+          "right": "Desk"
+        }
+      ],
+      "fields": [
+        {
+          "from": "Pickup time",
+          "as": "Pickup time"
+        },
+        {
+          "from": "Collection point",
+          "as": "Collection point"
+        }
+      ],
+      "unmatched": "stop"
+    },
+    "columns": [
+      {
+        "name": "Order",
+        "template": "{{Order}}"
+      },
+      {
+        "name": "Label",
+        "template": "#{{SKU|part:2:-}} / {{City|upper}}"
+      },
+      {
+        "name": "Pickup time",
+        "template": "{{Pickup time}}"
+      },
+      {
+        "name": "Collection point",
+        "template": "{{Collection point}}"
+      }
+    ]
+  },
+  "reference": {
+    "name": "Pickup",
+    "sameBook": true,
+    "keys": [
+      "Desk",
+      "Route",
+      "Pickup time",
+      "Collection point"
+    ],
+    "rows": [
+      [
+        "A1",
+        "Asia and Oceania",
+        "09:00 to 10:00",
+        "North hall, first floor"
+      ],
+      [
+        "B3",
+        "Europe",
+        "10:30 to 11:30",
+        "West entrance, third floor"
+      ],
+      [
+        "C2",
+        "Americas",
+        "14:00 to 15:00",
+        "South hall, second floor"
+      ]
+    ]
+  },
+  "sheet": "Dispatch",
+  "format": "csv",
+  "row": 9,
+  "active": 1,
+  "textView": false
+}

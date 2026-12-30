@@ -13,6 +13,7 @@ if (!server.includes('"__OMNI_EMBEDDED_RECIPE__"'))
 const js = (
   await build({
     define: {
+      __OMNI_PROJECT__: JSON.stringify(text("examples/Pickup.omni.json")),
       __OMNI_DISPATCH__: JSON.stringify(
         read("examples/OMNI-Dispatch.xlsx").toString("base64"),
       ),

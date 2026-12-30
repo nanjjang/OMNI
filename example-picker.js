@@ -21,6 +21,7 @@ const areas = [
       "review",
       "shifts",
       "dispatch",
+      "project",
       "roundtrip",
       "origin",
       "match",
@@ -85,6 +86,8 @@ const stories = {
   ],
 };
 const aliases = {
+  project:
+    "project workspace restore replay save offline excel xlsx join .omni.json CLI 프로젝트 엑셀 저장 복구 작업 이어하기 열기",
   roundtrip:
     "동료 협업 수정본 엑셀 합치기 메모 충돌 복원 xlsx excel merge review offline sync conflict edit changes original",
   twodesks:

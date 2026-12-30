@@ -157,6 +157,7 @@ export function workspaces({ capture, restore, connect, download }) {
       (m) => {
         message = m;
       },
+      state.lookup ? tr(" steps", "단계") : undefined,
     );
     if (!valid(id)) return null;
     if (message) throw Error(message);
@@ -165,7 +166,7 @@ export function workspaces({ capture, restore, connect, download }) {
       ...state,
       left: checked.left,
       keys: checked.keys,
-      preview: checked.preview,
+      record: checked.record,
     };
   }
   async function openFile(file) {

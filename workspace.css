@@ -535,3 +535,260 @@ body:not(.runner) .introcopy .eyebrow:has(#workButton:not([hidden])) {
     max-height: 24dvh;
   }
 }
+
+#workDialog:has(.recordPreview) .workCover {
+  min-height: 128px;
+  padding-block: 10px;
+}
+#workDialog:has(.recordPreview) .workVisual {
+  width: 25%;
+  max-width: 160px;
+}
+#workDialog:has(.recordPreview) #workExtension {
+  font-size: 0.78rem;
+}
+.recordPreview {
+  color: var(--ink);
+  background: var(--paper);
+}
+.recordTop,
+.recordPicker,
+.recordPosition,
+.recordColumns,
+.recordTabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recordTop,
+.recordColumns {
+  justify-content: space-between;
+  padding: 12px 15px;
+}
+.recordPicker {
+  gap: 6px;
+}
+#workDialog .recordArrow {
+  border: 1px solid var(--line);
+  padding: 0;
+  min-width: 36px;
+  min-height: 36px;
+  font:
+    570 1.35rem/1.1 Manrope,
+    sans-serif;
+}
+#workDialog .recordHome {
+  font-weight: 705;
+  font-size: 0.82rem;
+  color: var(--accent);
+  background: var(--tint);
+  padding: 7px 11px;
+  border: 0;
+  min-height: 35px;
+}
+#workDialog .recordHome:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: var(--soft);
+  cursor: default;
+}
+.recordPosition {
+  font: 550 0.84rem/1.35 var(--mono);
+  color: var(--muted);
+  gap: 6px;
+  white-space: nowrap;
+  padding: 0 3px;
+}
+#workDialog #workRow {
+  display: block;
+  min-width: 36px;
+  padding: 4px;
+  height: 35px;
+  text-align: center;
+  font: inherit;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+}
+.recordTabs {
+  gap: 5px;
+  border-block: 1px solid var(--line);
+  padding: 6px 10px;
+  background: var(--soft);
+}
+#workDialog .recordTabs button {
+  min-height: 35px;
+  flex: 1 1 0;
+  font:
+    710 0.835rem/1.4 Manrope,
+    "Malgun Gothic",
+    sans-serif;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  padding: 6px;
+  min-width: 0;
+}
+#workDialog .recordTabs button:hover {
+  color: var(--accent);
+  background: var(--tint);
+}
+#workDialog .recordTabs [aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: 0 2px 3px #18146309;
+}
+.recordCaption {
+  font: 550 0.77rem/1.55 var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  padding: 15px 19px 12px;
+  overflow-wrap: anywhere;
+}
+.recordFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0 19px 20px;
+  gap: 16px 18px;
+  margin: 0;
+}
+.recordPair {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-left: 3px solid #8079fd;
+  padding-left: 12px;
+}
+.recordPair:nth-child(4n + 2) {
+  border-color: #13b99a;
+}
+.recordPair:nth-child(4n + 3) {
+  border-color: #5798fb;
+}
+.recordPair:nth-child(4n + 4) {
+  border-color: #f1a658;
+}
+.recordFields dt {
+  color: var(--muted);
+  font:
+    650 0.815rem/1.5 Manrope,
+    "Malgun Gothic",
+    sans-serif;
+}
+.recordFields dd {
+  white-space: pre-wrap;
+  font: 640 0.92rem/1.55 var(--mono);
+  margin: 3px 0 0;
+  max-height: 166px;
+  overflow: auto;
+  color: var(--ink);
+  letter-spacing: -0.025em;
+  tab-size: 2;
+}
+.recordFields dd.recordEmpty {
+  color: var(--muted);
+  font-weight: 470;
+  font-style: italic;
+}
+.recordRules {
+  grid-template-columns: minmax(0, 1fr);
+}
+.recordRules dd {
+  font-size: 0.84rem;
+  letter-spacing: normal;
+}
+.recordColumns {
+  border-top: 1px solid var(--line);
+  font: 530 0.74rem var(--mono);
+  padding: 9px;
+}
+.recordColumns button {
+  font-size: 0.77rem;
+  padding: 7px;
+  min-height: 34px;
+}
+@media (max-width: 562px) {
+  #workDialog:has(.recordPreview) .workCover {
+    min-height: 105px;
+  }
+  #workDialog:has(.recordPreview) #workName {
+    font-size: 1.22rem;
+    min-height: 28px;
+  }
+  #workDialog:has(.recordPreview) .workVisual {
+    width: 31%;
+  }
+  #workDialog:has(.recordPreview) #workExtension {
+    font-size: 0.61rem;
+  }
+  .recordTop {
+    padding: 9px;
+    flex-wrap: wrap;
+  }
+  .recordTabs {
+    padding: 5px;
+    gap: 1px;
+  }
+  #workDialog .recordTabs button {
+    padding: 5px 2px;
+    font-size: 0.78rem;
+    min-height: 38px;
+    flex: auto;
+  }
+  #workDialog .recordHome {
+    font-size: 0.76rem;
+    padding: 6px;
+  }
+  #workDialog #workRow {
+    font-size: 1rem;
+    max-width: 87px;
+  }
+  .recordPicker {
+    gap: 3px;
+    margin-left: auto;
+  }
+  .recordCaption {
+    font-size: 0.73rem;
+    padding: 12px 11px;
+  }
+  .recordFields {
+    padding: 0 11px 15px;
+    gap: 13px 10px;
+  }
+  .recordPair {
+    padding-left: 8px;
+  }
+  .recordFields dd {
+    font-size: 0.835rem;
+  }
+  .recordFields dt {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 359px) {
+  .recordTop {
+    gap: 4px;
+    padding: 6px;
+  }
+  .recordPosition {
+    gap: 2px;
+  }
+  .recordFields dd {
+    font-size: 0.79rem;
+  }
+  #workDialog:has(.recordPreview) .workCover {
+    min-height: 79px;
+    padding-block: 7px;
+  }
+  #workDialog:has(.recordPreview) #workNameLabel {
+    display: block;
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  #workDialog:has(.recordPreview) .workCover p {
+    margin-top: 4px;
+  }
+}

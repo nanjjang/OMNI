@@ -1,5 +1,6 @@
 import { byId as $, el } from "./entry-fields.js";
 import { tr } from "./locale.js";
+import { inspectRecords } from "./workspace-records.js";
 
 const num = (n) => n.toLocaleString();
 const fields = (n) =>
@@ -111,64 +112,51 @@ export function projectCard(state, incoming, hasPrior) {
   );
   text("workFilename", incoming ? state.filename : localFilename(state.title));
   const describe = (t) => rows(t.rows.length) + " · " + fields(t.keys.length);
-  if (left) {
-    data.append(
-      item(
-        "01",
-        tr("Source", "원본 표") + (sheet ? " · " + sheet : ""),
-        describe(left),
-        left.keys,
-        left.rows[state.row],
-        tr(
-          "Preview of record " + num(state.row + 1),
-          num(state.row + 1) + "번째 기록 미리보기",
+  if (!incoming) {
+    if (left) {
+      data.append(
+        item(
+          "01",
+          tr("Source", "원본 표") + (sheet ? " · " + sheet : ""),
+          describe(left),
+          left.keys,
+          left.rows[state.row],
+          tr(
+            "Preview of record " + num(state.row + 1),
+            num(state.row + 1) + "번째 기록 미리보기",
+          ),
         ),
-      ),
-    );
-  }
-  if (ref) {
-    data.append(
-      item(
-        "02",
-        tr("Reference", "참조 표") + " · " + ref.name,
-        describe(ref.table),
-        ref.table.keys,
-        ref.table.rows[0],
-        tr("Preview of the first record", "첫 번째 기록 미리보기"),
-      ),
-    );
-  }
-  const passthrough = state.spec.length === 1 && !state.spec[0].template;
-  const rules = state.spec;
-  data.append(
-    item(
-      "{ }",
-      tr("Rules", "규칙"),
-      passthrough
-        ? tr("Keep every field", "모든 열 유지")
-        : fields(rules.length) + " · " + state.format.toUpperCase(),
-      rules.map((c) => c.name),
-      rules.map((c) =>
-        passthrough ? tr("Original values", "원래 값") : c.template,
-      ),
-      tr("Current templates", "현재 규칙"),
-    ),
-  );
-  if (state.preview) {
-    data.append(
-      item(
-        "→",
-        tr("Replayed result", "다시 실행한 결과"),
-        fields(state.keys.length) + " · " + state.format.toUpperCase(),
-        state.keys,
-        state.preview,
-        tr(
-          "Preview of record " + num(state.row + 1),
-          num(state.row + 1) + "번째 기록 미리보기",
+      );
+    }
+    if (ref) {
+      data.append(
+        item(
+          "02",
+          tr("Reference", "참조 표") + " · " + ref.name,
+          describe(ref.table),
+          ref.table.keys,
+          ref.table.rows[0],
+          tr("Preview of the first record", "첫 번째 기록 미리보기"),
         ),
+      );
+    }
+    const passthrough = state.spec.length === 1 && !state.spec[0].template;
+    const rules = state.spec;
+    data.append(
+      item(
+        "{ }",
+        tr("Rules", "규칙"),
+        passthrough
+          ? tr("Keep every field", "모든 열 유지")
+          : fields(rules.length) + " · " + state.format.toUpperCase(),
+        rules.map((c) => c.name),
+        rules.map((c) =>
+          passthrough ? tr("Original values", "원래 값") : c.template,
+        ),
+        tr("Current templates", "현재 규칙"),
       ),
     );
-  }
+  } else inspectRecords(state, data);
   $("workAttach").hidden = !sheet;
   label("workConnect", tr("Reconnect", "다시 연결"));
   $("workConnect").hidden = incoming || !!state.book;
@@ -217,7 +205,7 @@ export function projectCard(state, incoming, hasPrior) {
   text(
     "workMeta",
     incoming
-      ? tr("Check the fields before opening.", "열기 전에 항목을 확인하세요.")
+      ? tr("Open at the selected record.", "선택한 기록에서 이어가요.")
       : left
         ? tr("Download a file to this device", "기기에 파일로 저장")
         : tr("Start with a table", "표를 먼저 여세요"),

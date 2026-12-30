@@ -19,7 +19,13 @@ export function jobMessage(error) {
 
 // Only interrupt the workspace when work spans browser tasks. While open,
 // the native modal keeps the source stable and gives Esc to this job.
-export async function runJob(title, total, steps, onError) {
+export async function runJob(
+  title,
+  total,
+  steps,
+  onError,
+  unit = tr(" records", "행"),
+) {
   const dialog = $("job");
   if (dialog.open) return null;
   const controller = new AbortController();
@@ -42,10 +48,7 @@ export async function runJob(title, total, steps, onError) {
       $("jobMeter").value = done;
       $("jobPercent").textContent = Math.floor((100 * done) / total) + "%";
       $("jobCount").textContent =
-        done.toLocaleString() +
-        " / " +
-        total.toLocaleString() +
-        tr(" records", "행");
+        done.toLocaleString() + " / " + total.toLocaleString() + unit;
     });
   } catch (error) {
     if (!controller.signal.aborted) onError(jobMessage(error), error);
