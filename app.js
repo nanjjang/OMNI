@@ -1308,7 +1308,24 @@ const gridView = sheet({
     }
   },
 });
-studio({ button });
+studio({
+  get: () => ({ table, row }),
+  launch: seed ? null : launchSample,
+  select(i, column) {
+    row = i;
+    source();
+    gridView.mode(false);
+    const host = $("sheet");
+    host.focus({ preventScroll: true });
+    const selected = host.querySelector(
+      '.selected [data-field="' + column + '"]',
+    );
+    if (selected) {
+      selected.dataset.found = "";
+      selected.scrollIntoView({ block: "center", inline: "center" });
+    } else host.scrollIntoView({ block: "center" });
+  },
+});
 if (!seed) {
   const attach = (book) => {
     primaryBook = { ...book, table: baseTable };

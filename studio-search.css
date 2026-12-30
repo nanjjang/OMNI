@@ -1,0 +1,354 @@
+/* A command and the record it acts on can be found from the same box.
+   Keep navigation and typing immediate, even with motion enabled. */
+#commands {
+  width: min(642px, 96vw);
+  max-width: 100%;
+  padding: 0;
+  margin: clamp(12px, 13dvh, 165px) auto auto;
+  border-radius: 20px;
+  max-height: min(679px, 82dvh);
+  overflow: hidden;
+  box-shadow:
+    0 29px 95px #070d2c54,
+    0 4px 20px #080e3012;
+}
+#commands[open] {
+  display: flex;
+  flex-direction: column;
+}
+#commands > * {
+  margin: 0;
+}
+#commands #cmdTitle {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+.cmdLine,
+.cmdControls,
+.cmdOption,
+.cmdFoot,
+.cmdFoot > span,
+.cmdIcon {
+  display: flex;
+  align-items: center;
+}
+.cmdLine {
+  gap: 9px;
+  padding: 15px 20px 9px;
+  flex: none;
+}
+.cmdLine > .icon {
+  color: var(--accent);
+  width: 23px;
+  height: 23px;
+  flex: none;
+}
+#commands #query {
+  min-width: 0;
+  font-size: 1.08rem;
+  line-height: 1.4;
+  font-weight: 615;
+  padding: 10px 3px;
+  letter-spacing: -0.025em;
+  border-color: transparent;
+  outline: none;
+}
+#commands:has(#query:focus-visible) .cmdLine > .icon {
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 7px;
+  outline: 4px solid var(--tint);
+}
+#commands #query::placeholder {
+  color: var(--muted);
+  font-weight: 530;
+  opacity: 1;
+}
+.cmdLine button {
+  border-color: transparent;
+  color: var(--muted);
+  flex: none;
+}
+.cmdLine [data-close] {
+  background: var(--soft);
+}
+.cmdControls {
+  gap: 6px;
+  padding: 1px 17px 13px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.cmdControls button {
+  color: var(--muted);
+  background: transparent;
+  font-size: 0.83rem;
+  min-height: 35px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+.cmdControls .icon {
+  width: 16px;
+  height: 16px;
+}
+.cmdControls button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.cmdGrid {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#commands #matches {
+  display: block;
+  padding: 8px;
+  overflow: auto;
+  scroll-padding-block: 6px;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+#commands #matches:empty {
+  padding: 0;
+}
+#cmdEmpty {
+  text-align: center;
+  color: var(--muted);
+  padding: 46px 23px 54px;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.cmdOption {
+  min-height: 52px;
+  gap: 13px;
+  padding: 7px 15px 7px 10px;
+  color: var(--ink);
+  border-radius: 11px;
+  cursor: pointer;
+  position: relative;
+}
+.cmdOption[aria-selected="true"] {
+  background: var(--tint);
+  outline: 1px solid color-mix(in srgb, var(--stroke) 55%, transparent);
+  outline-offset: -1px;
+}
+.cmdOption[aria-selected="true"] .cmdMain {
+  color: var(--accent);
+}
+.cmdIcon {
+  justify-content: center;
+  background: var(--soft);
+  color: var(--muted);
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 9px;
+  overflow: hidden;
+}
+[aria-selected="true"] .cmdIcon {
+  background: var(--paper);
+  color: var(--accent);
+}
+.cmdIcon > .icon {
+  width: 18px;
+  height: 18px;
+}
+.cmdOption[data-kind="record"] .cmdIcon {
+  font: 650 0.8rem/1.5 var(--mono);
+  letter-spacing: -0.04em;
+  width: auto;
+  min-width: 44px;
+  padding-inline: 7px;
+}
+.cmdOption[data-kind="example"] .cmdIcon {
+  width: 82px;
+  height: 43px;
+}
+#matches .tileArt {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  border: 0;
+}
+#matches .tileArt > svg {
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cmdText {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.cmdText bdi {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmdMain {
+  font-size: 0.93rem;
+  line-height: 1.46;
+  font-weight: 688;
+  letter-spacing: -0.018em;
+}
+.cmdSub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.46;
+  font-weight: 540;
+}
+.cmdType {
+  color: var(--muted);
+  font-weight: 575;
+  font-size: 0.77rem;
+  flex: none;
+}
+.cmdFoot {
+  color: var(--muted);
+  font-size: 0.78rem;
+  border-top: 1px solid var(--line);
+  padding: 12px 20px;
+  gap: 15px;
+  min-height: 48px;
+  line-height: 1.5;
+  background: var(--soft);
+}
+#cmdStatus {
+  margin-inline-end: auto;
+  text-wrap: pretty;
+}
+.cmdFoot > span {
+  gap: 3px;
+}
+.cmdFoot kbd {
+  padding: 0 5px;
+  font: 620 0.82rem/1.5 var(--mono);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 5px;
+}
+.cmdFoot > span > span {
+  margin-inline-start: 4px;
+}
+#sheet tr.selected td[data-found] {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--tint));
+  border-radius: 5px;
+  font-weight: 730;
+}
+#paletteLabel {
+  font-size: 0.8rem;
+  letter-spacing: -0.02em;
+  font-weight: 620;
+}
+@media (max-width: 1140px) {
+  #paletteLabel {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  #commands {
+    max-height: calc(95dvh - 10px);
+    margin: 2.5dvh auto auto;
+    border-radius: 16px;
+  }
+  .cmdLine {
+    padding: 9px 12px;
+    gap: 5px;
+  }
+  .cmdLine > .icon {
+    width: 19px;
+    height: 19px;
+  }
+  #commands #query {
+    font-size: 1rem;
+  }
+  .cmdControls {
+    gap: 4px;
+    padding: 0 11px 9px;
+  }
+  .cmdControls button {
+    padding: 8px 10px;
+    min-height: 40px;
+  }
+  .cmdOption {
+    gap: 11px;
+    padding: 8px;
+  }
+  .cmdIcon {
+    width: 35px;
+    height: 35px;
+  }
+  .cmdOption[data-kind="example"] .cmdIcon {
+    width: 67px;
+    height: 39px;
+  }
+  .cmdOption[data-kind="example"] .cmdType {
+    display: none;
+  }
+  .cmdOption[data-kind="example"] .cmdSub {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .cmdFoot {
+    padding: 9px 15px;
+    min-height: 41px;
+  }
+  .cmdFoot > span {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  #commands #matches {
+    padding: 6px;
+  }
+  .cmdControls button {
+    padding: 6px 9px;
+    gap: 5px;
+  }
+  .cmdType {
+    display: none;
+  }
+  #commands #query::placeholder {
+    font-size: 0.87rem;
+  }
+  .cmdMain {
+    font-size: 0.87rem;
+  }
+}
+@media (max-height: 520px) {
+  #commands {
+    margin: 1dvh auto;
+    max-height: 98dvh;
+  }
+  .cmdLine {
+    padding-block: 4px;
+  }
+  .cmdControls {
+    padding-bottom: 5px;
+  }
+  .cmdFoot {
+    padding-block: 6px;
+    min-height: 34px;
+  }
+}
+@media (forced-colors: active) {
+  .cmdOption[aria-selected="true"],
+  .cmdControls button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  #commands #query:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

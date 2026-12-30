@@ -1,6 +1,7 @@
+import { studioSearch } from "./studio-search.js";
 import { tr } from "./locale.js";
 const $ = (id) => document.getElementById(id);
-export function studio({ button }) {
+export function studio(config) {
   $("settings").onclick = () => {
     $("columnSettings").hidden = !$("columnSettings").hidden;
     $("settings").setAttribute(
@@ -18,90 +19,7 @@ export function studio({ button }) {
     theme(document.documentElement.dataset.theme !== "night");
   for (const b of document.querySelectorAll("[data-close]"))
     b.onclick = () => $(b.dataset.close).close();
-  function palette() {
-    const ids = [
-      "pasteData",
-      "workButton",
-      "workSwitch",
-      "tryCards",
-      "open",
-      "showEntry",
-      "extract",
-      "liveEdit",
-      "teachOpen",
-      "pieceOpen",
-      "matchColumns",
-      "toolMatch",
-      "joinOpen",
-      "joinEdit",
-      "compare",
-      "rawView",
-      "recipes",
-      "batchOpen",
-      "image",
-      "pack",
-      "save",
-      "load",
-      "findOutput",
-      "inspect",
-      "printCards",
-      "makeGuide",
-      "expand",
-      "download",
-      "copy",
-      "excel",
-      "copyBook",
-      "blank",
-      "offlineOpen",
-      "night",
-      "undo",
-      "redo",
-    ];
-    const q = $("query").value.trim().toLowerCase();
-    $("matches").replaceChildren();
-    for (const id of ids) {
-      const el = $(id),
-        text =
-          id === "workButton" ? el.title : el.textContent.trim() || el.title;
-      const hints =
-        id === "workButton"
-          ? "project workspace snapshot save open .omni.json 프로젝트 작업 공간 보관 저장 열기"
-          : id === "workSwitch"
-            ? "undo import restore 이전 복구 되돌리기"
-            : "";
-      if (
-        el.disabled ||
-        !el.getClientRects().length ||
-        !(text + " " + hints + " " + el.textContent).toLowerCase().includes(q)
-      )
-        continue;
-      $("matches").append(
-        button(text, () => {
-          $("commands").close();
-          el.click();
-        }),
-      );
-    }
-    if (!$("matches").children.length)
-      $("matches").textContent = tr(
-        "No matching commands",
-        "일치하는 명령이 없습니다",
-      );
-  }
-  $("palette").onclick = () => {
-    $("query").value = "";
-    palette();
-    $("commands").showModal();
-    $("query").focus();
-  };
-  $("query").oninput = palette;
-  $("query").onkeydown = (e) => {
-    if (e.key === "Enter" && !e.isComposing) {
-      e.preventDefault();
-      $("matches").querySelector("button")?.click();
-    }
-    if (e.key === "ArrowDown") $("matches").querySelector("button")?.focus();
-  };
+  studioSearch(config);
   if (!navigator.platform.includes("Mac"))
     document.querySelector("kbd").textContent = "Ctrl K";
   function commandName() {
@@ -110,7 +28,8 @@ export function studio({ button }) {
       "aria-keyshortcuts",
       navigator.platform.includes("Mac") ? "Meta+S" : "Control+S",
     );
-    $("palette").setAttribute("aria-label", tr("Commands ", "명령 ") + key);
+    $("paletteLabel").textContent = tr("Search", "검색");
+    $("palette").setAttribute("aria-label", tr("Search ", "검색 ") + key);
     $("palette").setAttribute(
       "aria-keyshortcuts",
       navigator.platform.includes("Mac") ? "Meta+K" : "Control+K",

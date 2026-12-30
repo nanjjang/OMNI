@@ -51,6 +51,7 @@ writeFileSync(
           text("review-preview.html") +
           text("workspace.html"),
       )
+      .replace("<!--COMMANDS-->", () => text("studio-search.html"))
       .replace("<!--GUIDE-->", () => text("guide.html"))
       .replace("<!--DOOR-->", () => text("door.html"))
       .replace("<!--PASS-->", () => text("pass.html"))
@@ -89,7 +90,8 @@ writeFileSync(
         text("intake.css") +
         text("notes-review.css") +
         text("review-maker.css") +
-        text("workspace.css"),
+        text("workspace.css") +
+        text("studio-search.css"),
     )
     .replace(
       "/*APP*/",

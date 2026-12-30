@@ -65,7 +65,7 @@ const recipes = [
   ],
 ];
 
-const starters = [
+export const starters = [
   [
     "reply",
     "Send a review page",

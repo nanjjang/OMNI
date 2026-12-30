@@ -468,9 +468,6 @@ export function initLocale() {
       ? "현재 행의 값으로 예시를 입력하세요"
       : placeholders[1];
     document.getElementById("find").placeholder = ko ? "행 검색" : "Find row";
-    document.getElementById("query").placeholder = ko
-      ? "명령 검색"
-      : "Find a command";
     document.getElementById("userGuide").href =
       "https://github.com/nanjjang/OMNI/blob/main/" +
       (ko ? "GUIDE.ko.md" : "GUIDE.md");

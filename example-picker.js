@@ -116,6 +116,20 @@ const aliases = {
   shifts: "excel xlsx lookup 엑셀 기준 열 키 연결",
 };
 const folded = (t) => t.normalize("NFKC").toLowerCase();
+export function matchesExample([id, ...text], words) {
+  const corpus = folded(
+    [
+      id,
+      ...text,
+      aliases[id] || "",
+      ...(stories[id]?.flat() || []),
+      ...areas
+        .filter((group) => group[4]?.includes(id))
+        .flatMap((g) => g.slice(1, 3)),
+    ].join(" "),
+  );
+  return words.every((term) => corpus.includes(term));
+}
 export function examplePicker({ host, groups, status, query, redraw }) {
   let area = areas[0];
   function reset() {
@@ -141,18 +155,7 @@ export function examplePicker({ host, groups, status, query, redraw }) {
     const active = items.filter(([id, ...text]) => {
       if (ids && !ids.includes(id)) return false;
       if (!q) return true;
-      const corpus = folded(
-        [
-          id,
-          ...text,
-          aliases[id] || "",
-          ...(stories[id]?.flat() || []),
-          ...areas
-            .filter((group) => group[4]?.includes(id))
-            .flatMap((g) => g.slice(1, 3)),
-        ].join(" "),
-      );
-      return words.every((term) => corpus.includes(term));
+      return matchesExample([id, ...text], words);
     });
     for (const tab of groups.children)
       tab.setAttribute("aria-pressed", String(tab.dataset.topic === area[0]));

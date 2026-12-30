@@ -1,0 +1,23 @@
+<dialog id="commands" aria-labelledby="cmdTitle">
+  <h2 id="cmdTitle"></h2>
+  <div class="cmdLine">
+    @icon(Search)
+    <input id="query" maxlength="300" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="matches" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <button id="cmdClear" hidden>@icon(CircleX)</button>
+    <button data-close="commands" aria-label="Close">@icon(X)</button>
+  </div>
+  <div class="cmdControls" role="group">
+    <button id="cmdFind" data-in="actions">@icon(Command)<span></span></button>
+    <button id="cmdRows" data-in="records">@icon(Table2)<span></span></button>
+    <button id="cmdExamples" data-in="examples">@icon(LayoutGrid)<span></span></button>
+  </div>
+  <div class="cmdGrid">
+    <div id="matches" role="listbox"></div>
+    <p id="cmdEmpty" hidden></p>
+  </div>
+  <div class="cmdFoot">
+    <div id="cmdStatus" role="status"></div>
+    <span><kbd>↑</kbd><kbd>↓</kbd><span id="cmdMove"></span></span>
+    <span><kbd>↵</kbd><span id="cmdGo"></span></span>
+  </div>
+</dialog>
