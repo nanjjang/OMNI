@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="@@LANG@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file: blob: data:; img-src 'self' file: data:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>@@TITLE@@</title>
+<meta name="description" content="@@DESCRIPTION@@">
+<meta property="og:title" content="@@TITLE@@">
+<meta property="og:description" content="@@DESCRIPTION@@">
+<meta property="og:type" content="website">
+<meta property="og:image" content="@@PUBLIC@@cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="@@DESCRIPTION@@">
+<meta name="twitter:card" content="summary_large_image">
+<style>/*FONTS*//*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#choices">{{Skip to the choices|바로 선택하기}}</a>
+<header>
+  <a class="wordmark" href="@@ROOT@@">@@BRAND@@</a>
+  <nav aria-label="{{Site|사이트}}">
+    <a id="language" href="@@OTHER@@" lang="@@ALT@@" hreflang="@@ALT@@">@icon(Languages) {{한국어|English}}</a>
+    <a class="github" href="https://github.com/nanjjang/OMNI">GitHub @icon(ArrowUpRight)</a>
+    <a href="@@ROOT@@" class="studio">{{Open Studio|스튜디오 열기}} @icon(ArrowUpRight)</a>
+  </nav>
+</header>
+<main>
+  <section class="player" aria-label="{{Watch the 30 second film|30초 영상 보기}}">
+    <div class="stage" id="stage">
+      <video id="movie" poster="poster.webp" src="film.mp4" playsinline controls preload="none" aria-label="{{Review order 0460. Music only. All text is in the transcript.|주문 0460 검토. 배경 음악이 흐릅니다. 대본에서 모든 자막을 읽을 수 있어요.}}">
+        <track kind="captions" srclang="@@LANG@@" label="{{English|한국어}}" src="@@CAPTIONS@@">
+      </video>
+      <button id="play" hidden>@icon(Play) {{Play film|영상 보기}} <span>0:30</span></button>
+    </div>
+    <nav class="timeline" aria-label="{{Jump to a scene|장면 이동}}">
+      <button data-start="4"><b>0:04</b>{{Reply|답장}}</button>
+      <button data-start="12"><b>0:12</b>{{Conflict|충돌}}</button>
+      <button data-start="20"><b>0:20</b>{{Copy|사본}}</button>
+    </nav>
+    <p class="playbackError" hidden>{{This browser can’t play the film. You can still try the workbook or read the transcript.|이 브라우저에서 영상을 재생하지 못했어요. 아래 대본을 읽거나 엑셀 예제를 체험해 보세요.}}</p>
+  </section>
+  <section id="choices" tabindex="-1" aria-labelledby="title">
+   <div class="eyebrow">@icon(Split) {{Interactive example|직접 해 보는 예제}} <span> / </span> {{Order|주문}} 0460</div>
+   <h1 id="title">{{Which edits would you keep?|어떤 수정을 반영할까요?}}</h1>
+   <p class="lead">{{You sent 5 units. You changed it to 6. The reply says 8 and asks for a new desk. Choose what goes in the copy.|5개로 보낸 수량을 내가 6개로 고친 사이, 8개로 바꾼 답장이 왔어요. 창구도 옮겨 달래요. 사본에 넣을 값을 골라 보세요.}}</p>
+   <noscript>{{Enable JavaScript for the workbook exercise.|엑셀 예제를 체험하려면 자바스크립트를 켜 주세요.}}</noscript>
+   <div class="experiment" hidden>
+    <div id="fields"></div>
+    <div class="ticket" aria-live="polite" aria-atomic="true">
+      <div class="stamp"><span>{{Desk|창구}}</span><strong id="desk"></strong></div>
+      <div class="summary">
+       <b id="where"></b>
+       <div><span id="when"></span><span id="quantity"></span></div>
+      </div>
+      <svg viewBox="0 0 94 52" aria-hidden="true" class="route">
+        <path d="M7 13H24C40 13 34 37 50 37H86"/>
+        <path d="M7 13H86"/>
+        <circle cx="8" cy="13" r="4"/>
+        <circle cx="85" cy="13" r="4"/>
+        <circle cx="85" cy="37" r="4"/>
+      </svg>
+    </div>
+    <div class="actions">
+     <a id="save" class="primary" aria-disabled="true">@icon(Download)<span></span></a>
+     <a id="continue" href="@@ROOT@@#handoff" target="_blank" rel="noopener">{{Review in Studio|스튜디오에서 검토}} @icon(ArrowUpRight)</a>
+    </div>
+    <p id="verified" role="status"></p>
+   </div>
+   <p id="problem" role="alert" hidden></p>
+  </section>
+</main>
+<aside>
+ <details>
+   <summary>@icon(Captions) {{Film transcript|영상 대본}} @icon(ChevronDown)</summary>
+   <ol>@@TRANSCRIPT@@</ol>
+ </details>
+ <a href="@@REPLY@@" target="_blank" rel="noopener">@icon(PencilLine) {{Try the recipient’s page|답장 직접 써 보기}} @icon(ArrowUpRight)</a>
+ <a href="@@KIT@@">@@KITLINK@@</a>
+</aside>
+<script>/*RUNTIME*/</script>
+</body>
+</html>

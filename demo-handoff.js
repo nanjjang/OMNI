@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { strToU8, zipSync } from "fflate";
 import { parseOriginalPage } from "./review-page-data.js";
 import { read } from "./engine.js";
+import { watchPages } from "./watch-build.js";
 import { applyDecisions } from "./changes.js";
 
 const local = pathToFileURL("dist/index.html").href;
@@ -220,6 +221,8 @@ const help = [
   "",
   "EN",
   "Unzip all files and open only HTML you trust.",
+  "Start at en/Watch.html for the film. Your choices make a real copy.",
+  "To repeat the exchange from scratch, follow the steps below.",
   "1. Open en/Pickup-Review.html in a browser. Move to the second order, 0460.",
   "   Change Units from 5 to 8 and Desk from A1 to B3. Review and save a reply.",
   "   The completed reply is also in en/Pickup-Reply.json.",
@@ -236,6 +239,8 @@ const help = [
   "",
   "한국어",
   "압축을 전부 풀고 신뢰하는 출처의 HTML만 여세요.",
+  "ko/Watch.html에서 영상을 보고 수량과 창구를 직접 골라 엑셀 사본을 저장해 보세요.",
+  "답장부터 직접 주고받으려면 아래 순서를 따라 하세요.",
   "1. 브라우저에서 ko/Pickup-Review.html을 열고 두 번째 주문 0460으로 가세요.",
   "   Units를 5에서 8로, Desk를 A1에서 B3로 바꾼 뒤 답장을 확인하고 저장하세요.",
   "   ko/Pickup-Reply.json은 완성된 답장 예시예요.",
@@ -264,6 +269,7 @@ if (
     "LICENSE.txt": readFileSync("LICENSE"),
     "NOTICE.txt": readFileSync("NOTICE"),
   };
+  const exercises = await watchPages();
   for (const ko of [false, true]) {
     const { lang, folder, images, proof } = await captureHandoff(
       ko,
@@ -290,6 +296,15 @@ if (
       if (ko) assert.deepEqual(files[f], readFileSync(folder + f));
       else files[f] = readFileSync(folder + f);
     }
+    const lesson = exercises[lang];
+    assert.deepEqual(
+      files[lang + "/Pickup-Review.html"],
+      Buffer.from(lesson.reply),
+      "The film and Studio must share the same request",
+    );
+    files[lang + "/Watch.html"] = strToU8(lesson.offline);
+    for (const asset of ["film.mp4", "poster.webp"])
+      files[lang + "/" + asset] = readFileSync(lesson.folder + asset);
     console.log(lang, proof.size, "reply bytes");
   }
   writeFileSync(

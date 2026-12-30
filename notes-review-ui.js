@@ -392,7 +392,7 @@ export function sheetReview({ get, download, commit }) {
       announce(e.message);
     }
   };
-  function compare() {
+  function compare(sampleSelection) {
     if (!files.New || pending.size || invalid.size || changed()) return;
     announce();
     try {
@@ -402,14 +402,14 @@ export function sheetReview({ get, download, commit }) {
       $("rvStart").hidden = $("rvSave").hidden = true;
       $("rvApply").hidden = false;
       label("rvBack", tr("Files", "파일 선택"));
-      list.open(review);
+      list.open(review, sampleSelection);
       title();
       $("rvTitle").focus({ preventScroll: true });
     } catch (e) {
       announce(e.message);
     }
   }
-  $("rvStart").onclick = compare;
+  $("rvStart").onclick = () => compare();
   $("rvApply").onclick = () => {
     if (!review || !list.selected.size || changed()) return;
     try {
@@ -533,7 +533,7 @@ export function sheetReview({ get, download, commit }) {
       slot("New");
       slot("Old");
       state();
-      compare();
+      compare(source.example.selected);
       return;
     }
     if (demo !== true) return;

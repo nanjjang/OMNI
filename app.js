@@ -1,4 +1,4 @@
-import { pickupReply } from "./handoff-example.js";
+import { pickupLink, pickupReply } from "./handoff-example.js";
 import { reviewedStudio } from "./reviewed-studio.js";
 import { workspaceView } from "./studio-view.js";
 import { studioNav } from "./studio-nav.js";
@@ -930,6 +930,9 @@ const sampleLaunchers = {
   shifts: shiftsDemo,
   origin: () => dispatchDemo("origin"),
   handoff: () => dispatchDemo("handoff"),
+  "handoff-desk": () => dispatchDemo("handoff", ["Desk"]),
+  "handoff-units": () => dispatchDemo("handoff", ["Units"]),
+  "handoff-both": () => dispatchDemo("handoff", ["Units", "Desk"]),
   pickup: () => dispatchDemo(true),
   trace: traceDemo,
   dispatch: dispatchDemo,
@@ -2232,7 +2235,7 @@ function shiftsDemo() {
     },
   });
 }
-async function dispatchDemo(connect = false) {
+async function dispatchDemo(connect = false, selected = []) {
   const revision = ++fileRevision;
   try {
     const bytes = Uint8Array.from(atob(__OMNI_DISPATCH__), (ch) =>
@@ -2274,17 +2277,13 @@ async function dispatchDemo(connect = false) {
       const fields = ["Pickup time", "Collection point"];
       if (connect === "origin" || connect === "handoff") {
         directory = sheetData;
-        lookup = {
-          on: [{ left: "Desk", right: "Desk" }],
-          fields: fields.map((from) => ({ from, as: from })),
-          unmatched: "stop",
-        };
+        lookup = pickupLink();
         linkFields(null, lookup, true);
         row = 9;
         source();
         results.go(row, 2);
         if (connect === "handoff") {
-          requestReview(pickupReply(baseTable));
+          requestReview(pickupReply(baseTable, selected));
           return;
         }
         results.focus();

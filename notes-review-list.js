@@ -310,9 +310,16 @@ export function reviewList() {
   }
   $("rvPrev").onclick = () => page(-1);
   $("rvNext").onclick = () => page(1);
-  function open(data) {
+  function open(data, sampleSelection = []) {
     clear();
     review = data;
+    // Only the initial, built-in film example carries a selection.
+    // Any later comparison (including replacement files) starts empty.
+    if (sampleSelection.length)
+      data.items.forEach((item, i) => {
+        if (!item.invalid && sampleSelection.includes(item.name))
+          selected.add(i);
+      });
     const { matched, items, kept, omitted, conflicts, hasBase, ids } = data;
     const n = items.length;
     $("rvSummary").textContent = tr(

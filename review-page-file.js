@@ -5,9 +5,16 @@ import { tr } from "./locale.js";
 // Substitute once. Literal placeholders or replacement patterns inside a
 // record never trigger another substitution or copy surrounding markup.
 export function reviewHTML(page) {
+  return renderReviewHTML(
+    page,
+    __OMNI_REVIEW__,
+    document.getElementById("typefaces").textContent,
+  );
+}
+export function renderReviewHTML(page, template, typefaces) {
   checkPage(page);
   const parts = {
-    FONTS: document.getElementById("typefaces").textContent,
+    FONTS: typefaces,
     LANG: page.lang,
     TITLE: page.title
       .replaceAll("&", "&amp;")
@@ -15,7 +22,7 @@ export function reviewHTML(page) {
       .replaceAll(">", "&gt;"),
     PAYLOAD: safeJSON(page),
   };
-  const html = __OMNI_REVIEW__.replace(
+  const html = template.replace(
     /@@(FONTS|LANG|TITLE|PAYLOAD)@@/g,
     (_, k) => parts[k],
   );
