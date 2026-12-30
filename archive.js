@@ -15,6 +15,9 @@ export function archive() {
       const writer = compress
         ? new ZipDeflate(name, { level: 2 })
         : new ZipPassThrough(name);
+      // ZIP stores local calendar time. A fixed DOS epoch keeps identical
+      // exports byte-for-byte reproducible across time zones and machines.
+      writer.mtime = new Date(1980, 0, 1);
       stream.add(writer);
       return writer;
     },
