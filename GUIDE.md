@@ -2,6 +2,38 @@
 
 [Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
 
+## Reopen a project on another device
+
+[Open the example](https://nanjjang.github.io/OMNI/#project) · [Download the offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.25.0/OMNI-Project-Kit.zip) · [See the phone layout](docs/project-phone.png)
+
+You stopped at order **0460**. Studio can reopen the source, the three pickup desks, the rules and your place in the table from one file. Try it with the sample orders.
+
+[![The saved project opens on record 10, with its label, pickup time and collection point](docs/project.png)](https://nanjjang.github.io/OMNI/#project)
+
+1. In the preview, choose **Reference**. Order 0460 uses desk A1 on the first floor. Go one record forward. Order 0498 uses B3 at the west entrance.
+2. Go back to the saved position or type a row number. Check **Source**, **Rules** and **Result** before you open the file. Opening starts at the selected record. Cancel keeps your previous work.
+3. Choose **Download**. Compare the CSV with `Expected.csv` in the kit. The label for 0460 reads `#0004 / 부산`.
+4. To carry the original formatting into the output, open **Morning pickup** above the main heading and select **Reconnect**. Choose [OMNI-Dispatch.xlsx](examples/OMNI-Dispatch.xlsx). Studio checks column names, row order and values on the source and any linked sheet in that workbook. Save a copy with a new **Morning** sheet. Compare with `With results.xlsx` in the kit.
+
+### Save your own work
+
+Choose **Local workspace** or the project name. Outside an input field, Ctrl+S or ⌘S also opens this panel. Expand the sections to check the data, give the project a name and choose **Save project**. Resolve rule warnings and failed rows first. Studio checks every record. Open the downloaded `.omni.json` with **Open file**, drop it on Studio or use **Open project**.
+
+| What to keep | What to use |
+| --- | --- |
+| Source text, the full linked table, rules, selected row and output settings | **Save project**. Keep the file private. It contains plain text. The limit is 50 MB. |
+| One version while experimenting | **Take snapshot**. **Switch back** exchanges it with the current state. A new import can replace this slot. **Forget**, clearing the input or closing the tab clears the slot. |
+| A rule for someone else's rows | **Save recipe** or **Export mini app**. Review literal text in the rule before sharing. |
+| Hidden sheets, original formatting or formulas | Keep the original workbook separately. A project omits workbook bytes and undo history. Reconnecting checks table values and cannot verify who made the file. |
+
+To reproduce the CSV with Node 22+, extract the kit and run this in its folder. Use a new output filename each time.
+
+```sh
+node omni-cli.mjs replay Pickup.omni.json csv Mine.csv
+```
+
+Omit both final arguments to print the saved output format. Use `xlsx` for a fresh workbook containing only results. See [the complete example project](examples/Pickup.omni.json) and [the data handling notes](SECURITY.md).
+
 ## Reconcile a returned workbook with notes
 
 [Open the three-way comparison](https://nanjjang.github.io/OMNI/#roundtrip) · [Download both workbooks and the offline editor](https://github.com/nanjjang/OMNI/releases/download/v0.24.0/OMNI-Review-Kit.zip)

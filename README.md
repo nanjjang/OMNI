@@ -26,6 +26,7 @@ The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit w
 
 | Start with | Try it in Studio |
 | --- | --- |
+| My work on a second device | [Reopen order 0460](https://nanjjang.github.io/OMNI/#project) · [Offline project kit](https://github.com/nanjjang/OMNI/releases/download/v0.25.0/OMNI-Project-Kit.zip) · [Save and resume](GUIDE.md#reopen-a-project-on-another-device) |
 | Two people changed the same schedule | [Choose which edits to keep](https://nanjjang.github.io/OMNI/#roundtrip) · [Two Excel files and offline editor](https://github.com/nanjjang/OMNI/releases/download/v0.24.0/OMNI-Review-Kit.zip) · [How it works](GUIDE.md#reconcile-a-returned-workbook-with-notes) |
 | A workshop schedule with internal notes | [Pick your own timetable](https://nanjjang.github.io/OMNI/guide/) · [Build a public guide](https://nanjjang.github.io/OMNI/#guide) |
 | Two desks have no Wi-Fi | [Combine four check-ins into three guests](https://nanjjang.github.io/OMNI/#twodesks) · [Scan a pass](https://nanjjang.github.io/OMNI/#arrivals) · [24s film](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrivals-en.mp4) · [Offline kit](GUIDE.md#check-in-at-two-desks) |
@@ -44,6 +45,8 @@ The SKU `A2-03064-INK` should print as **#03064 · LIMA**. Keeping every digit w
 ## Keep the work on your device
 
 [Studio](https://nanjjang.github.io/OMNI/) processes files in your browser without an account or API key. Open CSV, TSV, XLSX, JSON, JSON Lines and simple Markdown tables. Check the result, convert a batch or export a reusable tool. You can also [save Studio offline](GUIDE.md#take-studio-offline).
+
+**Pick up where you stopped.** Click **Local workspace** to save a private project or take a snapshot in this tab. A project contains the full source and linked table in plain text. [Preview a saved order](https://nanjjang.github.io/OMNI/#project) and step through the matched pickup desks before opening.
 
 **Check what you share.** A shared recipe can include names, headers and literal text. A workbook copy can retain hidden sheets and file metadata. Use **Excel** for a fresh output-only file. [Data handling](SECURITY.md) · [Limits](GUIDE.md#boundaries)
 

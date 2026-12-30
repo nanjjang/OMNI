@@ -26,6 +26,7 @@
 
 | 상황 | 바로 실행하기 |
 | --- | --- |
+| 다른 기기에서 이어서 작업할 때 | [주문 0460 다시 열기](https://nanjjang.github.io/OMNI/#project) · [오프라인 실습](https://github.com/nanjjang/OMNI/releases/download/v0.25.0/OMNI-Project-Kit.zip) · [저장하고 이어하기](GUIDE.ko.md#다른-기기에서-프로젝트-이어하기) |
 | 둘이 같은 시간표를 다르게 고쳤어요 | [어느 값을 남길지 고르기](https://nanjjang.github.io/OMNI/#roundtrip) · [엑셀 2개와 오프라인 편집기](https://github.com/nanjjang/OMNI/releases/download/v0.24.0/OMNI-Review-Kit.zip) · [따라 하기](GUIDE.ko.md#동료가-돌려준-엑셀을-메모에-반영하기) |
 | 공개 수업과 내부 메모가 한 표에 있어요 | [나만의 시간표 만들기](https://nanjjang.github.io/OMNI/guide-ko/) · [안내서 편집하기](https://nanjjang.github.io/OMNI/#guide) |
 | 두 접수대 모두 인터넷이 끊겼어요 | [네 건을 합치면 왜 세 명일까요?](https://nanjjang.github.io/OMNI/#twodesks) · [패스 읽기](https://nanjjang.github.io/OMNI/#arrivals) · [24초 영상](https://github.com/nanjjang/OMNI/releases/download/v0.21.0/OMNI-Arrivals-ko.mp4) · [실습 파일](GUIDE.ko.md#두-접수대에서-출석-확인하기) |
@@ -44,6 +45,8 @@
 ## 내 기기에서 작업하기
 
 [OMNI](https://nanjjang.github.io/OMNI/)는 파일을 브라우저에서 처리합니다. 계정이나 API 키 없이 CSV, TSV, XLSX, JSON, JSON Lines, 간단한 마크다운 표를 열 수 있어요. [오프라인으로 저장](GUIDE.ko.md#인터넷-없이-다시-열기)하면 연결이 끊겨도 사용할 수 있습니다.
+
+**보던 행부터 이어가세요.** 제목 위 **로컬 작업 공간**을 누르면 개인용 프로젝트로 저장하거나 현재 탭에 한 버전을 임시 보관할 수 있어요. 프로젝트에는 원문과 참조 표 전체가 평문으로 들어가요. [저장된 주문 미리보기](https://nanjjang.github.io/OMNI/#project)에서 행을 넘기며 창구가 어떻게 바뀌는지 확인해 보세요.
 
 **공유 전에는 내용을 확인하세요.** 규칙에는 이름, 열 제목, 고정 문구가 들어갈 수 있어요. 통합 문서 사본에는 숨김 시트와 문서 속성도 남습니다. 결과만 담으려면 **엑셀**을 선택하세요. [데이터 처리 안내](SECURITY.md)
 

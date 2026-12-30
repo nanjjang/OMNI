@@ -8,6 +8,7 @@ Start with Node 22+ and npm. Run `npm ci`, `npm run build`, then open `dist/inde
 | --- | --- |
 | Find a rule across examples or complete a column | teaching.js, disagree.js, completion.js, teach-ui.js, teach-panel.js, origins.js |
 | Interpret an input or learn a rule | engine.js, audit.js, inspector.js |
+| Save or reopen a project, switch a draft or replay in Node | project.js, workspace.js, workspace-records.js, workspace-view.js, cli.js |
 | Keep the workspace responsive on large tables | bulk-input.js, steps.js, job.js, archive.js |
 | Fill or append a sheet in a copy of an Excel workbook | workbook-parts.js, workbook-copy.js, workbook-ui.js, xlsx.js |
 | Add a table or image conversion | graph.js, batch.js, xlsx.js, image.js |
@@ -34,6 +35,7 @@ Use synthetic examples. Describe the defect or user task first. Include a failin
 - Run `node verify-encoding.js` for a mixed-encoding batch, two versions of a Korean CSV, a corrupt byte past the preview and the exported Node and HTML tools. Pass firefox or webkit to verify another engine.
 - Run `node verify-design.js` for source selection, keyboard commands, editing, zoom-width reflow and automated contrast checks. Inspect English and Korean layouts visually.
 - With Pillow, openpyxl and zxing-cpp installed, run `node verify-entry.js` to issue, edit and remove passes, resume an Excel list, scan the rendered pass after recompression and verify private drafts stay out of both export formats. Run `node demo-entry.js` to produce both sample forms and replay them offline from their QR cards.
+- Run `node verify-project.js` with Python and openpyxl. A mobile tab and installed CLI must recover the same CSV. An error on row 501 must keep the open draft. A changed reference sheet must block reconnection. `node demo-project.js` recreates the pickup kit and checks that an actual Studio save matches examples/Pickup.omni.json.
 - Run `node verify-notes.js` with Python and openpyxl installed. A second spreadsheet implementation inspects the exported columns and reorders, removes and edits records. The browser must apply only the chosen changes to their exact original lines. `node demo-review-notes.js` writes the two-language practice kit after exercising both decisions on a conflicting room assignment.
 - Run `node verify-intake.js` for headerless data, repeated messages, exact line edits across pages, XLSX literals, selected guide fields and cancellation with a previous draft. `node demo-notes.js` and `node demo-notes.js --ko` capture real downloads. Then `node pack-notes.js` bundles the bilingual offline exercise. With FFmpeg on PATH, `node film-notes.js --render` exports a silent walkthrough. Add `--ko` for Korean. The original videos use a separately generated soundtrack. It is not needed to build or run OMNI.
 - Run `node verify-guide.js` to check excluded data in both generations of a reader, the second page of identical titles in a 25,000-row CSV and a Korean search. Regenerate public workshop guides with `node demo-guide.js` after a build. `node demo-guide.js --check` compares both actual exports to the files in `docs/`.
