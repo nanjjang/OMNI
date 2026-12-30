@@ -1,0 +1,402 @@
+#sheetReview.makePage {
+  width: min(972px, 96vw);
+}
+#sheetReview.makePage .rvChoose {
+  padding: 21px 28px 16px;
+}
+#sheetReview.makePage .rvSide {
+  background: linear-gradient(150deg, #1c2654 0%, #141b39 54%, #131a35 100%);
+}
+#sheetReview.makePage .rvArtwork {
+  margin: 12px auto 27px 0;
+  width: min(89%, 235px);
+}
+#rvPageBody .rmName {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(116px, 0.4fr);
+  gap: 11px;
+}
+#rvPageBody #rmIntro {
+  margin: 14px 0;
+  color: var(--ink);
+  font-size: 0.88rem;
+  text-wrap: pretty;
+}
+#rvPageBody label,
+#rmHeading {
+  font-weight: 690;
+  font-size: 0.81rem;
+  color: var(--ink);
+}
+#rvPageBody input:not([type="checkbox"]),
+#rmLang {
+  width: 100%;
+  font-size: 0.91rem;
+  font-weight: 530;
+  padding: 8px 11px;
+  min-height: 39px;
+  min-width: 0;
+}
+#rvPageBody .rmName input,
+#rmLang,
+#rmNote {
+  margin-top: 5px;
+}
+#rmNote {
+  font-family: inherit;
+  font-weight: 530;
+  line-height: 1.42;
+  font-size: 0.91rem;
+  padding: 8px 11px;
+  min-height: 42px;
+  max-height: 180px;
+  resize: vertical;
+}
+.rmMessage {
+  margin-top: 10px;
+}
+#rmHeading {
+  margin: 16px 0 7px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#rmHeading small {
+  font-size: 0.76rem;
+  font-weight: 590;
+  color: var(--muted);
+}
+#rmRoles,
+#rmScope {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+#rmRoles {
+  max-height: max(236px, 31dvh);
+  overflow: auto;
+}
+#rvPageBody .rmRole {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin: 0;
+  padding: 5px 10px 5px 14px;
+  min-height: 46px;
+}
+.rmRole + .rmRole {
+  border-top: 1px solid var(--line);
+}
+.rmRole bdi {
+  overflow-wrap: anywhere;
+  font: 650 0.86rem/1.37 var(--mono);
+}
+.rmRole select,
+.rmFixed {
+  padding: 5px 9px;
+  min-height: 34px;
+  width: 125px;
+  flex-shrink: 0;
+  font-weight: 660;
+  color: var(--muted);
+  border: 1px solid transparent;
+  background: var(--soft);
+  font-size: 0.82rem;
+}
+.rmRole[data-role="omit"] bdi {
+  color: var(--muted);
+}
+.rmRole[data-role="read"] select {
+  background: var(--tint);
+  color: var(--accent);
+}
+.rmRole[data-role="edit"] select {
+  background: var(--seaTint);
+  color: var(--sea);
+}
+.rmRole select option {
+  background: var(--paper);
+  color: var(--ink);
+}
+.rmFixed {
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+#rmScope {
+  margin: 12px 0 0;
+}
+#rmScope > summary {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.85rem;
+  font-weight: 705;
+}
+#rmScope > summary::-webkit-details-marker {
+  display: none;
+}
+#rmScope > summary b {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+#rmScope > summary .icon {
+  color: var(--accent);
+  width: 17px;
+}
+#rmScope[open] > summary .icon:last-child {
+  transform: rotate(180deg);
+}
+#rmScope > summary:focus-visible {
+  outline-offset: -4px;
+}
+.rmInside {
+  padding: 0 12px 9px;
+}
+.rmSearch {
+  position: relative;
+}
+#rvPageBody .rmSearch input[type="search"] {
+  padding-left: 35px;
+}
+.rmSearch .icon {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  width: 17px;
+  color: var(--muted);
+}
+.rmBulk,
+#rmPages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+.rmBulk button {
+  font-size: 0.78rem;
+  padding: 5px 9px;
+}
+#rmOnly {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+}
+#rmMatches {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin: 10px 0;
+}
+#rvPageBody .rmRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  padding: 7px 2px;
+  min-height: 41px;
+  border-top: 1px solid var(--line);
+}
+.rmRow input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.rmKey,
+.rmDetail {
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rmKey {
+  font: 675 0.81rem var(--mono);
+  max-width: 45%;
+  flex-shrink: 0;
+}
+.rmDetail {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 530;
+}
+#rmPages {
+  justify-content: space-between;
+  font: 650 0.78rem var(--mono);
+  color: var(--muted);
+}
+#rvPageBody #rmNotice {
+  margin: 11px 1px 0;
+  font-size: 0.78rem;
+  text-wrap: pretty;
+}
+#rmSaved {
+  background: var(--seaTint);
+  border-radius: 11px;
+  padding: 12px 14px;
+  margin-top: 16px;
+}
+#rmSaved #rmSavedInfo {
+  margin: 0 0 9px;
+  color: var(--sea);
+  font-size: 0.83rem;
+}
+#rmDialog {
+  padding: 0;
+  width: min(1240px, 97vw);
+  max-width: 100vw;
+  height: 95dvh;
+  max-height: 95dvh;
+  border-radius: 20px;
+  overflow: hidden;
+}
+#rmDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#rmDialog > * {
+  margin: 0;
+}
+#rmDialog .rmTop,
+#rmMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 13px 19px;
+  flex: none;
+}
+#rmDialog .rmTop button {
+  min-height: 40px;
+}
+#rmPreviewTitle {
+  font-size: 1.02rem;
+  letter-spacing: -0.028em;
+  margin: 0;
+}
+#rmDevice {
+  margin-left: auto;
+}
+#rmDevice[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+}
+#rmMeta {
+  padding-block: 10px;
+  gap: 5px 18px;
+  flex-wrap: wrap;
+  background: #141d3e;
+  color: #d3daf5;
+  font-size: 0.81rem;
+  line-height: 1.48;
+}
+#rmAmount {
+  color: #90f8de;
+}
+#rmDialog .rmFrame {
+  background: var(--soft);
+  display: flex;
+  justify-content: center;
+  flex: auto;
+  min-height: 0;
+}
+#rmFrame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: var(--paper);
+}
+#rmDialog.narrow #rmFrame {
+  max-width: 390px;
+  box-shadow: 0 0 24px #11172f1c;
+}
+@media (max-width: 888px) and (min-width: 761px), (max-width: 509px) {
+  #rvModes .icon {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #sheetReview.makePage .rvChoose {
+    padding: 15px 19px;
+  }
+  #rmPreviewTitle {
+    display: none;
+  }
+  #rmDevice {
+    margin-left: auto;
+  }
+  #rvPageBody input:not([type="checkbox"]),
+  #rvPageBody .rmRole select,
+  #rmNote,
+  #rmLang {
+    font-size: 1rem;
+  }
+  .rmRole select,
+  .rmFixed {
+    width: 137px;
+  }
+  #rvPageBody .rmName {
+    grid-template-columns: minmax(0, 1fr) 112px;
+  }
+  #rvPageBody .rmRole {
+    min-height: 50px;
+  }
+  #rmRoles {
+    max-height: max(255px, 35dvh);
+  }
+  #rmDialog .rmTop {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  #rmMeta {
+    padding: 8px 12px;
+    text-wrap: pretty;
+    font-size: 0.76rem;
+  }
+}
+@media (max-width: 540px) {
+  #sheetReview.makePage {
+    width: 100%;
+  }
+  #sheetReview.makePage .rvChoose {
+    padding: 12px;
+  }
+  #rmDialog {
+    border-radius: 13px;
+    width: 100vw;
+    height: 99dvh;
+    max-height: 99dvh;
+  }
+  #rmDevice,
+  #rmDialog #rmPreviewTitle {
+    display: none;
+  }
+  #rmSave {
+    margin-left: auto;
+  }
+  .rmBulk button {
+    font-size: 0.75rem;
+    padding-inline: 7px;
+  }
+  #rvPageBody .rmRole {
+    padding-inline: 11px 7px;
+  }
+  #rmScope > summary {
+    padding-inline: 10px;
+  }
+  #rvPageBody #rmIntro {
+    font-size: 0.83rem;
+  }
+  #rvModes button {
+    letter-spacing: -0.025em;
+  }
+}

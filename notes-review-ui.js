@@ -3,6 +3,7 @@ import { tr } from "./locale.js";
 import { reviewSheet, applyReview, checkReviewKeys } from "./notes-review.js";
 import { exampleFiles } from "./review-workbook.js";
 import { readExchange, compareExchange } from "./review-attachments.js";
+import { reviewMaker } from "./review-maker.js";
 import { reviewList } from "./notes-review-list.js";
 import { workbookSteps } from "./xlsx.js";
 import { runJob } from "./job.js";
@@ -24,7 +25,7 @@ export function sheetReview({ get, download, commit }) {
   const revisions = { Old: 0, New: 0 };
   let current = null,
     review = null,
-    sending = false,
+    view = "Receive",
     valid = false,
     generation = 0;
   const ids = () => [key.value, extra.value].filter(Boolean);
@@ -40,6 +41,50 @@ export function sheetReview({ get, download, commit }) {
       current.source !== $("intakeRaw").value
     );
   }
+  const maker = reviewMaker({
+    get: () => current,
+    download,
+    announce,
+    ids,
+    changed,
+    valid: () => valid,
+    receive(original) {
+      if (pending.size) {
+        announce(
+          tr(
+            "Finish opening the selected files first.",
+            "선택한 파일을 다 연 뒤 다시 시도하세요.",
+          ),
+        );
+        return;
+      }
+      const clear = !!files.New && !files.New.reply;
+      if (
+        (clear || (files.Old && files.Old !== original)) &&
+        !confirm(
+          tr(
+            "Replace the previous attachment selection with this saved page?",
+            "선택해 둔 첨부 파일을 방금 저장한 페이지로 바꿀까요?",
+          ),
+        )
+      )
+        return;
+      if (clear || invalid.has("New")) setFile("New", null);
+      revisions.Old++;
+      invalid.delete("Old");
+      files.Old = original;
+      slot("Old");
+      key.value = original.page.ids[0];
+      extra.value = "";
+      keys();
+      if (original.page.ids.length > 1) {
+        extra.value = original.page.ids[1];
+        keys();
+      }
+      mode("Receive");
+      $("rvChooseNew").focus();
+    },
+  });
   function title() {
     set(
       "rvHeading",
@@ -91,9 +136,10 @@ export function sheetReview({ get, download, commit }) {
           "행. 선택한 항목만 저장해요.",
       ),
     );
+    if (view === "Page") return;
     set(
       "rvFootInfo",
-      sending
+      view === "Send"
         ? tr(
             "Keep a copy of the file you send.",
             "보낸 파일은 사본을 보관하세요.",
@@ -252,6 +298,7 @@ export function sheetReview({ get, download, commit }) {
       if (input.disabled) row.append(el("small", null, tr("ID", "기준")));
       fields.append(row);
     }
+    maker.refresh();
     state();
   }
   key.onchange = extra.onchange = keys;
@@ -267,25 +314,32 @@ export function sheetReview({ get, download, commit }) {
     }
     key.focus({ preventScroll: true });
   };
-  function mode(send) {
-    sending = send;
-    $("rvReceive").setAttribute("aria-pressed", String(!sending));
-    $("rvSend").setAttribute("aria-pressed", String(sending));
-    $("rvReceiveBody").hidden = $("rvStart").hidden = sending;
-    $("rvSendBody").hidden = $("rvSave").hidden = !sending;
+  function mode(next, demo = false) {
+    view = next;
+    for (const [name, button] of [
+      ["Receive", "rvStart"],
+      ["Page", "rvPreview"],
+      ["Send", "rvSave"],
+    ]) {
+      $("rv" + name).setAttribute("aria-pressed", String(next === name));
+      $("rv" + name + "Body").hidden = $(button).hidden = next !== name;
+    }
+    dialog.classList.toggle("makePage", next === "Page");
     $("rvApply").hidden = true;
+    announce();
+    if (next === "Page") maker.start(demo);
     state();
   }
-  $("rvReceive").onclick = () => mode(false);
-  $("rvSend").onclick = () => mode(true);
-  function setup() {
+  for (const name of ["Receive", "Page", "Send"])
+    $("rv" + name).onclick = () => mode(name);
+  function setup(pageDemo = false) {
     review = null;
     list.clear();
     announce();
     $("rvResult").hidden = true;
     $("rvSetup").hidden = false;
     label("rvBack", tr("Notes", "메모"));
-    mode(false);
+    mode(pageDemo ? "Page" : "Receive", pageDemo);
     title();
   }
   $("rvBack").onclick = () => {
@@ -371,6 +425,7 @@ export function sheetReview({ get, download, commit }) {
   function cleanup() {
     generation++;
     list.clear();
+    maker.clear();
     current = review = null;
     pending.clear();
     invalid.clear();
@@ -420,8 +475,9 @@ export function sheetReview({ get, download, commit }) {
       "rvExtraLabel",
       tr("Second field · optional", "두 번째 기준 열 · 선택 사항"),
     );
-    label("rvSend", tr("Prepare file", "검토 요청"));
-    label("rvReceive", tr("Review changes", "수정본 열기"));
+    label("rvSend", tr("Excel", "엑셀"));
+    label("rvPage", tr("Review page", "검토 페이지"));
+    label("rvReceive", tr("Replies", "수정본"));
     set(
       "rvImportHint",
       tr(
@@ -446,9 +502,9 @@ export function sheetReview({ get, download, commit }) {
     slot("Old");
     slot("New");
     keys();
-    setup();
+    setup(demo === "page");
     dialog.showModal();
-    if (!demo) return;
+    if (demo !== true) return;
     try {
       const [incoming, base] = await exampleFiles(current.table);
       if (

@@ -1,5 +1,6 @@
 import { deflateSync, strToU8 } from "fflate";
 import { buildOffline } from "./offline-build.js";
+import { reviewTemplate } from "./review-page-build.js";
 import { guideRuntime } from "./guide-build.js";
 import { decorate, fonts } from "./art.js";
 import { build } from "esbuild";
@@ -13,6 +14,7 @@ if (!server.includes('"__OMNI_EMBEDDED_RECIPE__"'))
 const js = (
   await build({
     define: {
+      __OMNI_REVIEW__: JSON.stringify(await reviewTemplate()),
       __OMNI_PROJECT__: JSON.stringify(text("examples/Pickup.omni.json")),
       __OMNI_DISPATCH__: JSON.stringify(
         read("examples/OMNI-Dispatch.xlsx").toString("base64"),
@@ -43,7 +45,10 @@ writeFileSync(
         "<!--INTAKE-->",
         () =>
           text("intake.html") +
-          text("notes-review.html") +
+          text("notes-review.html").replace("<!--PAGE_MAKER-->", () =>
+            text("review-maker.html"),
+          ) +
+          text("review-preview.html") +
           text("workspace.html"),
       )
       .replace("<!--GUIDE-->", () => text("guide.html"))
@@ -83,6 +88,7 @@ writeFileSync(
         text("live-map.css") +
         text("intake.css") +
         text("notes-review.css") +
+        text("review-maker.css") +
         text("workspace.css"),
     )
     .replace(

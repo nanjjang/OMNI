@@ -46,7 +46,8 @@ export function checkPage(data) {
     !text(data.title) ||
     !data.title.trim() ||
     data.title.length > 100 ||
-    !text(data.note) ||
+    typeof data.note !== "string" ||
+    !text(data.note.replaceAll("\n", "")) ||
     data.note.length > 280 ||
     !["ko", "en"].includes(data.lang) ||
     !idsOk(data.ids) ||

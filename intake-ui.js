@@ -164,8 +164,8 @@ export function pasteStudio({ use, guide, download }) {
     $("intakeEditTip").hidden = !canEdit;
     $("reviewNotes").hidden = !canEdit || keys.length < 2;
     $("reviewNotes").querySelector("span").textContent = tr(
-      "Review Excel edits",
-      "엑셀 수정 반영",
+      "Share & review edits",
+      "수정 주고받기",
     );
     dialog.querySelector(".noteActions").hidden = !canEdit;
     const draw = (line, values, tag, row) => {
@@ -401,6 +401,22 @@ export function pasteStudio({ use, guide, download }) {
   });
   return {
     demo: () => open(samples().cards[2], true),
+    reply: () => {
+      const notes = samples().cards[2].split("\n\n");
+      notes.push(
+        tr(
+          "Code: 0220\nTime: 18:00\nRoom: Loft\nSession: Staff rehearsal",
+          "번호: 0220\n시각: 18:00\n장소: 다락방\n수업: 내부 리허설",
+        ),
+      );
+      open(
+        notes
+          .map((s, i) => s + tr("\nTeam: Crew ", "\n담당: 준비팀 ") + (i + 1))
+          .join("\n\n"),
+        true,
+      );
+      return exchange.open("page");
+    },
     roundtrip: () => {
       open(samples().cards[2], true);
       return exchange.open(true);

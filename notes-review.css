@@ -202,7 +202,7 @@
 #rvModes {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.32fr 0.86fr;
   padding: 4px;
 }
 #rvModes button {

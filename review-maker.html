@@ -1,0 +1,30 @@
+<div id="rvPageBody" hidden>
+  <p id="rmIntro"></p>
+  <div class="rmName">
+    <label><span id="rmTitleLabel"></span><input id="rmTitle" maxlength="100" autocomplete="off" dir="auto"></label>
+    <label><span id="rmLangLabel"></span><select id="rmLang"><option value="en">English</option><option value="ko">한국어</option></select></label>
+  </div>
+  <label class="rmMessage"><span id="rmNoteLabel"></span><textarea id="rmNote" maxlength="280" rows="2" dir="auto" autocomplete="off"></textarea></label>
+  <div id="rmHeading"><b id="rmRolesLabel"></b><small id="rmPermission"></small></div>
+  <div id="rmRoles" role="group" aria-labelledby="rmRolesLabel"></div>
+  <details id="rmScope">
+    <summary>@icon(UsersRound)<span id="rmTotal"></span><b id="rmChoose"></b>@icon(ChevronDown)</summary>
+    <div class="rmInside">
+      <label class="rmSearch">@icon(Search)<input id="rmFilter" type="search" autocomplete="off" spellcheck="false" dir="auto"></label>
+      <div class="rmBulk">
+        <button id="rmOnly"></button><button id="rmAdd"></button><button id="rmRemove"></button>
+      </div>
+      <div id="rmMatches" role="status"></div>
+      <div id="rmRows"></div>
+      <div id="rmPages" hidden>
+        <button id="rmPrev">@icon(ChevronLeft)</button>
+        <span id="rmRange"></span><button id="rmNext">@icon(ChevronRight)</button>
+      </div>
+    </div>
+  </details>
+  <p id="rmNotice"></p>
+  <div id="rmSaved" hidden>
+    <p id="rmSavedInfo" role="status"></p>
+    <button id="rmUse">@icon(FileInput)<span></span></button>
+  </div>
+</div>

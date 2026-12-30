@@ -843,6 +843,7 @@ const sampleLaunchers = {
       }),
     ),
   paste: () => paster.demo(),
+  reply: () => paster.reply(),
   roundtrip: () => paster.roundtrip(),
   guide: guideDemo,
   checkin: () => launchForm("checkin"),
@@ -914,6 +915,7 @@ function launchSample(id) {
   const separate = [
     "project",
     "paste",
+    "reply",
     "roundtrip",
     "messages",
     "gallery",
@@ -2220,14 +2222,15 @@ if (!JSON.parse($("seed").textContent)) {
   window.addEventListener("hashchange", () => {
     if (
       !seed &&
-      location.hash === "#project" &&
+      ["#project", "#reply"].includes(location.hash) &&
       !document.body.classList.contains("filling") &&
       !document.querySelector("dialog[open]")
     ) {
       // This route only previews a sample. Stay in the same tab so closing
       // the preview preserves any workbook and unfinished changes.
+      const preview = sampleLaunchers[location.hash.slice(1)];
       history.replaceState(null, "", initial);
-      sampleLaunchers.project();
+      preview();
       return;
     }
     if (
