@@ -74,6 +74,13 @@ export const starters = [
     "담당자와 내부 일정은 빼고 수업 세 개만 보내요.",
   ],
   [
+    "relay",
+    "Trade edits by QR",
+    "QR로 수정 주고받기",
+    "Send three workshops. Try both sides on one screen.",
+    "수업 세 개를 보내고 한 화면에서 답장까지 체험해요.",
+  ],
+  [
     "handoff",
     "Review a workbook reply",
     "통합 문서 답장 검토",
@@ -452,6 +459,7 @@ export function gallery({
       else items[0]?.focus();
     }
   };
+  $("openInbox").onclick = () => launch("inbox");
   $("recipes").onclick = () => {
     choose("explore");
     modal.showModal();

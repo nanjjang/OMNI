@@ -2,6 +2,9 @@
 const labels = {
   "Review a workbook reply": "통합 문서 답장 검토",
   "Resume a project": "프로젝트 이어하기",
+  "Trade edits by QR": "QR로 수정 주고받기",
+  "Open a review request": "받은 검토 요청 열기",
+  Inbox: "받은 요청",
   "Send a review page": "검토 페이지 보내기",
   "Review Excel edits": "엑셀 수정 반영",
   "Merge attendance": "출석부 합치기",
@@ -442,7 +445,7 @@ export function initLocale() {
     }
   }
   for (const parent of document.querySelectorAll(
-    "button,label,small,b,h1,h2,#guideEditor h3,#intake h3,#intakeTypeLabel,#noteLabel,#intakeJump,em,p,option,summary,#copyText,#headersText",
+    "button,label,small,b,h1,h2,#guideEditor h3,#intake h3,#intakeTypeLabel,#noteLabel,#intakeJump,em,p,option,summary,#copyText,#headersText,#openInbox span,#readCard span",
   )) {
     for (const node of parent.childNodes)
       if (node.nodeType === 3 && Object.hasOwn(labels, node.data.trim()))

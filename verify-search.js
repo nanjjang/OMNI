@@ -97,6 +97,23 @@ try {
   await p.click('[data-close="intake"]');
   assert.equal(await p.inputValue("#raw"), csv);
   assert.equal(await p.inputValue("#example"), "0000034 / Busan");
+  // A sender rehearsal and a received request are different tasks. Both
+  // should leave this filtered table intact, including its active row.
+  await open();
+  await query("qr 답장");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#xShow[open]");
+  await p.click("#xClose");
+  await p.click("#rmEdit");
+  await p.click("#rvBack");
+  await p.click('[data-close="intake"]');
+  await open();
+  await query("qr 읽기");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#riScan");
+  await p.click("#riClose");
+  assert.equal(await p.inputValue("#raw"), csv);
+  assert.equal(await p.inputValue("#example"), "0000034 / Busan");
   assert.deepEqual(failures, []);
   console.log(
     engine.name(),

@@ -9,7 +9,7 @@ const areas = [
     "Notes",
     "메모",
     "paste",
-    ["paste", "reply", "messages", "roundtrip", "pieces"],
+    ["paste", "relay", "reply", "messages", "roundtrip", "pieces"],
   ],
   [
     "tables",
@@ -41,7 +41,16 @@ const areas = [
     "Events",
     "행사",
     "twodesks",
-    ["twodesks", "reply", "arrivals", "checkin", "guide", "badges", "shifts"],
+    [
+      "twodesks",
+      "relay",
+      "reply",
+      "arrivals",
+      "checkin",
+      "guide",
+      "badges",
+      "shifts",
+    ],
   ],
 ];
 const stories = {
@@ -103,6 +112,8 @@ const stories = {
   ],
 };
 const aliases = {
+  relay:
+    "qr code phone scanner camera share exchange desk transfer offline lesson one device relay reply inbox review scan image schedule request camera link 코드 이미지 확인 답장 시간표 카메라 폰 스캔 공유 검토 두 기기 오프라인 확인 수정",
   handoff:
     "excel changes reply review offline order 0460 b3 desk workbook formatting xlsx file change set approve 엑셀 사본 서식 검토 답장 수정 창구 수령 주문",
   reply:

@@ -300,13 +300,13 @@ export function studioSearch({ get, select, launch }) {
       query &&
       words.every((w) =>
         fold(
-          "Open a review request inbox file 검토 요청 열기 받은 요청 파일 수신함",
+          "Open a review request inbox file scan qr camera receive image 검토 요청 열기 받은 요청 파일 수신함 스캔 이미지 카메라 qr 읽기",
         ).includes(w),
       )
     )
       add(
         tr("Open a review request", "받은 검토 요청 열기"),
-        "JSON · HTML",
+        "QR · JSON · HTML",
         tr("Action", "작업"),
         $("riPick").querySelector(".icon").cloneNode(true),
         () => {

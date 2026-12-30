@@ -1,8 +1,11 @@
 // These illustrations contain only synthetic example text. Keep them
 // independent of the active table, tool names and saved recipes.
+import { readerUrl } from "./review-request.js";
 import { qr } from "./label-paper.js";
 
 const pictures = {
+  relay:
+    '<rect width="300" height="146" fill="#161b42"/><path d="M-35 28Q74 31 100 95T318 97M-8 74Q49 120 116 54T340 26" stroke="#404b82" fill="none" stroke-width="16" opacity=".4"/><path d="M0 45H300M0 102H300M58 0V146M242 0V146" stroke="#6c7bb3" stroke-dasharray="2 6" opacity=".8"/><g transform="translate(20 15) rotate(-5 51 57)"> <rect x="5" y="6" width="98" height="112" rx="16" fill="#0d102e"/><rect width="98" height="112" rx="16" fill="#6157fa" stroke="#a39aff" stroke-width="2"/> <path d="M36 10H62" stroke="#c4c6ff" stroke-linecap="round" stroke-width="5"/><rect x="9" y="20" width="80" height="80" rx="8" fill="#fff"/> <g class="reviewDot" transform="translate(11 22)"></g></g><path d="M129 59H177L166 48M177 59L166 70" stroke="#82ffe0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M177 88H129L140 77M129 88L140 99" stroke="#abaaff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(191 10) rotate(6 44 61)"><rect x="5" y="5" width="87" height="125" rx="16" fill="#0b0e24"/><rect width="87" height="125" rx="16" fill="#f3f6ff" stroke="#b5c4e6" stroke-width="2"/><rect x="30" y="6" width="27" height="5" rx="2.5" fill="#202843"/><rect x="9" y="18" width="69" height="31" rx="6" fill="#282f5c"/><text x="18" y="39" class="artMono" font-size="16" fill="#fff">0058</text><path d="M13 61H62M13 72H47" stroke="#9ba9d9" stroke-width="5" stroke-linecap="round"/><rect x="9" y="84" width="69" height="27" rx="6" fill="#97f9df"/><text x="14" y="102" class="artMono" font-size="13" fill="#15453f">Lab 2</text><path d="M59 97L63 101L70 94" stroke="#14685d" stroke-width="2.7" fill="none" stroke-linecap="round"/></g>',
   handoff:
     '<rect width="300" height="146" fill="#151e40"/><path d="M-14 39L99 152M5-10L165 150M91-6L251 154M179-4L320 137M249-1L315 65M-7 113L122-16M19 158L191-14M120 158L283-5M217 157L314 60" stroke="#2b3867" stroke-width="1.5"/>' +
     '<path d="M0 98H98Q110 98 119 89L150 58Q159 49 171 49H300" fill="none" stroke="#0b1430" stroke-width="22"/><path d="M0 98H98Q110 98 119 89L150 58Q159 49 171 49H300" stroke="#5195b6" stroke-dasharray="3 5" stroke-width="2" fill="none"/>' +
@@ -80,6 +83,13 @@ export function illustration(name) {
     pictures[name] +
     "</svg>";
   art.style.backgroundColor = art.querySelector("rect").getAttribute("fill");
+  if (name === "relay") {
+    const code = qr(readerUrl);
+    code.setAttribute("width", "76");
+    code.setAttribute("height", "76");
+    code.removeAttribute("class");
+    art.querySelector(".reviewDot").append(code);
+  }
   if (name === "badges" || name === "checkin" || name === "arrivals") {
     const code = qr(
       name === "arrivals" ? "A-003" : name === "checkin" ? "A-001" : "D-042",

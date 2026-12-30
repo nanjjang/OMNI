@@ -37,7 +37,13 @@
   width: 21px;
   height: 21px;
 }
-#readCard {
+#library #openInbox {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+}
+#readCard,
+#openInbox {
   font-size: 0.81rem;
 }
 .browseTools {
@@ -284,7 +290,11 @@
   .libraryBar h2 {
     font-size: 1rem;
   }
-  #readCard {
+  #readCard span {
+    display: none;
+  }
+  #readCard,
+  #openInbox {
     padding-inline: 9px;
     gap: 5px;
     font-size: 0.755rem;
@@ -595,5 +605,33 @@
   #topicGroups button {
     padding: 5px 3px;
     font-size: 0.7rem;
+  }
+}
+@media (max-width: 400px) {
+  .libraryBar > .bar:first-child {
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .libraryBar h2 {
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .libraryBar h2 .icon {
+    display: none;
+  }
+  #library #openInbox,
+  #library #readCard,
+  .libraryBar [data-close] {
+    min-height: 42px;
+    min-width: 38px;
+    padding-inline: 8px;
+  }
+  #openInbox span {
+    white-space: nowrap;
+  }
+}
+@media (hover: hover) {
+  #library #openInbox:hover {
+    border-color: var(--stroke);
   }
 }
