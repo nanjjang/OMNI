@@ -35,6 +35,7 @@ jobs:
       - run: node extension/verify.js
       - run: node verify-design.js
       - run: node verify-search.js
+      - run: node verify-mobile.js
       - run: node verify-extract.js
       - run: node verify-inspector.js
       - run: node verify-teach.js

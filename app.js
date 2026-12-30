@@ -1,3 +1,4 @@
+import { studioNav } from "./studio-nav.js";
 import { isProjectFile } from "./project.js";
 import { workspaces } from "./workspace.js";
 import { pasteStudio } from "./intake-ui.js";
@@ -284,6 +285,7 @@ const linker = linkedStudio({
     refreshTool?.();
   },
 });
+const navigation = studioNav();
 const visual = visualEditor({
   get: () => ({
     table,
@@ -485,6 +487,7 @@ function missingFields() {
 let suggestion = null;
 function draw() {
   result = null;
+  let peek = null;
   const absent = missingFields();
   suggestion = showChoices(table, col(), row, (ref) => {
     remember();
@@ -521,6 +524,12 @@ function draw() {
     };
     const data = project(slice, rules(), offset);
     result = output(data, $("format").value);
+    peek = {
+      name: data.keys[active],
+      text: data.rows[row - offset][active],
+      index: row,
+      count: table.rows.length,
+    };
     $("summary").textContent =
       table.rows.length +
       tr(" records · ", "행 · ") +
@@ -571,6 +580,7 @@ function draw() {
     $(id).disabled = result === null;
   copies.refresh(result !== null);
   visual.refresh();
+  navigation.render(result === null ? null : peek);
   $("hint").textContent =
     (col().conflicts?.length
       ? tr(
@@ -1764,48 +1774,6 @@ $("record").onclose = () => {
   $("recordFields").replaceChildren();
   $("recordSave").onclick = null;
 };
-const sections = ["source", "editor", "result"];
-const narrow = matchMedia("(max-width:960px)");
-let scheduled = false;
-function highlightSection() {
-  if (!narrow.matches || scheduled) return;
-  scheduled = true;
-  requestAnimationFrame(() => {
-    scheduled = false;
-    let visible = "source";
-    if (
-      window.scrollY + innerHeight >=
-        document.documentElement.scrollHeight - 2 &&
-      window.scrollY > 0
-    )
-      visible = "result";
-    else
-      for (const section of sections) {
-        const node = document.querySelector("." + section);
-        if (
-          node.getClientRects().length &&
-          node.getBoundingClientRect().top <= Math.min(190, innerHeight * 0.36)
-        )
-          visible = section;
-      }
-    for (const section of sections) {
-      const control = $("go-" + section);
-      if (section === visible) control.setAttribute("aria-current", "location");
-      else control.removeAttribute("aria-current");
-    }
-  });
-}
-window.addEventListener("scroll", highlightSection, { passive: true });
-window.addEventListener("resize", highlightSection);
-highlightSection();
-for (const target of sections) {
-  $("go-" + target).onclick = () => {
-    const el = document.querySelector("." + target);
-    el.scrollIntoView({ block: "start" });
-    el.querySelector("h2").focus({ preventScroll: true });
-  };
-}
-
 extraction((lines, rule) => {
   if (
     !fresh &&

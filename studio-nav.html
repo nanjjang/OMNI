@@ -1,0 +1,17 @@
+<nav id="studioNav" class="jump" aria-label="Jump to">
+  <div id="rowPeek" hidden>
+    <button id="peekPrevious" aria-label="Previous row">@icon(ChevronLeft)</button>
+    <button id="peekResult">
+      <span class="peekHeading"><span id="peekNumber"></span><span aria-hidden="true">·</span><bdi id="peekColumn"></bdi></span>
+      <bdi id="peekValue"></bdi>
+      @icon(PencilLine)
+    </button>
+    <button id="peekNext" aria-label="Next row">@icon(ChevronRight)</button>
+  </div>
+  <div class="navSteps">
+    <button id="go-preview">@icon(PanelsTopLeft)<span>Overview</span></button>
+    <button id="go-source">@icon(Table2)Source</button>
+    <button id="go-editor">@icon(WandSparkles)Transform</button>
+    <button id="go-result">@icon(Braces)Output</button>
+  </div>
+</nav>
