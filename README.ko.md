@@ -6,6 +6,14 @@
 
 [![잘못 들어간 숫자를 원본에서 찾아 고치고 저장한 앱을 새 표에 적용하는 과정](docs/visual-ko.gif)](https://nanjjang.github.io/OMNI/#trace)
 
+## 담당자 명단은 빼고 수업 일정만 확인받기
+
+[검토 페이지 만들기](https://nanjjang.github.io/OMNI/#reply) · [받는 사람으로 열기](https://nanjjang.github.io/OMNI/reply-ko/) · [오프라인 실습 파일](https://github.com/nanjjang/OMNI/releases/download/v0.26.0/OMNI-Reply-Kit.zip)
+
+수업 세 개를 고르고 동료가 시각과 장소만 고칠 수 있게 해 보세요. 동료는 HTML 파일 하나를 열고 수정한 내용만 작은 JSON 파일로 돌려줘요. 보낸 페이지와 내 메모를 대조해 내가 고친 **09:48**은 유지하고 동료가 제안한 **실험실 2**만 반영할 수 있어요. [처음부터 따라 하기](GUIDE.ko.md#오프라인-검토-페이지로-수정-주고받기)
+
+[![0058 수업의 시각과 장소를 변경한 뒤 이전 값과 함께 보는 화면](docs/reply-ko.png)](https://nanjjang.github.io/OMNI/reply-ko/)
+
 ## 한 수업만 장소가 바뀌었어요
 
 두 메모에 **동쪽 작업실**이 적혀 있어요. 09:45 수업만 옮기고 싶다면 [메모를 표로 열고](https://nanjjang.github.io/OMNI/#paste) 두 번째 장소를 눌러 `실험실 2`를 입력해 보세요. 저장 전에 원문 6번째 줄이 어떻게 바뀌는지 보여요. 수정한 메모, 엑셀 파일, 참가자용 안내서 중 필요한 것을 골라 저장하세요.

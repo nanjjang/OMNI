@@ -2,6 +2,44 @@
 
 [Overview](README.md) · [한국어](GUIDE.ko.md) · [Open Studio](https://nanjjang.github.io/OMNI/)
 
+## Send an offline review page
+
+[Make the page](https://nanjjang.github.io/OMNI/#reply) · [Open as the reviewer](https://nanjjang.github.io/OMNI/reply/) · [Try both sides offline](https://github.com/nanjjang/OMNI/releases/download/v0.26.0/OMNI-Reply-Kit.zip) · [Phone view](docs/reply-phone.png)
+
+A workshop organizer wants a teammate to confirm three rooms and times. The organizer also has a private rehearsal and a staffing column. Only the three public workshops should leave the organizer’s computer.
+
+[![Two proposed updates for the weather workshop, with the original room and start time visible](docs/reply.png)](https://nanjjang.github.io/OMNI/reply/)
+
+### Send only what the reviewer needs
+
+1. [Open the four sample notes](https://nanjjang.github.io/OMNI/#reply). For your own notes, use **Paste data** with labelled cards or repeated messages, then **Share & review edits → Review page**.
+2. Choose a stable ID that is unique across all your notes. Combine two fields if needed. Every recipient will see the IDs. In the example the ID is **Code**, including its leading zeros.
+3. Set **Time** and **Room** to **Editable**, **Session** to **Read only**, and **Team** to **Leave out**. Set the title, message and initial interface language. The recipient can switch languages. Your text stays as written.
+4. Expand **Choose**. Keep the three workshops and leave out rehearsal `0220`. Search can use a private field such as Team. Searching alone keeps the current selection. **Only matches** replaces it with the matches across all pages.
+5. Click **Preview page**. Check the record count and field names, try an edit and switch to the phone layout. **Save HTML** exports the original values. Send only `OMNI-Review.html` and keep an unchanged copy.
+
+[See how the page is configured](docs/reply-maker.png)
+
+### Review without an account
+
+Open the HTML file in a browser you trust. Select **0058**, change the time to `09:55` and the room to `Lab 2`. Choose **Review reply → Download reply**. Send `OMNI-Reply.json` back through your usual channel. To continue later, open the same page and choose **Open reply**. Closing the tab loses unsaved work.
+
+### Resolve a difference
+
+Unzip the [exercise](https://github.com/nanjjang/OMNI/releases/download/v0.26.0/OMNI-Reply-Kit.zip). Open `OMNI.html`. In **Paste data**, paste the contents of `en/2-Current.txt`. Choose **Share & review edits → Replies**. Select your reply or `en/OMNI-Reply.json` and the original `en/OMNI-Review.html`. Use **Code** and click **Compare**.
+
+[![Only the room is selected. The start time changed to 09:48 locally and 09:55 in the reply.](docs/reply-compare.png)](https://nanjjang.github.io/OMNI/#reply)
+
+| Field | Sent | In your notes | Returned | With simple edits selected |
+| --- | --- | --- | --- | --- |
+| 0058 · Room | East studio | East studio | Lab 2 | Lab 2 |
+| 0058 · Time | 09:45 | 09:48 | 09:55 | 09:48 |
+| 0042 · Time | 09:00 | 08:50 | Unchanged | 08:50 |
+
+Choose **Select simple edits** then **Apply 1 edit**. Compare with `en/3-Room-only.txt`. Undo restores the preceding text. Repeat and select the time too for `en/4-Both-changes.txt`. Use **TXT** to save before closing.
+
+**Trust and limits.** A reply contains the IDs of changed records, field names and old and new values in plain text. Studio can check those claims against the actual page you sent, including which rows and fields were editable. Without it, check every change individually. A matching file cannot prove who replied. Only open HTML from trusted sources. The page allows up to 24 MB, replies up to 16 MB. Note fields must fit on one line. See [data handling](SECURITY.md).
+
 ## Reopen a project on another device
 
 [Open the example](https://nanjjang.github.io/OMNI/#project) · [Download the offline exercise](https://github.com/nanjjang/OMNI/releases/download/v0.25.0/OMNI-Project-Kit.zip) · [See the phone layout](docs/project-phone.png)
@@ -54,9 +92,9 @@ You sent your workshop schedule to a teammate on Monday. On Tuesday you both cha
 
 ### Try a handoff with your team
 
-- Open **Paste data**. Paste labelled cards or repeated messages. Choose **Review Excel edits → Prepare file**. Pick one unique and stable ID, or combine two fields. Check the columns to send. The new workbook includes the ID columns and the columns you chose, for **every** record. Review these values for sensitive details before sharing.
+- Open **Paste data**. Paste labelled cards or repeated messages. Choose **Share & review edits → Excel**. Pick one unique and stable ID, or combine two fields. Check the columns to send. The new workbook includes the ID columns and the columns you chose, for **every** record. Review these values for sensitive details before sharing.
 - Keep a copy of what you send. Ask your teammate to edit cells as text and leave headers and ID values intact. A returned file can reorder or omit records and fields. Missing rows are left alone. Clearing a cell is a separate choice.
-- To bring changes back, paste the current notes, choose **Review Excel edits** and use the same ID fields. Add the returned file. Add the exact original workbook if your notes have changed. Without it, OMNI can only compare the current notes to the reply. It cannot tell who changed which field.
+- To bring changes back, paste the current notes, choose **Share & review edits → Replies** and use the same ID fields. Add the returned file. Add the exact original workbook if your notes have changed. Without it, OMNI can only compare the current notes to the reply. It cannot tell who changed which field.
 - Choose **Compare**. Review matches before applying. Search works across IDs, field names, values and original line numbers. **Select simple edits** covers matching records across all pages. Conflicts, clears and multi-line values stay out of the bulk selection. A multi-line edit must be fixed in the file.
 - Use one text-only worksheet, with no merged cells, hidden rows or columns, errors or formulas. Each file must fit the reader limits of 16 MB, 32 MB of selected workbook data after expansion and 500,000 cells. A missing, repeated or unknown ID blocks the comparison. Changing an ID to another valid ID can pair a reply with the wrong note. Use IDs that never change and verify the proposed lines.
 - OMNI checks the whole proposed text again before applying. If a value changes the structure of a message or an unselected field, the text stays intact. Comparisons and undo states live in the tab. No sync service or account is involved.

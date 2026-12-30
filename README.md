@@ -6,6 +6,14 @@
 
 [![Trace an extra digit to its source, correct one label and use the exported app offline](docs/visual.gif)](https://nanjjang.github.io/OMNI/#trace)
 
+## Ask for a correction without sharing the whole schedule
+
+[Make a review page](https://nanjjang.github.io/OMNI/#reply) · [Try the recipient’s view](https://nanjjang.github.io/OMNI/reply/) · [Download the offline kit](https://github.com/nanjjang/OMNI/releases/download/v0.26.0/OMNI-Reply-Kit.zip)
+
+Pick three workshops, leave out the staff list and let a teammate edit just the times and rooms. They open one HTML file and send back a small JSON reply. Compare it with your current notes and the copy you sent. Keep your **09:48** change and accept their **Lab 2**. [Follow the handoff](GUIDE.md#send-an-offline-review-page).
+
+[![Room and time edits for workshop 0058 in a standalone browser page](docs/reply.png)](https://nanjjang.github.io/OMNI/reply/)
+
 ## One room moved
 
 Two workshop notes say **East studio**. Only the 09:45 session moved. [Open the notes as a table](https://nanjjang.github.io/OMNI/#paste), select the second room and type `Lab 2`. See line 6 change before you save. Export the corrected text, a workbook or a searchable guide for guests.
